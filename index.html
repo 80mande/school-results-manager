@@ -1811,5 +1811,976 @@ initializeEduRecord();
 <script id="edurecord-home-pricing-controls">
 function setHomePricingCycle(cycle){const termly=cycle==="termly";document.querySelectorAll(".pricing-amount").forEach(el=>{el.textContent=el.dataset[termly?"termly":"monthly"]});document.querySelectorAll(".pricing-period").forEach(el=>{el.textContent=termly?"per term (3 months)":"per month"});const m=document.getElementById("monthlyPricingButton"),t=document.getElementById("termlyPricingButton");if(m){m.classList.toggle("active",!termly);m.setAttribute("aria-pressed",String(!termly))}if(t){t.classList.toggle("active",termly);t.setAttribute("aria-pressed",String(termly))}}
 </script>
+<style id="edurecord-install-prompt">
+#installPrompt{--ip-bg:var(--p-deep,#0a1830);--ip-a:var(--p-accent,#d4b46a);--ip-a2:var(--p-accent-2,#f0e3bf);position:fixed;z-index:900;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));max-width:440px;margin:0 auto;padding:16px 16px 14px;color:#fff;background:var(--ip-bg);border:1px solid rgba(212,180,106,.42);border-radius:18px;box-shadow:0 30px 60px -22px rgba(0,0,0,.6);font-family:var(--p-body,var(--sans,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif));line-height:1.45;animation:ip-up .45s cubic-bezier(.2,.7,.2,1) both}
+#installPrompt[hidden]{display:none!important}
+#installPrompt:before{content:"";position:absolute;left:18px;right:18px;top:0;height:2px;border-radius:0 0 2px 2px;background:linear-gradient(90deg,transparent,var(--ip-a),transparent)}
+#installPrompt .ip-main{display:flex;align-items:flex-start;gap:14px;padding-right:26px}
+#installPrompt .ip-icon{flex:0 0 48px;width:48px;height:48px;border-radius:12px;background:rgba(255,255,255,.08);object-fit:cover}
+#installPrompt .ip-text{min-width:0}
+#installPrompt .ip-title{display:block;margin:0 0 3px;font-size:16px;font-weight:700;letter-spacing:-.005em;color:#fff}
+#installPrompt .ip-body{margin:0;font-size:13.5px;color:rgba(255,255,255,.78)}
+#installPrompt .ip-x{position:absolute;top:8px;right:8px;width:32px;height:32px;display:grid;place-items:center;padding:0;border:0;border-radius:8px;background:transparent;color:rgba(255,255,255,.6);font-size:20px;line-height:1;cursor:pointer}
+#installPrompt .ip-x:hover{background:rgba(255,255,255,.1);color:#fff}
+#installPrompt .ip-steps{margin:12px 0 0;padding:10px 12px 10px 30px;border-radius:12px;background:rgba(255,255,255,.07);font-size:13.5px;color:rgba(255,255,255,.88)}
+#installPrompt .ip-steps li{margin:2px 0}
+#installPrompt .ip-steps svg{display:inline-block;width:16px;height:16px;margin:0 2px;vertical-align:-3px;stroke:var(--ip-a2);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#installPrompt .ip-actions{display:flex;gap:8px;margin-top:14px}
+#installPrompt .ip-actions button{flex:1;min-height:44px;padding:0 16px;border-radius:10px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:background .15s,border-color .15s}
+#installPrompt .ip-go{border:1px solid var(--ip-a);background:var(--ip-a);color:var(--ip-bg)}
+#installPrompt .ip-go:hover{background:var(--ip-a2);border-color:var(--ip-a2)}
+#installPrompt .ip-later{border:1px solid rgba(255,255,255,.24);background:transparent;color:#fff}
+#installPrompt .ip-later:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.4)}
+#installPrompt button:focus-visible{outline:2px solid var(--ip-a2);outline-offset:2px}
+#installPrompt.ip-visitor{padding:12px 14px}
+#installPrompt.ip-visitor .ip-icon{flex-basis:40px;width:40px;height:40px;border-radius:10px}
+#installPrompt.ip-visitor .ip-title{font-size:15px}
+#installPrompt.ip-visitor .ip-body{font-size:13px}
+#installPrompt.ip-visitor .ip-actions{margin-top:10px}
+#installPrompt.ip-visitor .ip-actions button{min-height:40px}
+@media(min-width:640px){#installPrompt{left:auto;right:20px;bottom:20px;margin:0;width:400px}}
+@keyframes ip-up{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#installPrompt{animation:none}}
+@media print{#installPrompt{display:none!important}}
+</style>
+<script id="edurecord-install-prompt-js">
+(function () {
+  "use strict";
+  var KEY = "edurecord_install_", DAY = 864e5, SNOOZE_DAYS = 14;
+  var deferred = null, timer = null, shownFor = null, appName = "", nameLoaded = false;
+  var root = null;
+
+  function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function write(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function snoozed(a) { return Date.now() < (parseInt(read(KEY + a), 10) || 0); }
+  function snooze(a, days) { write(KEY + a, String(Date.now() + (days || SNOOZE_DAYS) * DAY)); }
+
+  function isStandalone() {
+    try {
+      return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+    } catch (e) { return false; }
+  }
+  var ua = navigator.userAgent || "";
+  var isIOS = /iphone|ipad|ipod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+  var inApp = /FBAN|FBAV|Instagram|Line\/|MicroMessenger|Snapchat|TikTok/i.test(ua);
+
+  function visible(id) {
+    var el = document.getElementById(id);
+    return !!el && !el.classList.contains("hidden");
+  }
+  function audience() {
+    if (visible("schoolAdminPage") || visible("teacherDashboardPage")) return "staff";
+    if (visible("publicSchoolWebsitePage") || visible("studentPortalPage")) return "visitor";
+    return null;
+  }
+  function canPrompt(a) {
+    if (!a || isStandalone() || snoozed(a) || inApp) return false;
+    return !!deferred || isIOS;
+  }
+
+  function loadName(cb) {
+    if (nameLoaded) { cb(); return; }
+    var done = function () { nameLoaded = true; if (!appName) appName = "EduRecord"; cb(); };
+    try {
+      fetch("/manifest.webmanifest", { cache: "no-store" })
+        .then(function (r) { return r.ok ? r.json() : {}; })
+        .then(function (m) { appName = (m.short_name || m.name || "").trim(); done(); })
+        .catch(done);
+    } catch (e) { done(); }
+  }
+
+  var SHARE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
+
+  function build() {
+    if (root) return;
+    root = document.createElement("div");
+    root.id = "installPrompt";
+    root.setAttribute("role", "dialog");
+    root.setAttribute("aria-modal", "false");
+    root.setAttribute("aria-labelledby", "ipTitle");
+    root.hidden = true;
+    root.innerHTML =
+      '<button type="button" class="ip-x" aria-label="Dismiss">\u00d7</button>' +
+      '<div class="ip-main"><img class="ip-icon" src="/pwa-icon.svg" alt="" width="48" height="48">' +
+      '<div class="ip-text"><strong class="ip-title" id="ipTitle"></strong><p class="ip-body"></p></div></div>' +
+      '<ol class="ip-steps" hidden><li>Tap the Share button ' + SHARE_ICON + ' in your browser</li><li>Choose Add to Home Screen</li></ol>' +
+      '<div class="ip-actions"><button type="button" class="ip-go"></button><button type="button" class="ip-later">Not now</button></div>';
+    document.body.appendChild(root);
+    var icon = root.querySelector(".ip-icon");
+    icon.addEventListener("error", function () { icon.style.display = "none"; });
+    root.querySelector(".ip-x").addEventListener("click", dismiss);
+    root.querySelector(".ip-later").addEventListener("click", dismiss);
+    root.querySelector(".ip-go").addEventListener("click", accept);
+    root.addEventListener("keydown", function (e) { if (e.key === "Escape") dismiss(); });
+  }
+
+  function reserveSpace(on) {
+    document.body.style.paddingBottom = on && root ? (root.offsetHeight + 24) + "px" : "";
+  }
+
+  function show(a) {
+    build();
+    var staff = a === "staff";
+    root.classList.toggle("ip-visitor", !staff);
+    root.querySelector(".ip-title").textContent = staff ? "Install " + appName : "Add " + appName + " to your home screen";
+    root.querySelector(".ip-body").textContent = staff
+      ? "Open it in one tap from your home screen, in its own full-screen window."
+      : "Check results and school news in one tap.";
+    var steps = root.querySelector(".ip-steps"), go = root.querySelector(".ip-go");
+    var manual = !deferred && isIOS;
+    steps.hidden = !manual;
+    go.textContent = manual ? "Got it" : (staff ? "Install" : "Add");
+    root.hidden = false;
+    shownFor = a;
+    reserveSpace(true);
+  }
+
+  function hide() {
+    if (root) root.hidden = true;
+    shownFor = null;
+    reserveSpace(false);
+  }
+
+  function dismiss() {
+    if (shownFor) snooze(shownFor);
+    hide();
+  }
+
+  function accept() {
+    var a = shownFor;
+    if (!deferred) { dismiss(); return; }
+    var ev = deferred;
+    deferred = null;
+    hide();
+    try {
+      ev.prompt();
+      Promise.resolve(ev.userChoice).then(function (c) {
+        if (c && c.outcome === "accepted") { snooze("staff", 180); snooze("visitor", 180); }
+        else if (a) snooze(a);
+      }).catch(function () {});
+    } catch (e) { if (a) snooze(a); }
+  }
+
+  function evaluate() {
+    var a = audience();
+    if (timer) { clearTimeout(timer); timer = null; }
+    if (!a || !canPrompt(a)) { if (shownFor) hide(); return; }
+    if (shownFor === a) return;
+    if (shownFor) hide();
+    timer = setTimeout(function () {
+      timer = null;
+      if (audience() !== a || !canPrompt(a)) return;
+      loadName(function () { if (audience() === a && canPrompt(a)) show(a); });
+    }, a === "staff" ? 3500 : 6000);
+  }
+
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    deferred = e;
+    evaluate();
+  });
+  window.addEventListener("appinstalled", function () {
+    deferred = null;
+    snooze("staff", 180);
+    snooze("visitor", 180);
+    hide();
+  });
+
+  ["schoolAdminPage", "teacherDashboardPage", "publicSchoolWebsitePage", "studentPortalPage", "homePage", "loginPage", "dashboardPage"].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (!el || !window.MutationObserver) return;
+    new MutationObserver(evaluate).observe(el, { attributes: true, attributeFilter: ["class"] });
+  });
+  evaluate();
+})();
+</script>
+<style id="edurecord-score-grid">
+.sg-card{border-top:3px solid var(--brass-2,#d4b46a)}
+.sg-card .form-grid{margin:16px 0 14px}
+.sg-bar{display:flex;justify-content:space-between;gap:12px;margin:20px 0 6px;font-size:13px;font-weight:600;color:var(--muted,#64738a)}
+.sg-prog{height:4px;margin-bottom:6px;border-radius:2px;background:#e8edf5;overflow:hidden}
+.sg-prog i{display:block;width:0;height:100%;background:linear-gradient(90deg,var(--brass,#9c7628),var(--brass-2,#d4b46a));transition:width .3s ease}
+.sg-head{display:none}
+.sg-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 52px 40px;gap:4px 8px;align-items:end;padding:12px 0;border-top:1px solid var(--line,#e2e7ef)}
+.sg-row:first-child{border-top:0}
+.sg-name{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.sg-name b{font-size:14.5px;color:var(--ink,#0a1830)}
+.sg-name small{font-size:12.5px;color:var(--muted,#64738a)}
+.sg-f{display:block;margin:0}
+.sg-f span,.sg-tot span,.sg-grade span{display:block;overflow:hidden;margin-bottom:2px;font-size:11.5px;font-weight:600;color:var(--muted,#64738a);white-space:nowrap;text-overflow:ellipsis}
+.sg-f span i,.sg-head i{font-style:normal;font-weight:500;opacity:.75}
+.sg-f input{width:100%;min-height:44px;padding:0 4px;text-align:center;font-size:16px}
+.sg-f input:disabled{background:#f1f4f9;color:#5a6a82;-webkit-text-fill-color:#5a6a82;opacity:1;cursor:not-allowed}
+.sg-f input.bad{border-color:#b3202f;background:#fdf2f3}
+.sg-tot b,.sg-grade b{display:block;height:44px;line-height:44px;text-align:center;font-size:15px;font-weight:700;color:var(--ink,#0a1830)}
+.sg-grade b{border-radius:8px;background:#eef2f8;font-size:13px}
+.sg-grade b:empty{background:none}
+.sg-state{grid-column:1/-1;min-height:18px;font-size:12.5px;color:var(--muted,#64738a)}
+.sg-row.is-saved .sg-state{color:#176a41}
+.sg-row.is-dirty .sg-state{color:#85560b;font-weight:600}
+.sg-row.is-bad .sg-state,.sg-row.is-error .sg-state{color:#9b1c2c;font-weight:600}
+.sg-row.is-dirty .sg-name b:after{content:"";display:inline-block;width:7px;height:7px;margin-left:8px;border-radius:50%;background:var(--brass-2,#d4b46a);vertical-align:middle}
+.sg-foot{position:sticky;bottom:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:6px;padding:12px 0 4px;background:#fff;border-top:1px solid var(--line,#e2e7ef)}
+.sg-note{font-size:13px;font-weight:600;color:var(--muted,#64738a)}
+.sg-actions{display:flex;gap:8px;flex:1 1 260px;justify-content:flex-end}
+.sg-actions .btn{flex:1 1 0;min-height:44px}
+#sgMsg{margin-top:14px}
+@media(min-width:760px){
+  .sg-head,.sg-row{grid-template-columns:minmax(0,1.6fr) repeat(3,92px) 70px 56px 120px;gap:10px;align-items:center}
+  .sg-head{display:grid;padding:10px 0 8px;border-bottom:1px solid var(--line,#e2e7ef);font-size:12px;font-weight:700;color:var(--muted,#64738a)}
+  .sg-head span:last-child{text-align:right}
+  .sg-row{padding:7px 0}
+  .sg-name{grid-column:auto;display:block}
+  .sg-name small{display:block}
+  .sg-f span,.sg-tot span,.sg-grade span{display:none}
+  .sg-tot b,.sg-grade b{height:40px;line-height:40px}
+  .sg-f input{min-height:40px}
+  .sg-state{grid-column:auto;text-align:right}
+  .sg-actions{flex:0 0 auto}
+  .sg-actions .btn{flex:0 0 auto;padding-left:22px;padding-right:22px}
+}
+
+.sg-net{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 4px;padding:10px 14px;border-radius:10px;border:1px solid #cfdcf3;border-left:3px solid var(--royal,#1b3f86);background:#f3f7fd;color:#1c3a6e;font-size:13.5px;font-weight:600}
+.sg-net[hidden]{display:none}
+.sg-net-ok{border-color:#c7e4d3;border-left-color:#1f8a57;background:#f0f8f3;color:#14573a}
+.sg-net-warn{border-color:#efdfae;border-left-color:#b9831c;background:#fdf7e8;color:#7a5410}
+.sg-link,.sg-mini{font:inherit;font-weight:700;cursor:pointer;border-radius:7px}
+.sg-link{margin-left:auto;padding:4px 12px;border:1px solid currentColor;background:transparent;color:inherit;font-size:13px}
+.sg-link:hover{background:rgba(27,63,134,.08)}
+.sg-mini{margin:4px 6px 0 0;padding:3px 10px;border:1px solid #c8d2e3;background:#fff;color:var(--ink,#0a1830);font-size:12px}
+.sg-mini:hover{background:#f1f4f9;border-color:#9fb0cb}
+.sg-row.is-queued .sg-state{color:#7a5410;font-weight:600}
+.sg-row.is-attn .sg-state{color:#9b1c2c;font-weight:600}
+.sg-row.is-attn{background:linear-gradient(90deg,rgba(179,32,47,.05),transparent 70%)}
+.sg-row.is-queued .sg-name b:after{content:"";display:inline-block;width:7px;height:7px;margin-left:8px;border-radius:50%;border:1.5px solid var(--brass,#9c7628);vertical-align:middle}
+#offlineEntry{position:fixed;z-index:910;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));max-width:440px;margin:0 auto;padding:16px;color:#fff;background:var(--ink,#0a1830);border:1px solid rgba(212,180,106,.42);border-radius:18px;box-shadow:0 30px 60px -22px rgba(0,0,0,.6);font-family:var(--sans,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif);line-height:1.45}
+#offlineEntry[hidden]{display:none!important}
+#offlineEntry strong{display:block;margin:0 28px 4px 0;font-size:16px;font-weight:700}
+#offlineEntry p{margin:0;font-size:13.5px;color:rgba(255,255,255,.78)}
+#offlineEntry .oe-x{position:absolute;top:8px;right:8px;width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:rgba(255,255,255,.6);font-size:20px;cursor:pointer}
+#offlineEntry .oe-actions{display:flex;gap:8px;margin-top:14px}
+#offlineEntry .oe-actions button{flex:1;min-height:44px;padding:0 14px;border-radius:10px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+#offlineEntry .oe-go{border:1px solid var(--brass-2,#d4b46a);background:var(--brass-2,#d4b46a);color:var(--ink,#0a1830)}
+#offlineEntry .oe-later{border:1px solid rgba(255,255,255,.24);background:transparent;color:#fff}
+@media(min-width:640px){#offlineEntry{left:auto;right:20px;bottom:20px;margin:0;width:400px}}
+#offlineScoringPage>.section-title{min-height:0;padding:28px 32px;border:1px solid #16315c;border-radius:20px;background:radial-gradient(90% 150% at 100% 0,rgba(42,91,184,.5),transparent 56%),linear-gradient(160deg,#0a1830,#10264a);box-shadow:var(--lift-lg);color:#fff}
+#offlineScoringPage>.section-title h1{color:#fff;font-family:var(--serif);font-size:clamp(26px,3.2vw,34px);font-weight:500}
+#offlineScoringPage>.section-title .muted{color:#b4c3df}
+#offlineScoringPage>.section-title .btn-secondary{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.24)}
+@media print{#offlineEntry,#offlineScoringPage{display:none!important}}
+@media print{#scoreGridCard{display:none!important}}
+</style>
+<script id="edurecord-score-grid-js">
+(function () {
+  "use strict";
+  var q = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return typeof escapeHtml === "function" ? escapeHtml(String(s == null ? "" : s)) : String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); };
+  var DRAFT = "edurecord_grid_draft_v1:", LAST = "edurecord_grid_last_v1", DAY = 864e5, SNAP_TTL = 14 * DAY, DBN = "edurecord_offline_v1";
+  var G = { a: null, year: "", term: "", max: [30, 30, 40], labels: ["CA 1", "CA 2", "Exam"], scale: null, rows: [], locked: false, saving: false, loaded: false, timer: null, fromCache: false };
+  var S = { offlinePage: false, userId: null, schoolId: null, snap: null, syncing: false, netDown: false, Q: [], idbOk: true, settingsCache: {}, snapTimer: null, snapBusy: false };
+
+  /* ---------- small helpers ---------- */
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  function uid() { return S.userId || (typeof currentUser !== "undefined" && currentUser && currentUser.id) || null; }
+  function sid() { return S.schoolId || (typeof currentSchoolId !== "undefined" && currentSchoolId) || null; }
+  function isOnline() { return navigator.onLine !== false && !S.netDown; }
+  function netErr(e) { return /failed to fetch|networkerror|network request failed|load failed|timed out|timeout|err_internet|fetch/i.test(String((e && e.message) || e || "")); }
+  function parse(v) { if (v === "" || v == null) return null; var n = Number(v); return isFinite(n) ? n : NaN; }
+  function eq3(a, b) { return a.length === 3 && b.length === 3 && a.every(function (v, i) { return v === b[i]; }); }
+  function fmt(n) { return String(Math.round(n * 100) / 100); }
+  function notice(msg, type) { if (typeof setNotice === "function") setNotice(q("sgMsg"), msg, type || "info"); }
+  function clearNotice() { if (typeof hideNotice === "function") hideNotice(q("sgMsg")); }
+  function txt(id) { var e = q(id); return e ? String(e.textContent || "").trim() : ""; }
+
+  /* ---------- IndexedDB (queue + snapshot) ---------- */
+  var idbp = null;
+  function idb() {
+    if (idbp) return idbp;
+    idbp = new Promise(function (res, rej) {
+      if (!window.indexedDB) { rej(new Error("IndexedDB unavailable")); return; }
+      var r = indexedDB.open(DBN, 1);
+      r.onupgradeneeded = function () { var d = r.result; d.createObjectStore("queue", { keyPath: "id" }); d.createObjectStore("snapshot", { keyPath: "key" }); };
+      r.onsuccess = function () { res(r.result); };
+      r.onerror = function () { rej(r.error); };
+    });
+    idbp.catch(function () {});
+    return idbp;
+  }
+  function req(store, mode, fn) {
+    return idb().then(function (db) {
+      return new Promise(function (res, rej) {
+        var t = db.transaction(store, mode), r = fn(t.objectStore(store));
+        t.oncomplete = function () { res(r && r.result); };
+        t.onerror = function () { rej(t.error); };
+        t.onabort = function () { rej(t.error); };
+      });
+    });
+  }
+  var qAll = function () { return req("queue", "readonly", function (s) { return s.getAll(); }); };
+  var qPut = function (it) { return req("queue", "readwrite", function (s) { return s.put(it); }); };
+  var qDel = function (id) { return req("queue", "readwrite", function (s) { return s.delete(id); }); };
+  var snapAll = function () { return req("snapshot", "readonly", function (s) { return s.getAll(); }); };
+  var snapPut = function (rec) { return req("snapshot", "readwrite", function (s) { return s.put(rec); }); };
+  var snapDel = function (key) { return req("snapshot", "readwrite", function (s) { return s.delete(key); }); };
+
+  async function loadQueue() {
+    try { S.Q = (await qAll()) || []; S.idbOk = true; } catch (e) { S.idbOk = false; S.Q = []; }
+  }
+  function qFind(studentId) {
+    if (!G.a) return null;
+    var k = [sid(), uid(), G.a.subject_id, G.year, G.term, studentId].join("|");
+    return S.Q.find(function (i) { return i.id === k; }) || null;
+  }
+  function qSetMem(it) {
+    var i = S.Q.findIndex(function (x) { return x.id === it.id; });
+    if (i > -1) S.Q[i] = it; else S.Q.push(it);
+  }
+  function qRemoveMem(id) { S.Q = S.Q.filter(function (x) { return x.id !== id; }); }
+  async function persist(it) { try { await qPut(it); } catch (e) { S.idbOk = false; } }
+  async function unpersist(id) { try { await qDel(id); } catch (e) {} }
+  function mine() { var u = uid(); return u ? S.Q.filter(function (i) { return i.user_id === u; }) : []; }
+
+  /* ---------- score maths ---------- */
+  function complete(r) { return r.vals.every(function (v) { return v !== ""; }); }
+  function invalid(r) { return r.vals.some(function (v, k) { var n = parse(v); return n !== null && (isNaN(n) || n < 0 || n > G.max[k]); }); }
+  function stored(r) { return r.q ? r.q.scores : r.saved; }
+  function dirty(r) { return r.vals.some(function (v, k) { return parse(v) !== stored(r)[k]; }); }
+  function total(r) { var any = false, t = 0; r.vals.forEach(function (v) { var n = parse(v); if (n !== null && !isNaN(n)) { any = true; t += n; } }); return any ? t : null; }
+  function gradeOf(t) {
+    if (!G.scale) return "";
+    var g = G.scale.find(function (x) { return t >= Number(x.min) && t <= Number(x.max); });
+    return g ? g.grade : "\u2014";
+  }
+
+  /* ---------- drafts: typed but not yet saved (localStorage) ---------- */
+  function draftKey() { return DRAFT + [sid(), uid(), G.a && G.a.id, G.year, G.term].join(":"); }
+  function saveDraft() {
+    if (!G.loaded || G.locked || !G.a) return;
+    var rows = {}, n = 0;
+    G.rows.forEach(function (r) { if (dirty(r)) { rows[r.id] = r.vals.slice(); n++; } });
+    if (n) lsSet(draftKey(), JSON.stringify({ t: Date.now(), rows: rows })); else lsDel(draftKey());
+  }
+  function queueDraft() { clearTimeout(G.timer); G.timer = setTimeout(saveDraft, 350); }
+  function clearAllDrafts() { try { for (var i = localStorage.length - 1; i >= 0; i--) { var k = localStorage.key(i); if (k && k.indexOf(DRAFT) === 0) localStorage.removeItem(k); } } catch (e) {} }
+  function expireDrafts() {
+    try {
+      for (var i = localStorage.length - 1; i >= 0; i--) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf(DRAFT) === 0) { var d = JSON.parse(localStorage.getItem(k) || "{}"); if (!d.t || Date.now() - d.t > 30 * DAY) localStorage.removeItem(k); }
+      }
+    } catch (e) {}
+  }
+
+  /* ---------- assignments / roster (live data or the saved snapshot) ---------- */
+  function liveAssignments() {
+    var out = [], sel = q("teacherResultAssignment");
+    if (typeof teacherAssignmentsData === "undefined") return out;
+    teacherAssignmentsData.forEach(function (a) {
+      var opt = sel && sel.querySelector('option[value="' + a.id + '"]');
+      var cls = teacherClassesData.find(function (c) { return c.id === a.class_id; }) || {};
+      var sub = teacherSubjectsData.find(function (s) { return s.id === a.subject_id; }) || {};
+      out.push({ id: a.id, label: opt ? opt.textContent : (cls.class_name || "Class") + " \u2014 " + (sub.subject_name || "Subject"), class_id: a.class_id, subject_id: a.subject_id, section_id: cls.section_id || "", className: cls.class_name || "", subjectName: sub.subject_name || "" });
+    });
+    return out;
+  }
+  function assignments() { return S.offlinePage && S.snap ? S.snap.assignments : liveAssignments(); }
+  function liveStudents() { return typeof teacherStudentsData === "undefined" ? [] : teacherStudentsData; }
+
+  /* ---------- section score settings ---------- */
+  async function fetchSettings(sectionId) {
+    var base = "component1_label,component1_max,component2_label,component2_max,component3_label,component3_max";
+    var run = function (cols) { return supabaseClient.from("section_score_settings").select(cols).eq("school_id", sid()).eq("section_id", sectionId || "").maybeSingle(); };
+    var res = await run(base + ",grade_scale");
+    if (res.error && !netErr(res.error)) res = await run(base);
+    if (res.error) throw res.error;
+    var d = res.data, s = (typeof scoreSettings !== "undefined" && scoreSettings) || {}, src = d || s;
+    var out = {
+      labels: [src.component1_label || "CA 1", src.component2_label || "CA 2", src.component3_label || "Exam"],
+      max: [Number(src.component1_max), Number(src.component2_max), Number(src.component3_max)],
+      scale: d && Array.isArray(d.grade_scale) && d.grade_scale.length ? d.grade_scale : null
+    };
+    S.settingsCache[sectionId || ""] = out;
+    return out;
+  }
+
+  /* ---------- snapshot: what the phone keeps for offline use ---------- */
+  function snapKey() { return sid() + ":" + uid(); }
+  function baseRecord(prev) {
+    return {
+      key: snapKey(), user_id: uid(), school_id: sid(), savedAt: Date.now(),
+      teacherName: txt("teacherWelcomeName"), schoolName: txt("teacherSchoolName"),
+      assignments: liveAssignments(),
+      students: liveStudents().map(function (s) { return { id: s.id, class_id: s.class_id, full_name: s.full_name, admission_number: s.admission_number }; }),
+      settings: (prev && prev.settings) || {}, sheets: (prev && prev.sheets) || {}
+    };
+  }
+  async function prevSnapshot() { try { return (await snapAll()).find(function (r) { return r.key === snapKey(); }) || null; } catch (e) { return null; } }
+  async function refreshSnapshot() {
+    if (S.offlinePage || S.snapBusy || !isOnline() || !uid() || !sid() || !liveAssignments().length) return;
+    S.snapBusy = true;
+    try {
+      var prev = await prevSnapshot(), rec = baseRecord(prev), secs = {};
+      rec.assignments.forEach(function (a) { secs[a.section_id] = 1; });
+      for (var sec in secs) { try { rec.settings[sec] = await fetchSettings(sec); } catch (e) { if (netErr(e)) break; } }
+      await snapPut(rec);
+    } catch (e) {} finally { S.snapBusy = false; }
+  }
+  function scheduleSnapshot() { clearTimeout(S.snapTimer); S.snapTimer = setTimeout(refreshSnapshot, 900); }
+  async function rememberSheet(a, year, term, rows, locked, st) {
+    try {
+      var prev = await prevSnapshot(), rec = baseRecord(prev);
+      rec.settings[a.section_id] = st;
+      rec.sheets[a.id + "|" + year + "|" + term] = { results: rows.map(function (r) { return { student_id: r.student_id, ca_score: r.ca_score, ca2_score: r.ca2_score, exam_score: r.exam_score }; }), locked: !!locked, at: Date.now() };
+      await snapPut(rec);
+    } catch (e) {}
+  }
+  async function patchSheetResults(items) {
+    if (!items.length) return;
+    try {
+      var all = await snapAll();
+      for (var i = 0; i < all.length; i++) {
+        var rec = all[i], touched = false;
+        items.filter(function (it) { return it.user_id === rec.user_id && it.school_id === rec.school_id; }).forEach(function (it) {
+          rec.assignments.filter(function (a) { return a.subject_id === it.subject_id && a.class_id === it.class_id; }).forEach(function (a) {
+            var sh = rec.sheets[a.id + "|" + it.academic_year + "|" + it.term];
+            if (!sh) return;
+            var row = sh.results.find(function (r) { return r.student_id === it.student_id; });
+            if (row) { row.ca_score = it.scores[0]; row.ca2_score = it.scores[1]; row.exam_score = it.scores[2]; }
+            else sh.results.push({ student_id: it.student_id, ca_score: it.scores[0], ca2_score: it.scores[1], exam_score: it.scores[2] });
+            touched = true;
+          });
+        });
+        if (touched) await snapPut(rec);
+      }
+    } catch (e) {}
+  }
+  async function wipeSnapshots() { try { var all = await snapAll(); for (var i = 0; i < all.length; i++) await snapDel(all[i].key); } catch (e) {} }
+  async function validSnapshots() {
+    try {
+      var all = await snapAll(), now = Date.now(), ok = [];
+      for (var i = 0; i < all.length; i++) { if (now - all[i].savedAt > SNAP_TTL) await snapDel(all[i].key); else ok.push(all[i]); }
+      return ok.sort(function (a, b) { return b.savedAt - a.savedAt; });
+    } catch (e) { return []; }
+  }
+
+  /* ---------- the card ---------- */
+  function build() {
+    var form = q("teacherResultForm");
+    if (!form || q("scoreGridCard")) return false;
+    var old = form.closest(".card");
+    if (!old || !old.parentNode) return false;
+    var card = document.createElement("div");
+    card.className = "card sg-card";
+    card.id = "scoreGridCard";
+    card.innerHTML =
+      '<h2>Class score sheet</h2>' +
+      '<p class="muted">Score a whole class on one screen. Pick your class and subject, load the sheet, then save when you are done. Prefer one student at a time? Use Enter Results below.</p>' +
+      '<div id="sgNet" class="sg-net" hidden></div>' +
+      '<div class="form-grid">' +
+      '<div><label for="sgAssignment">Assigned class and subject</label><select id="sgAssignment"><option value="">Select assignment</option></select></div>' +
+      '<div><label for="sgYear">Academic year</label><input id="sgYear" maxlength="20" placeholder="e.g. 2026/2027" autocomplete="off"></div>' +
+      '<div><label for="sgTerm">Term</label><select id="sgTerm"><option value="">Select term</option><option>First Term</option><option>Second Term</option><option>Third Term</option></select></div>' +
+      '</div>' +
+      '<button type="button" class="btn" id="sgLoad">Load class</button>' +
+      '<div id="sgMsg" class="notice hidden" role="status" aria-live="polite"></div>' +
+      '<div id="sgSheet" hidden>' +
+      '<div class="sg-bar"><span id="sgProgText"></span><span id="sgMaxText"></span></div>' +
+      '<div class="sg-prog"><i id="sgProgBar"></i></div>' +
+      '<div class="sg-head" id="sgHead" aria-hidden="true"></div>' +
+      '<div id="sgRows" role="group" aria-label="Student scores"></div>' +
+      '<div class="sg-foot"><span id="sgFootNote" class="sg-note"></span><div class="sg-actions"><button type="button" class="btn" id="sgSave">Save class</button><button type="button" class="btn btn-secondary" id="sgComplete">Complete submission</button></div></div>' +
+      '</div>';
+    old.parentNode.insertBefore(card, old);
+    var last = {};
+    try { last = JSON.parse(lsGet(LAST) || "{}"); } catch (e) {}
+    var oy = q("teacherAcademicYear"), ot = q("teacherResultTerm");
+    q("sgYear").value = (oy && oy.value.trim()) || last.year || "";
+    q("sgTerm").value = (ot && ot.value) || last.term || "";
+    q("sgLoad").addEventListener("click", load);
+    q("sgSave").addEventListener("click", save);
+    q("sgComplete").addEventListener("click", completeSubmission);
+    q("sgAssignment").addEventListener("change", reset);
+    q("sgYear").addEventListener("input", reset);
+    q("sgTerm").addEventListener("change", reset);
+    q("sgRows").addEventListener("input", onInput);
+    q("sgRows").addEventListener("keydown", onKey);
+    q("sgRows").addEventListener("click", onAction);
+    q("sgNet").addEventListener("click", onAction);
+    return true;
+  }
+
+  function syncOptions() {
+    var mineSel = q("sgAssignment");
+    if (!mineSel) return;
+    var cur = mineSel.value, list = assignments();
+    mineSel.innerHTML = '<option value="">Select assignment</option>' + list.map(function (a) { return '<option value="' + esc(a.id) + '">' + esc(a.label) + "</option>"; }).join("");
+    if (cur && mineSel.querySelector('option[value="' + cur + '"]')) mineSel.value = cur;
+  }
+
+  function reset() {
+    if (G.loaded && G.rows.some(dirty) && !G.saving) saveDraft();
+    G.loaded = false; G.rows = []; G.locked = false; G.fromCache = false;
+    q("sgSheet").hidden = true;
+    clearNotice(); paintNet();
+  }
+
+  /* ---------- loading a sheet ---------- */
+  async function getSheetData(a, year, term) {
+    var key = a.id + "|" + year + "|" + term;
+    if (!S.offlinePage && isOnline()) {
+      try {
+        var st = await fetchSettings(a.section_id);
+        await loadTeacherResults();
+        var rows = teacherResultsData.filter(function (r) { return r.subject_id === a.subject_id && r.academic_year === year && r.term === term; });
+        var sub = await supabaseClient.from("teacher_score_submissions").select("submitted_at").eq("school_id", sid()).eq("teacher_id", uid()).eq("class_id", a.class_id).eq("subject_id", a.subject_id).eq("academic_year", year).eq("term", term).maybeSingle();
+        if (sub.error) throw sub.error;
+        var students = liveStudents().filter(function (s) { return s.class_id === a.class_id; });
+        await rememberSheet(a, year, term, rows, !!sub.data, st);
+        return { settings: st, students: students, results: rows, locked: !!sub.data, fromCache: false };
+      } catch (e) {
+        if (!netErr(e)) throw e;
+        S.netDown = true; paintNet();
+      }
+    }
+    var rec = S.snap || (await validSnapshots()).find(function (r) { return r.key === snapKey(); });
+    if (!rec) throw new Error("Nothing is saved on this phone yet. Open this class once while you are online.");
+    var cst = rec.settings[a.section_id];
+    if (!cst) throw new Error("This class has not been saved on this phone yet. Open it once while you are online.");
+    var sh = rec.sheets[key] || {};
+    return { settings: cst, students: rec.students.filter(function (s) { return s.class_id === a.class_id; }), results: sh.results || [], locked: !!sh.locked, fromCache: true, cachedAt: sh.at || null };
+  }
+
+  async function load() {
+    var aid = q("sgAssignment").value, year = q("sgYear").value.trim(), term = q("sgTerm").value;
+    var a = assignments().find(function (x) { return x.id === aid; });
+    if (!a || !year || !term) { notice("Choose your class and subject, then enter the academic year and term.", "error"); return; }
+    var btn = q("sgLoad"); btn.disabled = true; notice("Loading class\u2026", "info");
+    try {
+      var d = await getSheetData(a, year, term);
+      G.a = a; G.year = year; G.term = term; G.locked = d.locked; G.fromCache = d.fromCache;
+      G.labels = d.settings.labels; G.max = d.settings.max; G.scale = d.settings.scale;
+      var students = d.students.slice().sort(function (x, y) { return String(x.full_name).localeCompare(String(y.full_name)); });
+      if (!students.length) { notice("No active students are registered in this class.", "info"); return; }
+      var draft = {};
+      if (!G.locked) { try { draft = (JSON.parse(lsGet(draftKey()) || "{}").rows) || {}; } catch (e) {} } else lsDel(draftKey());
+      G.rows = students.map(function (st) {
+        var r = d.results.find(function (x) { return x.student_id === st.id; });
+        var saved = r ? [r.ca_score, r.ca2_score, r.exam_score].map(function (v) { return v == null ? null : Number(v); }) : [null, null, null];
+        var row = { id: st.id, name: st.full_name, adm: st.admission_number, saved: saved, q: null, vals: [] };
+        row.q = qFind(st.id);
+        row.vals = stored(row).map(function (v) { return v == null ? "" : String(v); });
+        if (draft[st.id] && Array.isArray(draft[st.id]) && draft[st.id].length === 3) row.vals = draft[st.id].map(String);
+        return row;
+      });
+      G.loaded = true;
+      lsSet(LAST, JSON.stringify({ year: year, term: term }));
+      render();
+      var restored = G.rows.filter(dirty).length;
+      if (G.locked) notice("Submission completed. Teacher editing is locked. Contact your administrator for corrections.", "info");
+      else if (d.fromCache) notice("Offline. Showing the class as last saved on this phone. Scores you save will sync when you are back online.", "info");
+      else if (restored) notice("Restored " + restored + " unsaved " + (restored === 1 ? "entry" : "entries") + " from this phone. Save when you are ready.", "info");
+      else clearNotice();
+    } catch (e) {
+      console.error(e);
+      notice(e && e.message ? e.message : "Could not load the class sheet.", "error");
+    } finally { btn.disabled = false; paintNet(); }
+  }
+
+  /* ---------- drawing ---------- */
+  function render() {
+    q("sgSheet").hidden = false;
+    var head = ["<span>Student</span>"];
+    G.labels.forEach(function (l, k) { head.push("<span>" + esc(l) + " <i>/" + G.max[k] + "</i></span>"); });
+    head.push("<span>Total</span>", "<span>" + (G.scale ? "Grade" : "") + "</span>", "<span>Status</span>");
+    q("sgHead").innerHTML = head.join("");
+    q("sgMaxText").textContent = "Out of " + fmt(G.max[0] + G.max[1] + G.max[2]);
+    q("sgRows").innerHTML = G.rows.map(function (r, i) {
+      var f = G.labels.map(function (l, k) {
+        return '<label class="sg-f"><span>' + esc(l) + " <i>/" + G.max[k] + '</i></span><input type="number" inputmode="decimal" enterkeyhint="next" step="0.5" min="0" max="' + G.max[k] + '" data-i="' + i + '" data-k="' + k + '" value="' + esc(r.vals[k]) + '" aria-label="' + esc(r.name + ", " + l + " (max " + G.max[k] + ")") + '"' + (G.locked ? " disabled" : "") + "></label>";
+      }).join("");
+      return '<div class="sg-row" id="sgr' + i + '"><div class="sg-name"><b>' + esc(r.name) + "</b><small>" + esc(r.adm) + "</small></div>" + f +
+        '<div class="sg-tot"><span>Total</span><b></b></div><div class="sg-grade"><span>' + (G.scale ? "Grade" : "") + '</span><b></b></div><div class="sg-state"></div></div>';
+    }).join("");
+    G.rows.forEach(function (r, i) { paintRow(i); });
+    paintFoot();
+  }
+
+  function stateHtml(r) {
+    var i = G.rows.indexOf(r), it = r.q;
+    if (invalid(r)) return { c: "is-bad", h: "Over the maximum" };
+    if (dirty(r)) return { c: "is-dirty", h: complete(r) ? "Unsaved" : "Incomplete" };
+    if (it) {
+      if (it.status === "conflict") {
+        var sv = it.server ? it.server.map(function (v) { return v == null ? "\u2013" : fmt(v); }).join(" / ") : "";
+        return { c: "is-attn", h: "Changed by someone else (" + esc(sv) + ') <button type="button" class="sg-mini" data-act="mine" data-i="' + i + '">Use mine</button><button type="button" class="sg-mini" data-act="theirs" data-i="' + i + '">Keep theirs</button>' };
+      }
+      if (it.status === "failed") return { c: "is-attn", h: esc(it.error || "Could not sync") + ' <button type="button" class="sg-mini" data-act="retry" data-i="' + i + '">Retry</button><button type="button" class="sg-mini" data-act="discard" data-i="' + i + '">Discard</button>' };
+      return { c: "is-queued", h: S.syncing ? "Syncing\u2026" : "Saved on this phone \u00b7 waiting to sync" };
+    }
+    if (complete(r)) return { c: "is-saved", h: "\u2713 Saved" };
+    return { c: "", h: "" };
+  }
+
+  function paintRow(i) {
+    var r = G.rows[i], el = q("sgr" + i);
+    if (!el) return;
+    var t = total(r), bad = invalid(r), done = complete(r), st = stateHtml(r);
+    ["is-bad", "is-dirty", "is-queued", "is-attn", "is-saved"].forEach(function (c) { el.classList.toggle(c, c === st.c); });
+    el.querySelector(".sg-tot b").textContent = t == null ? "\u2013" : fmt(t);
+    var gb = el.querySelector(".sg-grade b");
+    gb.textContent = G.scale && done && !bad && t != null ? gradeOf(t) : (G.scale ? "\u2013" : "");
+    el.querySelector(".sg-state").innerHTML = st.h;
+    el.querySelectorAll("input").forEach(function (inp, k) {
+      var n = parse(inp.value);
+      inp.classList.toggle("bad", n !== null && (isNaN(n) || n < 0 || n > G.max[k]));
+    });
+  }
+
+  function counts() {
+    var c = { n: G.rows.length, scored: 0, unsaved: 0, partial: 0, bad: 0, queued: 0, attn: 0 };
+    G.rows.forEach(function (r) {
+      var bad = invalid(r), d = dirty(r);
+      if (bad) c.bad++;
+      if (complete(r)) c.scored++;
+      if (d && !bad) { if (complete(r)) c.unsaved++; else c.partial++; }
+      else if (r.q && !d) { if (r.q.status === "pending") c.queued++; else c.attn++; }
+    });
+    return c;
+  }
+
+  function paintFoot() {
+    var c = counts();
+    q("sgProgText").textContent = c.scored + " of " + c.n + " scored";
+    q("sgProgBar").style.width = (c.n ? Math.round(c.scored / c.n * 100) : 0) + "%";
+    var note = [];
+    if (G.locked) note.push("Submission completed \u00b7 editing locked");
+    else {
+      if (c.unsaved) note.push(c.unsaved + " unsaved");
+      if (c.queued) note.push(c.queued + " waiting to sync");
+      if (c.attn) note.push(c.attn + " need attention");
+      if (c.partial) note.push(c.partial + " incomplete (kept as draft)");
+      if (c.bad) note.push(c.bad + " to fix");
+      if (!note.length) note.push("All changes saved");
+    }
+    q("sgFootNote").textContent = note.join(" \u00b7 ");
+    var save = q("sgSave"), offline = !isOnline();
+    save.textContent = G.saving ? "Saving\u2026" : (c.unsaved ? (offline ? "Save " + c.unsaved + " on this phone" : "Save " + c.unsaved + (c.unsaved === 1 ? " change" : " changes")) : "Save class");
+    save.disabled = G.saving || G.locked || !c.unsaved;
+    var comp = q("sgComplete");
+    comp.disabled = G.saving || G.locked || offline || c.unsaved > 0 || c.bad > 0 || c.queued > 0 || c.attn > 0;
+    comp.title = offline && !G.locked ? "Needs a connection" : (c.queued || c.attn ? "Sync your saved scores first" : "");
+    comp.textContent = G.locked ? "\u2713 Submission completed" : "Complete submission";
+  }
+
+  function paintNet() {
+    var el = q("sgNet");
+    if (!el) return;
+    var m = mine(), pend = m.filter(function (i) { return i.status === "pending"; }).length, attn = m.length - pend, cls = "", html = "";
+    if (S.syncing) { cls = "sg-net-info"; html = "Syncing " + pend + (pend === 1 ? " score" : " scores") + "\u2026"; }
+    else if (!isOnline()) { cls = "sg-net-warn"; html = "Offline \u00b7 scores save on this phone" + (pend ? " \u00b7 " + pend + " waiting to sync" : "") + (attn ? " \u00b7 " + attn + " need attention" : ""); }
+    else if (pend || attn) { cls = "sg-net-info"; html = (pend ? pend + " waiting to sync" : "") + (pend && attn ? " \u00b7 " : "") + (attn ? attn + " need attention" : "") + ' <button type="button" class="sg-link" data-act="sync">Sync now</button>'; }
+    else if (G.loaded) { cls = "sg-net-ok"; html = "Online \u00b7 all changes saved"; }
+    el.className = "sg-net" + (cls ? " " + cls : "");
+    el.hidden = !cls;
+    el.innerHTML = html;
+    if (S.idbOk === false && !isOnline()) { el.hidden = false; el.className = "sg-net sg-net-warn"; el.textContent = "This browser cannot store scores offline (private browsing?). Connect to save."; }
+  }
+  function paintAll() { G.rows.forEach(function (r, i) { paintRow(i); }); if (G.loaded) paintFoot(); paintNet(); }
+
+  /* ---------- typing ---------- */
+  function onInput(e) {
+    var el = e.target;
+    if (!el || el.tagName !== "INPUT") return;
+    var i = +el.dataset.i, k = +el.dataset.k;
+    if (isNaN(i) || isNaN(k) || !G.rows[i]) return;
+    G.rows[i].vals[k] = el.value;
+    paintRow(i); paintFoot(); queueDraft();
+  }
+  function onKey(e) {
+    if (e.key !== "Enter" || e.target.tagName !== "INPUT") return;
+    e.preventDefault();
+    var all = Array.prototype.slice.call(q("sgRows").querySelectorAll("input:not([disabled])")), idx = all.indexOf(e.target);
+    if (idx > -1 && all[idx + 1]) { all[idx + 1].focus(); if (all[idx + 1].select) all[idx + 1].select(); } else e.target.blur();
+  }
+
+  /* ---------- saving: always queue first, then sync ---------- */
+  function makeItem(r) {
+    var old = r.q;
+    return { id: [sid(), uid(), G.a.subject_id, G.year, G.term, r.id].join("|"), school_id: sid(), user_id: uid(), class_id: G.a.class_id, subject_id: G.a.subject_id, academic_year: G.year, term: G.term, student_id: r.id, name: r.name, scores: r.vals.map(Number), baseline: old ? old.baseline.slice() : r.saved.slice(), queuedAt: Date.now(), status: "pending", error: "", server: null };
+  }
+
+  async function save() {
+    if (G.saving || G.locked || !G.loaded) return;
+    var c = counts();
+    if (c.bad) {
+      notice("Fix " + c.bad + " score" + (c.bad === 1 ? "" : "s") + " outside the allowed range first.", "error");
+      var first = q("sgRows").querySelector("input.bad"); if (first) first.focus();
+      return;
+    }
+    var todo = G.rows.filter(function (r) { return complete(r) && dirty(r) && !invalid(r); });
+    if (!todo.length) return;
+    var existing = todo.filter(function (r) { return r.saved.some(function (v) { return v != null; }); });
+    if (existing.length && !confirm("Update " + existing.length + " existing result" + (existing.length === 1 ? "" : "s") + " for this subject, year and term?")) return;
+    var online = isOnline();
+    if (!online && !S.idbOk) { notice("This browser cannot store scores offline (private browsing?). Connect to save.", "error"); saveDraft(); return; }
+    G.saving = true; paintFoot();
+    try {
+      for (var i = 0; i < todo.length; i++) {
+        var r = todo[i], it = makeItem(r);
+        if (eq3(it.scores, it.baseline)) { if (r.q) { qRemoveMem(r.q.id); await unpersist(r.q.id); } r.q = null; continue; }
+        qSetMem(it); await persist(it); r.q = it;
+      }
+      saveDraft();
+      paintAll();
+      if (online) await syncNow({ retryFailed: true, from: "save" });
+      else notice("Saved on this phone. " + mine().filter(function (x) { return x.status === "pending"; }).length + " will sync when you are back online.", "info");
+    } catch (e) {
+      console.error(e);
+      notice("Could not save: " + (e.message || e), "error");
+    } finally {
+      G.saving = false; paintAll();
+    }
+  }
+
+  /* ---------- syncing ---------- */
+  async function sessionUser() {
+    try {
+      if (typeof supabaseClient === "undefined" || !supabaseClient) return null;
+      var r = await supabaseClient.auth.getSession();
+      if (r.error) { if (netErr(r.error)) { S.netDown = true; return "net"; } return null; }
+      return (r.data && r.data.session && r.data.session.user) || null;
+    } catch (e) { if (netErr(e)) { S.netDown = true; return "net"; } return null; }
+  }
+
+  function markFailed(it, msg) { it.status = "failed"; it.error = msg || "Could not sync"; return persist(it); }
+
+  async function syncNow(o) {
+    o = o || {};
+    if (S.syncing) return null;
+    var user = await sessionUser();
+    if (user === "net") { paintAll(); if (o.from === "save") notice("Could not reach the server. Your scores are saved on this phone and will sync automatically.", "info"); return null; }
+    if (!user) { if (o.manual || o.from === "save") notice("Sign in to sync your saved scores.", "error"); return null; }
+    var items = S.Q.filter(function (i) { return i.user_id === user.id && (i.status === "pending" || (o.retryFailed && i.status === "failed")); });
+    if (!items.length) { paintAll(); return { synced: 0, failed: 0, conflicts: 0 }; }
+    S.syncing = true; S.netDown = false; paintAll();
+    var sum = { synced: 0, failed: 0, conflicts: 0, net: false }, syncedItems = [], groups = {};
+    items.forEach(function (it) { var k = [it.school_id, it.class_id, it.subject_id, it.academic_year, it.term].join("|"); (groups[k] = groups[k] || []).push(it); });
+    var pay = function (x) { return { school_id: x.school_id, student_id: x.student_id, subject_id: x.subject_id, academic_year: x.academic_year, term: x.term, ca_score: x.scores[0], ca2_score: x.scores[1], exam_score: x.scores[2] }; };
+    try {
+      for (var gk in groups) {
+        var g = groups[gk], f = g[0];
+        var lock = await supabaseClient.from("teacher_score_submissions").select("submitted_at").eq("school_id", f.school_id).eq("teacher_id", user.id).eq("class_id", f.class_id).eq("subject_id", f.subject_id).eq("academic_year", f.academic_year).eq("term", f.term).maybeSingle();
+        if (lock.error) throw lock.error;
+        if (lock.data) { for (var l = 0; l < g.length; l++) { await markFailed(g[l], "Submission already completed. Contact your administrator."); sum.failed++; } continue; }
+        var ex = await supabaseClient.from("results").select("id,student_id,ca_score,ca2_score,exam_score").eq("school_id", f.school_id).eq("subject_id", f.subject_id).eq("academic_year", f.academic_year).eq("term", f.term).in("student_id", g.map(function (x) { return x.student_id; }));
+        if (ex.error) throw ex.error;
+        var byStu = {}; (ex.data || []).forEach(function (r) { byStu[r.student_id] = r; });
+        var toIns = [], toUpd = [];
+        for (var n = 0; n < g.length; n++) {
+          var it = g[n], s = byStu[it.student_id];
+          if (!s) { toIns.push(it); continue; }
+          var sv = [s.ca_score, s.ca2_score, s.exam_score].map(function (v) { return v == null ? null : Number(v); });
+          if (eq3(sv, it.scores)) { syncedItems.push(it); continue; }
+          var untouched = it.baseline.every(function (v) { return v != null; }) && eq3(sv, it.baseline);
+          if (untouched) { toUpd.push({ it: it, id: s.id }); continue; }
+          it.status = "conflict"; it.server = sv; it.error = ""; await persist(it); sum.conflicts++;
+        }
+        if (toIns.length) {
+          var b = await supabaseClient.from("results").insert(toIns.map(pay));
+          if (b.error) {
+            if (netErr(b.error)) throw b.error;
+            for (var p = 0; p < toIns.length; p++) {
+              var one = await supabaseClient.from("results").insert([pay(toIns[p])]);
+              if (one.error) { if (netErr(one.error)) throw one.error; await markFailed(toIns[p], one.error.message); sum.failed++; } else syncedItems.push(toIns[p]);
+            }
+          } else toIns.forEach(function (x) { syncedItems.push(x); });
+        }
+        for (var u = 0; u < toUpd.length; u += 5) {
+          await Promise.all(toUpd.slice(u, u + 5).map(async function (t) {
+            var r = await supabaseClient.from("results").update({ ca_score: t.it.scores[0], ca2_score: t.it.scores[1], exam_score: t.it.scores[2] }).eq("id", t.id).eq("school_id", t.it.school_id);
+            if (r.error) { if (netErr(r.error)) throw r.error; await markFailed(t.it, r.error.message); sum.failed++; } else syncedItems.push(t.it);
+          }));
+        }
+      }
+    } catch (e) {
+      if (netErr(e)) { S.netDown = true; sum.net = true; } else { console.error(e); notice("Sync problem: " + (e.message || e), "error"); }
+    }
+    for (var d = 0; d < syncedItems.length; d++) {
+      var si = syncedItems[d];
+      qRemoveMem(si.id); await unpersist(si.id); sum.synced++;
+      var row = G.rows.find(function (r) { return r.q && r.q.id === si.id; });
+      if (row) { row.saved = si.scores.slice(); row.q = null; }
+    }
+    G.rows.forEach(function (r) { if (r.q) { var cur = S.Q.find(function (x) { return x.id === r.q.id; }); if (cur) r.q = cur; } });
+    await patchSheetResults(syncedItems);
+    S.syncing = false;
+    paintAll();
+    if (isOnline() && typeof loadTeacherResults === "function" && !S.offlinePage) { try { await loadTeacherResults(); if (typeof updateTeacherSubmissionProgress === "function") await updateTeacherSubmissionProgress(); } catch (e) {} }
+    if (o.from === "save" || o.manual) {
+      if (sum.net) notice("Connection lost. " + sum.synced + " synced; the rest are saved on this phone and will sync automatically.", "info");
+      else if (sum.failed || sum.conflicts) notice(sum.synced + " saved. " + (sum.failed + sum.conflicts) + " need attention \u2014 see the marked rows.", "error");
+      else notice(sum.synced + (sum.synced === 1 ? " result" : " results") + " saved.", "success");
+    } else if (sum.synced && G.loaded) notice(sum.synced + (sum.synced === 1 ? " score" : " scores") + " synced.", "success");
+    return sum;
+  }
+
+  /* ---------- row actions: sync / retry / discard / conflict choices ---------- */
+  async function onAction(e) {
+    var b = e.target.closest ? e.target.closest("button[data-act]") : null;
+    if (!b) return;
+    var act = b.dataset.act, r = G.rows[+b.dataset.i];
+    if (act === "sync") { await syncNow({ retryFailed: true, manual: true }); return; }
+    if (!r || !r.q) return;
+    var it = r.q;
+    if (act === "retry") { it.status = "pending"; it.error = ""; await persist(it); paintAll(); if (isOnline()) await syncNow({ retryFailed: true, manual: true }); }
+    else if (act === "discard" || act === "theirs") {
+      qRemoveMem(it.id); await unpersist(it.id);
+      if (act === "theirs" && it.server) r.saved = it.server.slice();
+      r.q = null; r.vals = r.saved.map(function (v) { return v == null ? "" : String(v); });
+      q("sgRows").querySelectorAll('input[data-i="' + G.rows.indexOf(r) + '"]').forEach(function (inp, k) { inp.value = r.vals[k]; });
+      saveDraft(); paintAll();
+    } else if (act === "mine") {
+      it.baseline = (it.server || it.baseline).slice(); it.status = "pending"; it.server = null; it.error = ""; await persist(it); paintAll();
+      if (isOnline()) await syncNow({ retryFailed: true, manual: true });
+    }
+  }
+
+  /* ---------- completing a submission (needs a connection) ---------- */
+  async function completeSubmission() {
+    if (G.saving || G.locked || !G.loaded) return;
+    if (!isOnline()) { notice("Completing a submission needs a connection.", "error"); return; }
+    var c = counts();
+    if (c.unsaved || c.bad || c.queued || c.attn) return;
+    var missing = c.n - c.scored;
+    var msg = "Complete your submission for this class and subject? Teacher editing will be locked, and you will need your administrator for any corrections afterwards." +
+      (missing ? "\n\n" + missing + " student" + (missing === 1 ? " has" : "s have") + " no scores yet. Your administrator can enter them later." : "");
+    if (!confirm(msg)) return;
+    G.saving = true; paintFoot();
+    try {
+      var r = await supabaseClient.from("teacher_score_submissions").insert([{ school_id: sid(), teacher_id: uid(), class_id: G.a.class_id, subject_id: G.a.subject_id, academic_year: G.year, term: G.term }]);
+      if (r.error) throw r.error;
+      G.locked = true; lsDel(draftKey());
+      render();
+      notice("Your score submission is complete. Your administrator can now see it.", "success");
+      rememberSheet(G.a, G.year, G.term, G.rows.map(function (x) { return { student_id: x.id, ca_score: x.saved[0], ca2_score: x.saved[1], exam_score: x.saved[2] }; }), true, { labels: G.labels, max: G.max, scale: G.scale });
+      if (typeof updateTeacherSubmissionProgress === "function") { try { await updateTeacherSubmissionProgress(); } catch (e) {} }
+    } catch (e) {
+      console.error(e);
+      notice(netErr(e) ? "Could not reach the server. Try again when you are online." : "Could not complete submission: " + (e.message || e), "error");
+    } finally { G.saving = false; paintAll(); }
+  }
+
+  /* ---------- offline entry: a small screen fed by the saved snapshot ---------- */
+  function connectionFailed() {
+    var m = q("connectionMessage"), p = q("publicSchoolWebsiteContent");
+    return !!((m && /connection error/i.test(m.textContent || "")) || (p && /could not load this website/i.test(p.textContent || "")));
+  }
+  function dashboardVisible() { var d = q("teacherDashboardPage"); return !!d && !d.classList.contains("hidden"); }
+  function hideOffer() { var o = q("offlineEntry"); if (o) o.hidden = true; }
+
+  async function maybeOffer() {
+    if (S.offlinePage || dashboardVisible()) { hideOffer(); return; }
+    if (!(navigator.onLine === false || connectionFailed())) { hideOffer(); return; }
+    var dismissed = Number(lsGet("edurecord_offline_offer_dismissed") || 0);
+    if (dismissed && Date.now() - dismissed < 30 * 60 * 1000) return;
+    var snaps = await validSnapshots();
+    if (!snaps.length) return;
+    var rec = snaps[0], o = q("offlineEntry");
+    if (!o) {
+      o = document.createElement("div");
+      o.id = "offlineEntry"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "false"); o.setAttribute("aria-labelledby", "oeTitle"); o.hidden = true;
+      o.innerHTML = '<button type="button" class="oe-x" aria-label="Dismiss">\u00d7</button><strong id="oeTitle">You are offline</strong><p id="oeBody"></p><div class="oe-actions"><button type="button" class="oe-go">Open class sheets</button><button type="button" class="oe-later">Not now</button></div>';
+      document.body.appendChild(o);
+      var dismiss = function () { lsSet("edurecord_offline_offer_dismissed", String(Date.now())); o.hidden = true; };
+      o.querySelector(".oe-x").addEventListener("click", dismiss);
+      o.querySelector(".oe-later").addEventListener("click", dismiss);
+      o.querySelector(".oe-go").addEventListener("click", function () { validSnapshots().then(function (s) { if (s.length) openOfflinePage(s[0]); }); });
+    }
+    q("oeBody").textContent = "Your class sheets from " + (rec.schoolName || "your school") + " are saved on this phone. Scores you enter sync automatically when you are back online.";
+    o.hidden = false;
+  }
+
+  function openOfflinePage(rec) {
+    var dash = q("teacherDashboardPage"), card = q("scoreGridCard");
+    if (!dash || !card) return;
+    S.offlinePage = true; S.snap = rec; S.userId = rec.user_id; S.schoolId = rec.school_id;
+    var page = q("offlineScoringPage");
+    if (!page) {
+      page = document.createElement("section");
+      page.id = "offlineScoringPage"; page.className = "container hidden";
+      page.innerHTML = '<div class="section-title"><div><h1>Offline scoring</h1><p class="muted" id="osSub"></p></div><button type="button" class="btn btn-secondary" id="osReload">Reconnect</button></div><div id="osBack" class="notice notice-success hidden">You are back online. Your saved scores are syncing.</div>';
+      dash.parentNode.insertBefore(page, dash);
+      q("osReload").addEventListener("click", function () { location.reload(); });
+    }
+    q("osSub").textContent = (rec.schoolName ? rec.schoolName + " \u00b7 " : "") + "Class sheets saved " + new Date(rec.savedAt).toLocaleDateString() + (rec.teacherName ? " for " + rec.teacherName : "") + ".";
+    page.appendChild(card);
+    Array.prototype.slice.call(page.parentNode.children).forEach(function (el) { if (el.tagName === "SECTION" && el !== page) el.classList.add("hidden"); });
+    page.classList.remove("hidden");
+    hideOffer(); syncOptions(); reset(); paintNet();
+    if (isOnline()) q("osBack").classList.remove("hidden");
+  }
+
+  /* ---------- wiring ---------- */
+  function onBackOnline() {
+    S.netDown = false;
+    var back = q("osBack"); if (S.offlinePage && back) back.classList.remove("hidden");
+    paintAll(); hideOffer();
+    syncNow({ retryFailed: false });
+  }
+  function hookAuth(n) {
+    try {
+      if (typeof supabaseClient !== "undefined" && supabaseClient && supabaseClient.auth && typeof supabaseClient.auth.onAuthStateChange === "function") {
+        supabaseClient.auth.onAuthStateChange(function (ev) {
+          if (ev === "SIGNED_OUT") { clearAllDrafts(); wipeSnapshots(); G.loaded = false; G.rows = []; var s = q("sgSheet"); if (s) s.hidden = true; paintNet(); }
+        });
+        return;
+      }
+    } catch (e) {}
+    if ((n || 0) < 40) setTimeout(function () { hookAuth((n || 0) + 1); }, 1500);
+  }
+  function wrapLogout() {
+    var orig = window.logout;
+    if (typeof orig !== "function" || orig.__edurecordWrapped) return;
+    var wrapped = function () {
+      var n = mine().filter(function (i) { return i.status === "pending" || i.status === "failed" || i.status === "conflict"; }).length;
+      if (n && !confirm(n + " score" + (n === 1 ? "" : "s") + " saved on this phone " + (n === 1 ? "has" : "have") + " not synced yet. " + (n === 1 ? "It stays" : "They stay") + " on this phone and sync after you sign in again. Sign out anyway?")) return;
+      return orig.apply(this, arguments);
+    };
+    wrapped.__edurecordWrapped = true;
+    window.logout = wrapped;
+  }
+
+  function init() {
+    try {
+      if (!build()) return;
+      expireDrafts(); syncOptions(); wrapLogout();
+      var oldSel = q("teacherResultAssignment");
+      if (oldSel && window.MutationObserver) new MutationObserver(function () { syncOptions(); scheduleSnapshot(); }).observe(oldSel, { childList: true });
+      var page = q("teacherDashboardPage");
+      if (page && window.MutationObserver) new MutationObserver(function () { syncOptions(); maybeOffer(); }).observe(page, { attributes: true, attributeFilter: ["class"] });
+      ["connectionMessage", "publicSchoolWebsiteContent"].forEach(function (id) {
+        var el = q(id);
+        if (el && window.MutationObserver) new MutationObserver(function () { maybeOffer(); }).observe(el, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ["class"] });
+      });
+      window.addEventListener("online", onBackOnline);
+      window.addEventListener("offline", function () { paintAll(); maybeOffer(); });
+      window.addEventListener("beforeunload", function (e) { if (G.loaded && G.rows.some(dirty) && !G.saving) { saveDraft(); e.preventDefault(); e.returnValue = ""; } });
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "hidden") saveDraft();
+        else if (S.Q.length && navigator.onLine !== false) { S.netDown = false; syncNow({ retryFailed: false }); }
+      });
+      setInterval(function () { if (!S.syncing && navigator.onLine !== false && mine().some(function (i) { return i.status === "pending"; })) { S.netDown = false; syncNow({ retryFailed: false }); } }, 60000);
+      hookAuth(0);
+      loadQueue().then(function () {
+        paintAll();
+        setTimeout(function () { if (navigator.onLine !== false) syncNow({ retryFailed: false }); maybeOffer(); }, 2500);
+      });
+    } catch (e) { console.warn("Score grid unavailable:", e); }
+  }
+  init();
+})();
+</script>
 </body>
 </html>
