@@ -429,6 +429,36 @@ body.edr-dashboard-active{padding-bottom:calc(82px + env(safe-area-inset-bottom)
 }
 @media(min-width:701px){.edr-bottom-nav-inner{max-width:620px}.edr-nav-item{flex-direction:row;gap:8px;font-size:12px;min-height:46px}}
 @media(prefers-reduced-motion:reduce){.edr-bottom-nav,.edr-nav-item{scroll-behavior:auto;transition:none}}
+
+/* Mobile-first dashboard refinement: keep EduRecord's original navy/blue identity. */
+.edr-bottom-nav{padding-top:7px;padding-bottom:calc(8px + env(safe-area-inset-bottom));}
+.edr-nav-item{padding:7px 4px;min-height:56px;border-radius:13px;font-size:11px;font-weight:700;}
+.edr-nav-item .edr-nav-icon{display:grid;place-items:center;width:29px;height:25px;font-size:20px;}
+.edr-nav-item[aria-current="page"]{background:#eaf1ff;color:#1746a2;box-shadow:inset 0 0 0 1px #d7e5ff;}
+.edr-nav-item span:last-child{display:block;max-width:100%;overflow-wrap:anywhere;text-align:center;}
+.edr-context-strip{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 18px;padding:12px 14px;border:1px solid #dce6f4;border-radius:14px;background:#fff;box-shadow:0 4px 14px rgba(16,43,85,.035);}
+.edr-context-brand{display:flex;align-items:center;gap:9px;min-width:0;flex:1 1 180px;color:#173c80;font-weight:800;}
+.edr-context-mark{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:#eaf1ff;color:#1746a2;font-weight:900;}
+.edr-context-meta{display:flex;gap:7px;flex-wrap:wrap;}
+.edr-context-chip{display:inline-flex;align-items:center;padding:6px 10px;border:1px solid #dce6f4;border-radius:999px;background:#f7faff;color:#3d587e;font-size:11px;font-weight:750;}
+.edr-analytics{margin:18px 0;border:1px solid #dce6f4;border-radius:16px;background:#fff;box-shadow:0 5px 17px rgba(16,43,85,.04);overflow:hidden;}
+.edr-analytics>summary{cursor:pointer;list-style:none;padding:16px 18px;color:#173c80;font-weight:800;display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.edr-analytics>summary::-webkit-details-marker{display:none}.edr-analytics>summary:after{content:'＋';color:#1746a2;font-size:18px}.edr-analytics[open]>summary:after{content:'−'}
+.edr-analytics-content{padding:0 14px 14px}.edr-analytics .stats{margin:0;}
+#schoolAdminPage .section-dashboard-card{border:1px solid #e0e8f3;background:#fff;}
+#schoolAdminPage .school-section-card{border-radius:15px;min-height:126px;background:#fff;box-shadow:0 4px 14px rgba(16,43,85,.035);}
+#schoolAdminPage .school-section-card:hover{background:#f7faff;}
+#adminTabs .tab-btn{white-space:normal;overflow-wrap:anywhere;line-height:1.3;padding:10px 13px;border-radius:11px;}
+.owner-quick-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0 22px;}
+.owner-action{display:flex;flex-direction:column;justify-content:space-between;gap:13px;padding:16px;min-height:150px;}
+.owner-action-copy{display:flex;align-items:flex-start;gap:11px;min-width:0;}
+.owner-action-icon{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;font-size:20px;}
+.owner-action h2{font-size:15px;line-height:1.35;margin:0 0 5px;}
+.owner-action p{font-size:12px;line-height:1.5;margin:0;color:#64748b;}
+.owner-action>.btn{width:100%;min-height:40px;}
+@media(max-width:560px){.owner-quick-actions{grid-template-columns:1fr}.owner-action{min-height:0}.edr-context-strip{align-items:flex-start}.edr-context-brand{flex-basis:100%}}
+@media(min-width:701px){.edr-bottom-nav-inner{max-width:760px}.edr-nav-item{min-height:48px}.edr-context-strip{padding:13px 17px}}
+
 </style>
 
 <style id="edurecord-public-school-registration">
@@ -3111,21 +3141,27 @@ function setHomePricingCycle(cycle){const termly=cycle==="termly";document.query
   setHint("", DEFAULT_HINT);
 })();
 
-// Role-aware fixed dashboard navigation. Buttons route to existing panels only.
+// Role-aware fixed dashboard navigation. Every item targets an existing workflow.
 (function(){
  const nav=document.getElementById('edurecordDashboardNav');
  const items=document.getElementById('edrBottomNavItems');
  if(!nav||!items)return;
+ const scrollTo=(id)=>{const el=document.getElementById(id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});};
  const configs={
-  dashboardPage:[['⌂','Overview',()=>{showOwnerPanel('');window.scrollTo({top:0,behavior:'smooth'});}],['✉','Applications',()=>showOwnerPanel('ownerApplicationsPanel')],['▣','Websites',()=>showOwnerPanel('ownerWebsitesPanel')],['₦','Billing',()=>showOwnerPanel('ownerBillingInvoicesPanel')],['⋯','More',()=>{document.querySelector('.owner-quick-actions')?.scrollIntoView({behavior:'smooth',block:'start'});showOwnerPanel('');}]],
-  schoolAdminPage:[['⌂','Home',()=>{document.querySelector('#schoolAdminPage>.section-title')?.scrollIntoView({behavior:'smooth',block:'start'});}],['▦','Classes',()=>setActivePanel('classesPanel')],['✎','Marks',()=>setActivePanel('resultsPanel')],['▤','Reports',()=>setActivePanel('reportPanel')],['⋯','More',()=>document.getElementById('adminTabs')?.scrollIntoView({behavior:'smooth',block:'center'})]],
-  teacherDashboardPage:[['⌂','Home',()=>{document.querySelector('#teacherDashboardPage>.section-title')?.scrollIntoView({behavior:'smooth',block:'start'});}],['▤','Assignments',()=>document.getElementById('teacherAssignmentsCard')?.scrollIntoView({behavior:'smooth',block:'start'})],['✎','Score Sheet',()=>document.getElementById('teacherEnterResultsCard')?.scrollIntoView({behavior:'smooth',block:'start'})],['✓','Submission',()=>document.getElementById('teacherSubmissionCard')?.scrollIntoView({behavior:'smooth',block:'start'})]]
+  dashboardPage:[['⌂','Overview',()=>{showOwnerPanel('');window.scrollTo({top:0,behavior:'smooth'});}],['✉','Applications',()=>{showOwnerPanel('ownerApplicationsPanel');}],['▣','Websites',()=>{showOwnerPanel('ownerWebsitesPanel');}],['₦','Billing',()=>{showOwnerPanel('ownerBillingInvoicesPanel');}],['⋯','More',()=>{showOwnerPanel('');scrollTo('ownerQuickActions');}]],
+  schoolAdminPage:[['⌂','Home',()=>{document.querySelectorAll('.admin-panel').forEach(p=>p.classList.add('hidden'));scrollTo('schoolAdminPage');}],['▦','Classes',()=>{setActivePanel('classesPanel');scrollTo('classesPanel');}],['✎','Score Entry',()=>{setActivePanel('resultsPanel');scrollTo('resultsPanel');}],['▤','Reports',()=>{setActivePanel('reportPanel');scrollTo('reportPanel');}],['⋯','More',()=>scrollTo('adminTabs')]],
+  teacherDashboardPage:[['⌂','Home',()=>scrollTo('teacherDashboardPage')],['▤','Assignments',()=>scrollTo('teacherAssignmentsCard')],['✎','Class Score Sheet',()=>scrollTo('scoreGridCard')],['✓','Submission',()=>scrollTo('teacherSubmissionCard')]]
  };
  let activePage='';
  function render(page){const cfg=configs[page];if(!cfg){nav.classList.add('hidden');document.body.classList.remove('edr-dashboard-active');activePage='';return;}activePage=page;items.innerHTML=cfg.map((it,i)=>`<button type="button" class="edr-nav-item" data-edr-nav="${i}" aria-label="${it[1]}"><span class="edr-nav-icon" aria-hidden="true">${it[0]}</span><span>${it[1]}</span></button>`).join('');items.querySelectorAll('button').forEach((b,i)=>b.addEventListener('click',()=>{cfg[i][2]();items.querySelectorAll('button').forEach(x=>x.removeAttribute('aria-current'));b.setAttribute('aria-current','page');}));items.querySelector('button')?.setAttribute('aria-current','page');nav.classList.remove('hidden');document.body.classList.add('edr-dashboard-active');}
  const observer=new MutationObserver(()=>{const page=Object.keys(configs).find(id=>{const el=document.getElementById(id);return el&&!el.classList.contains('hidden');});if(page!==activePage)render(page||'');});
  observer.observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
  const initial=Object.keys(configs).find(id=>{const el=document.getElementById(id);return el&&!el.classList.contains('hidden');});render(initial||'');
+ // Move platform counts below primary owner actions and make them expandable.
+ const owner=document.getElementById('dashboardPage'), stats=owner?.querySelector(':scope > .stats'), actions=owner?.querySelector(':scope > .owner-quick-actions');
+ if(stats&&actions&&!owner.querySelector('.edr-analytics')){actions.id='ownerQuickActions';const details=document.createElement('details');details.className='edr-analytics';details.innerHTML='<summary>Platform analytics & school overview</summary><div class="edr-analytics-content"></div>';details.querySelector('.edr-analytics-content').appendChild(stats);actions.insertAdjacentElement('afterend',details);}
+ // Add a compact school identity strip without inventing session/term values.
+ [['schoolAdminPage','adminSchoolName','School administrator'],['teacherDashboardPage','teacherSchoolName','Teacher workspace']].forEach(([pageId,nameId,role])=>{const page=document.getElementById(pageId),welcome=page?.querySelector(':scope > .card');if(!page||!welcome||page.querySelector('.edr-context-strip'))return;const strip=document.createElement('div');strip.className='edr-context-strip';strip.innerHTML='<div class="edr-context-brand"><span class="edr-context-mark">E</span><span class="edr-context-school"></span></div><div class="edr-context-meta"><span class="edr-context-chip">'+role+'</span><span class="edr-context-chip">Academic session & term selected in score workflows</span></div>';const name=welcome.querySelector('#'+nameId);strip.querySelector('.edr-context-school').textContent=name?.textContent||'Your school';welcome.insertAdjacentElement('afterend',strip);});
 })();
 </script>
 </body>
