@@ -402,6 +402,33 @@ table{background:#fff}th{background:#f0f4fa;color:#405a7b;border-bottom:1px soli
 .report-total-row th{font-weight:800;background:#eef2f7;border-top:2px solid #334155}.portal-report-card .report-total-row th:first-child{text-align:left} \n
 /* School administrator website image editor */
 .website-editor-section{border-top:1px solid var(--border);margin-top:20px;padding-top:18px}.website-editor-section h3{margin:0 0 5px}.website-image-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:12px}.website-image-field{min-width:0;border:1px solid var(--border);border-radius:12px;padding:14px;background:#fbfdff}.website-image-field.full-width{grid-column:1/-1}.website-image-field input[type=file]{background:#fff;font-size:13px}.website-image-preview{display:block;max-width:180px;max-height:150px;object-fit:contain;margin-top:12px;border:1px solid var(--border);border-radius:8px;background:#fff;padding:5px}.website-image-preview.wide{width:100%;max-width:100%;height:170px;object-fit:cover}.website-gallery-preview{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:9px;margin-top:12px}.website-gallery-preview img{width:100%;height:95px;object-fit:cover;border-radius:8px;border:1px solid var(--border);background:#fff;padding:3px}.website-gallery-item{min-width:0;border:1px solid var(--border);border-radius:10px;padding:7px;background:#fff;display:flex;flex-direction:column}@media(max-width:700px){.website-image-grid{grid-template-columns:1fr}.website-image-field.full-width{grid-column:auto}}
+
+/* EduRecord role-aware dashboard finish: original brand blue, clean cards and fixed quick navigation. */
+.edr-bottom-nav{position:fixed;z-index:50;left:0;right:0;bottom:0;padding:8px max(12px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:rgba(255,255,255,.96);border-top:1px solid #dce5f2;box-shadow:0 -8px 26px rgba(16,43,85,.09);backdrop-filter:blur(14px)}
+.edr-bottom-nav-inner{max-width:760px;margin:0 auto;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px}
+.edr-nav-item{min-width:0;min-height:54px;border:0;border-radius:12px;background:transparent;color:#64748b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:600 11px Arial,Helvetica,sans-serif;padding:5px 3px;cursor:pointer;white-space:normal;line-height:1.15}
+.edr-nav-item .edr-nav-icon{font-size:19px;line-height:1.1;color:inherit}
+.edr-nav-item[aria-current="page"]{color:var(--primary);background:#edf3ff}
+.edr-nav-item:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
+body.edr-dashboard-active{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+#schoolAdminPage>.card:first-of-type,#teacherDashboardPage>.card:first-of-type{border-radius:16px;border:1px solid #dce6f4;border-left:4px solid var(--primary);background:linear-gradient(110deg,#fff,#f7faff);box-shadow:0 8px 24px rgba(16,43,85,.055)}
+#schoolAdminPage>.card:first-of-type h2,#teacherDashboardPage>.card:first-of-type h2{font-size:18px;color:#173c80}
+#schoolAdminPage>.card:first-of-type p,#teacherDashboardPage>.card:first-of-type p{font-size:13px;line-height:1.6}
+#schoolAdminPage .card,#teacherDashboardPage .card,#dashboardPage .card{border-radius:16px}
+#schoolAdminPage .section-title,#teacherDashboardPage .section-title{border-radius:18px}
+#adminTabs .tab-btn{min-height:42px;overflow-wrap:anywhere}
+.status{padding:5px 12px;border-radius:999px;line-height:1.35}
+.owner-quick-actions{gap:14px}
+.owner-action{min-width:0}
+.owner-action h2,.owner-action p{overflow-wrap:anywhere}
+@media(max-width:700px){
+ body.edr-dashboard-active .container{padding-bottom:14px}
+ .edr-bottom-nav-inner{gap:2px}
+ .edr-nav-item{font-size:10px;min-height:52px}
+ #adminTabs{scroll-margin-top:12px}
+}
+@media(min-width:701px){.edr-bottom-nav-inner{max-width:620px}.edr-nav-item{flex-direction:row;gap:8px;font-size:12px;min-height:46px}}
+@media(prefers-reduced-motion:reduce){.edr-bottom-nav,.edr-nav-item{scroll-behavior:auto;transition:none}}
 </style>
 
 <style id="edurecord-public-school-registration">
@@ -1249,9 +1276,12 @@ html body.public-school-site.public-template-horizon #publicSchoolWebsitePage se
  <div class="section-title"><div><h1>Teacher Dashboard</h1><p class="muted">Enter results only for the classes and subjects assigned to you.</p></div><button class="btn btn-secondary" onclick="logout()">Sign Out</button></div>
  <div class="card"><h2>Welcome, <span id="teacherWelcomeName">Teacher</span>!</h2><p class="muted">Your School: <strong id="teacherSchoolName">Loading school information...</strong></p></div>
  <div id="teacherDashboardMessage" class="notice hidden"></div>
- <div class="card"><h2>My Assignments</h2><div class="table-wrap"><table><thead><tr><th>Class</th><th>Subject</th></tr></thead><tbody id="teacherAssignmentsViewBody"></tbody></table></div></div>
- <div class="card"><h2>Enter Results</h2><p class="muted">You can enter or update scores only for students in your assigned class and the subject assigned to you.</p><form id="teacherResultForm"><div class="form-grid"><div><label for="teacherResultAssignment">Assigned Class and Subject</label><select id="teacherResultAssignment" required><option value="">Select assignment</option></select></div><div><label for="teacherResultStudent">Student</label><select id="teacherResultStudent" required><option value="">Select student</option></select></div><div><label for="teacherAcademicYear">Academic Year</label><input id="teacherAcademicYear" maxlength="20" required placeholder="e.g. 2026/2027"></div><div><label for="teacherResultTerm">Term</label><select id="teacherResultTerm" required><option value="">Select term</option><option>First Term</option><option>Second Term</option><option>Third Term</option></select></div><div><label id="teacherComponent1Label" for="teacherCaScore">CA 1</label><input id="teacherCaScore" type="number" min="0" step="0.5" required></div><div><label id="teacherComponent2Label" for="teacherCa2Score">CA 2</label><input id="teacherCa2Score" type="number" min="0" step="0.5" required></div><div><label id="teacherComponent3Label" for="teacherExamScore">Examination</label><input id="teacherExamScore" type="number" min="0" step="0.5" required></div></div><p id="teacherScoreTotalPreview" class="muted">Total: — / 100</p><button id="teacherSaveResultButton" class="btn" type="submit">Save Result</button><button id="teacherClearScoresButton" class="btn btn-secondary" type="button">Clear Scores</button></form><div id="teacherResultsMessage" class="notice hidden"></div><div class="card" style="margin-top:16px;background:#f7faff"><h3>Complete Score Submission</h3><p class="muted">When you have finished your work, mark your submission as complete. You can submit even if some students have no marks; the administrator can enter or update their results later.</p><p id="teacherSubmissionProgress" class="muted">Select an assignment, academic year and term to check completion.</p><button id="teacherCompleteSubmissionButton" class="btn" type="button" disabled>Complete Submission</button><div id="teacherSubmissionMessage" class="notice hidden"></div></div></div>
+ <div class="card" id="teacherAssignmentsCard"><h2>My Assignments</h2><div class="table-wrap"><table><thead><tr><th>Class</th><th>Subject</th></tr></thead><tbody id="teacherAssignmentsViewBody"></tbody></table></div></div>
+ <div class="card" id="teacherEnterResultsCard"><h2>Enter Results</h2><p class="muted">You can enter or update scores only for students in your assigned class and the subject assigned to you.</p><form id="teacherResultForm"><div class="form-grid"><div><label for="teacherResultAssignment">Assigned Class and Subject</label><select id="teacherResultAssignment" required><option value="">Select assignment</option></select></div><div><label for="teacherResultStudent">Student</label><select id="teacherResultStudent" required><option value="">Select student</option></select></div><div><label for="teacherAcademicYear">Academic Year</label><input id="teacherAcademicYear" maxlength="20" required placeholder="e.g. 2026/2027"></div><div><label for="teacherResultTerm">Term</label><select id="teacherResultTerm" required><option value="">Select term</option><option>First Term</option><option>Second Term</option><option>Third Term</option></select></div><div><label id="teacherComponent1Label" for="teacherCaScore">CA 1</label><input id="teacherCaScore" type="number" min="0" step="0.5" required></div><div><label id="teacherComponent2Label" for="teacherCa2Score">CA 2</label><input id="teacherCa2Score" type="number" min="0" step="0.5" required></div><div><label id="teacherComponent3Label" for="teacherExamScore">Examination</label><input id="teacherExamScore" type="number" min="0" step="0.5" required></div></div><p id="teacherScoreTotalPreview" class="muted">Total: — / 100</p><button id="teacherSaveResultButton" class="btn" type="submit">Save Result</button><button id="teacherClearScoresButton" class="btn btn-secondary" type="button">Clear Scores</button></form><div id="teacherResultsMessage" class="notice hidden"></div><div class="card" id="teacherSubmissionCard" style="margin-top:16px;background:#f7faff"><h3>Complete Score Submission</h3><p class="muted">When you have finished your work, mark your submission as complete. You can submit even if some students have no marks; the administrator can enter or update their results later.</p><p id="teacherSubmissionProgress" class="muted">Select an assignment, academic year and term to check completion.</p><button id="teacherCompleteSubmissionButton" class="btn" type="button" disabled>Complete Submission</button><div id="teacherSubmissionMessage" class="notice hidden"></div></div></div>
 </section>
+<nav id="edurecordDashboardNav" class="edr-bottom-nav hidden no-print" aria-label="Dashboard quick navigation">
+ <div class="edr-bottom-nav-inner" id="edrBottomNavItems"></div>
+</nav>
 </main>
 <footer class="footer site-footer" aria-label="EduRecord contact information">
  <div class="site-footer-inner">
@@ -1684,7 +1714,41 @@ function updateResultSubjectOptions(){const student=studentsData.find(x=>x.id===
 $("resultStudent").addEventListener("change",updateResultSubjectOptions);["academicYear","resultTerm"].forEach(id=>$(id).addEventListener("change",renderAdminResultsTable));$("academicYear").addEventListener("input",renderAdminResultsTable);
 function classNameFor(id){return classesData.find(c=>c.id===id)?.class_name||"Unassigned"}
 async function loadClassAccessTerms(){const select=$("classAccessTerm"),message=$("classAccessListMessage");if(!select||!currentSchoolId)return;select.innerHTML='<option value="">Loading academic terms...</option>';try{const {data,error}=await supabaseClient.from("academic_terms").select("id,session_name,term_name,is_current").eq("school_id",currentSchoolId).order("created_at",{ascending:false});if(error)throw error;const terms=Array.isArray(data)?data:[];if(!terms.length){select.innerHTML='<option value="">No academic terms available</option>';setNotice(message,"Create an academic term by publishing results for a session and term, then reopen this class to generate its access list.","info");return}select.innerHTML='<option value="">Select academic session and term</option>'+terms.map(t=>`<option value="${escapeHtml(t.id)}">${escapeHtml(t.session_name)} — ${escapeHtml(t.term_name)}${t.is_current?" (Current)":""}</option>`).join("");const current=terms.find(t=>t.is_current)||terms[0];select.value=current.id;hideNotice(message)}catch(e){select.innerHTML='<option value="">Could not load academic terms</option>';setNotice(message,"Could not load academic terms: "+(e.message||"Unknown error"),"error")}}
-async function generateClassStudentAccessList(){if(currentProfile?.role!=="school_admin"||!currentSchoolId||!selectedClassId){setNotice($("classAccessListMessage"),"Open a class as a school administrator before generating its access list.","error");return}const termId=$("classAccessTerm").value;if(!termId){setNotice($("classAccessListMessage"),"Select an academic session and term first.","error");return}const activeCount=studentsData.filter(st=>st.class_id===selectedClassId&&st.is_active===true).length;if(!activeCount){setNotice($("classAccessListMessage"),"There are no active students in this class.","error");return}if(!confirm("Generate a new PIN for all "+activeCount+" active student(s) in this class? Every previous PIN for these students will stop working. Inactive students will be excluded. Continue?"))return;const printWindow=window.open("about:blank","_blank");if(!printWindow){setNotice($("classAccessListMessage"),"Please allow pop-ups for EduRecord so the print-ready access list can open.","error");return}const button=$("generateClassAccessListButton");button.disabled=true;button.textContent="Generating PINs...";setNotice($("classAccessListMessage"),"Generating new PINs securely. Please keep this page open...","info");try{const {data,error}=await supabaseClient.functions.invoke("generate-class-student-pins",{body:{class_id:selectedClassId,academic_term_id:termId}});if(error)throw error;if(!data?.success||!Array.isArray(data.students)||!data.students.length)throw new Error(data?.error||"The PIN service did not return the class access list.");const school=data.school||{},cls=data.class||{},term=data.academic_term||{};const schoolCode=school.school_code||"Not provided",schoolName=school.school_name||"School";const portalUrl="https://edurecord.com.ng/?portal=student";let logoUrl=school.logo_url||school.logo||school.logo_image_url||"";if(!logoUrl){try{const {data:websiteLogoData}=await supabaseClient.from("school_websites").select("site_config").eq("school_id",currentSchoolId).maybeSingle();logoUrl=websiteLogoData?.site_config?.branding?.logo_url||""}catch(logoError){console.warn("Access-card logo lookup failed:",logoError)}}const cards=data.students.map(student=>`<article class="access-card"><div class="card-head">${logoUrl?`<img class="school-logo" src="${escapeHtml(logoUrl)}" alt="School logo">`:``}<div class="school-title"><strong>${escapeHtml(schoolName)}</strong><span>STUDENT PORTAL ACCESS</span></div></div><div class="student-name">${escapeHtml(student.full_name)}</div><div class="details"><div><small>Admission Number</small><strong>${escapeHtml(student.admission_number||"—")}</strong></div><div><small>School Code</small><strong>${escapeHtml(schoolCode)}</strong></div><div><small>Session</small><strong>${escapeHtml(term.session_name||"")}</strong></div><div><small>Term</small><strong>${escapeHtml(term.term_name||"")}</strong></div></div><div class="pin-row"><div><small>STUDENT PIN</small><strong class="pin">${escapeHtml(student.pin)}</strong></div><div class="portal"><small>Check results</small><strong>${escapeHtml(portalUrl)}</strong></div></div></article>`).join("");const doc=`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Student Portal Access List - ${escapeHtml(schoolName)} - ${escapeHtml(cls.class_name||"")}</title><style>body{font-family:Arial,sans-serif;color:#172033;margin:0}.sheet{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,1fr);gap:5mm;padding:8mm;min-height:277mm}.access-card{border:1.5px solid #243b53;border-radius:9px;padding:8px;display:flex;flex-direction:column;break-inside:avoid;overflow:hidden}.card-head{display:flex;align-items:center;gap:8px;border-bottom:1px solid #d5deea;padding-bottom:5px}.school-logo{width:38px;height:38px;object-fit:contain}.school-title strong{display:block;font-size:12px}.school-title span{font-size:8px;letter-spacing:1px;color:#456}.student-name{font-size:13px;font-weight:bold;margin:7px 0}.details{display:grid;grid-template-columns:1fr 1fr;gap:5px}.details small,.pin-row small{display:block;font-size:7px;text-transform:uppercase;color:#526173;letter-spacing:.5px}.details strong{font-size:9px;display:block;overflow-wrap:anywhere}.pin-row{margin-top:auto;display:flex;justify-content:space-between;align-items:center;border-top:1px dashed #a8b6c7;padding-top:6px;gap:8px}.pin{font-family:monospace;font-size:16px;font-weight:bold;letter-spacing:2px}.portal strong{font-size:7px;display:block;overflow-wrap:anywhere}.foot{font-size:8px;color:#475569;text-align:center;padding:0 8mm 5mm}@media print{.sheet{height:277mm;min-height:0;padding:0;gap:4mm;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,1fr)}.access-card{break-inside:avoid}.no-print{display:none}}</style></head><body><div class="sheet">${cards}</div><p class="foot">EduRecord · ${escapeHtml(cls.class_name||"Class")} · ${escapeHtml(term.session_name||"")} ${escapeHtml(term.term_name||"")} · Keep PINs confidential.</p><div class="no-print"><button onclick="window.print()">Print / Save as PDF</button></div><script>window.addEventListener('load',()=>setTimeout(()=>window.print(),350));<\/script></body></html>`;printWindow.document.open();printWindow.document.write(doc);printWindow.document.close();setNotice($("classAccessListMessage"),"New PINs generated for "+data.students.length+" active student(s). The print-ready list has opened. Previous PINs have been replaced.","success")}catch(e){console.error("Class access list generation failed:",e);try{printWindow.close()}catch(_){}setNotice($("classAccessListMessage"),e.message||"Could not generate the class access list. No PINs should be assumed changed unless the service confirms success.","error")}finally{button.disabled=false;button.textContent="Generate & Print Access List"}}
+async function generateClassStudentAccessList(){
+ if(currentProfile?.role!=="school_admin"||!currentSchoolId||!selectedClassId){setNotice($("classAccessListMessage"),"Open a class as a school administrator before generating its access cards.","error");return}
+ const termId=$("classAccessTerm").value;
+ if(!termId){setNotice($("classAccessListMessage"),"Select an academic session and term first.","error");return}
+ const activeCount=studentsData.filter(st=>st.class_id===selectedClassId&&st.is_active===true).length;
+ if(!activeCount){setNotice($("classAccessListMessage"),"There are no active students in this class.","error");return}
+ if(!confirm("Generate a new PIN for all "+activeCount+" active student(s) in this class? Every previous PIN for these students will stop working. Inactive students will be excluded. Continue?"))return;
+ const printWindow=window.open("about:blank","_blank");
+ if(!printWindow){setNotice($("classAccessListMessage"),"Please allow pop-ups for EduRecord so the print-ready access cards can open.","error");return}
+ const button=$("generateClassAccessListButton");button.disabled=true;button.textContent="Generating PINs...";
+ setNotice($("classAccessListMessage"),"Generating new PINs securely. Please keep this page open...","info");
+ try{
+  const {data,error}=await supabaseClient.functions.invoke("generate-class-student-pins",{body:{class_id:selectedClassId,academic_term_id:termId}});
+  if(error)throw error;
+  if(!data?.success||!Array.isArray(data.students)||!data.students.length)throw new Error(data?.error||"The PIN service did not return the class access list.");
+  const school=data.school||{},cls=data.class||{},term=data.academic_term||{};
+  const schoolCode=school.school_code||"Not provided",schoolName=school.school_name||"School";
+  const portalUrl="https://edurecord.com.ng/?portal=student";
+  let rawLogo=school.logo_url||school.logo||school.logo_image_url||"";
+  try{
+   const {data:websiteLogoData,error:websiteLogoError}=await supabaseClient.from("school_websites").select("site_config").eq("school_id",currentSchoolId).maybeSingle();
+   if(websiteLogoError)throw websiteLogoError;
+   rawLogo=websiteLogoData?.site_config?.branding?.logo_url||rawLogo;
+  }catch(logoLookupError){console.warn("School website logo lookup failed; trying the school profile logo:",logoLookupError.message)}
+  const logoUrl=rawLogo?await signSchoolWebsiteImage(rawLogo):"";
+  const initials=name=>String(name||"S").trim().split(/\s+/).slice(0,2).map(part=>part.charAt(0)).join("").toUpperCase();
+  const cards=data.students.map(student=>`<article class="student-id-card"><div class="id-card-top"><div class="id-brand">${logoUrl?`<img class="id-school-logo" src="${escapeHtml(logoUrl)}" alt="${escapeHtml(schoolName)} logo">`:`<span class="id-logo-fallback">${escapeHtml(initials(schoolName))}</span>`}<div class="id-school-heading"><strong>${escapeHtml(schoolName)}</strong><span>OFFICIAL STUDENT ID</span></div></div><span class="id-card-chip">STUDENT</span></div><div class="id-card-main"><div class="id-avatar">${escapeHtml(initials(student.full_name))}</div><div class="id-identity"><small>STUDENT NAME</small><strong class="id-student-name">${escapeHtml(student.full_name)}</strong><span>${escapeHtml(cls.class_name||"Student")}</span></div></div><div class="id-details"><div><small>ADMISSION NO.</small><strong>${escapeHtml(student.admission_number||"—")}</strong></div><div><small>SCHOOL CODE</small><strong>${escapeHtml(schoolCode)}</strong></div><div><small>SESSION / TERM</small><strong>${escapeHtml((term.session_name||"")+" · "+(term.term_name||""))}</strong></div></div><div class="id-card-bottom"><div class="id-pin-block"><small>PORTAL ACCESS PIN</small><strong>${escapeHtml(student.pin)}</strong></div><div class="id-portal"><small>RESULT PORTAL</small><strong>edurecord.com.ng</strong></div></div></article>`).join("");
+  const doc=`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Student ID Access Cards - ${escapeHtml(schoolName)} - ${escapeHtml(cls.class_name||"")}</title><style>
+*{box-sizing:border-box}html,body{margin:0;padding:0}body{font-family:Arial,Helvetica,sans-serif;color:#172b4d;background:#eef2f7}.sheet{width:210mm;min-height:297mm;margin:0 auto;padding:7mm;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,58mm);gap:4mm;align-content:center;background:#fff}.student-id-card{height:58mm;min-width:0;position:relative;overflow:hidden;border:1px solid #b9c8dc;border-radius:3.2mm;background:#fff;display:flex;flex-direction:column;box-shadow:0 1mm 2mm rgba(20,45,80,.12);break-inside:avoid}.id-card-top{height:15mm;flex:0 0 15mm;background:#173b63;color:#fff;padding:2.2mm 3mm;display:flex;align-items:center;justify-content:space-between;gap:2mm}.id-brand{display:flex;align-items:center;gap:2.2mm;min-width:0}.id-school-logo,.id-logo-fallback{width:10mm;height:10mm;flex:0 0 10mm;object-fit:contain;border-radius:50%;background:#fff;padding:1mm}.id-logo-fallback{display:flex;align-items:center;justify-content:center;color:#173b63;font-weight:800;font-size:10pt}.id-school-heading{min-width:0}.id-school-heading strong{display:block;font-size:9pt;line-height:1.15;max-height:7mm;overflow:hidden}.id-school-heading span{display:block;font-size:5.5pt;letter-spacing:1.1px;margin-top:1mm;color:#d9e7f8}.id-card-chip{font-size:6pt;letter-spacing:.8px;border:1px solid rgba(255,255,255,.65);border-radius:10mm;padding:1.2mm 2mm;white-space:nowrap}.id-card-main{display:flex;align-items:center;gap:3mm;padding:2.5mm 3mm 1.5mm;min-height:17mm}.id-avatar{width:13mm;height:13mm;flex:0 0 13mm;border-radius:2mm;background:#e7eef8;color:#173b63;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13pt;border:1px solid #d1deed}.id-identity{min-width:0}.id-identity small,.id-details small,.id-pin-block small,.id-portal small{display:block;font-size:5.2pt;letter-spacing:.7px;color:#64748b;font-weight:700;margin-bottom:.8mm}.id-student-name{display:block;font-size:10pt;line-height:1.15;color:#142b49;max-height:7mm;overflow:hidden}.id-identity span{display:block;font-size:7pt;color:#52657e;margin-top:1mm}.id-details{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:2mm;padding:0 3mm 2mm}.id-details strong{display:block;font-size:6.3pt;line-height:1.15;color:#263e5c;overflow-wrap:anywhere;max-height:5mm;overflow:hidden}.id-card-bottom{margin-top:auto;min-height:11mm;background:#edf3fa;border-top:1px solid #d6e1ee;padding:1.6mm 3mm;display:flex;align-items:center;justify-content:space-between;gap:2mm}.id-pin-block strong{display:block;font-family:Arial,sans-serif;font-size:14pt;letter-spacing:2px;color:#173b63;line-height:1}.id-portal{text-align:right}.id-portal strong{font-size:6.5pt;color:#314c6d}.print-actions{width:210mm;margin:0 auto;padding:5mm;text-align:center;background:#fff}.print-actions button{border:0;border-radius:6px;background:#173b63;color:#fff;padding:10px 20px;font-weight:700;font-size:14px}@page{size:A4 portrait;margin:0}@media print{html,body{width:210mm;height:297mm;background:#fff}.sheet{margin:0;min-height:297mm;height:297mm;print-color-adjust:exact;-webkit-print-color-adjust:exact}.student-id-card{box-shadow:none}.print-actions{display:none}}@media screen{.sheet{margin:10px auto;box-shadow:0 2px 18px rgba(0,0,0,.12)}.print-actions{margin:0 auto 20px}}
+</style></head><body><main class="sheet">${cards}</main><div class="print-actions"><button onclick="window.print()">Print / Save as PDF</button></div><script>window.addEventListener('load',async()=>{const images=[...document.images];await Promise.all(images.map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.onload=resolve;img.onerror=resolve})));setTimeout(()=>window.print(),300)});<\/script></body></html>`;
+  printWindow.document.open();printWindow.document.write(doc);printWindow.document.close();
+  setNotice($("classAccessListMessage"),"New PINs generated for "+data.students.length+" active student(s). Eight-per-page student ID access cards have opened for printing. Previous PINs have been replaced.","success");
+ }catch(e){console.error("Class access card generation failed:",e);try{printWindow.close()}catch(_){}setNotice($("classAccessListMessage"),e.message||"Could not generate the class access cards. No PINs should be assumed changed unless the service confirms success.","error")}
+ finally{button.disabled=false;button.textContent="Generate & Print Access Cards"}
+}
 function renderStudents(){if(!selectedClassId){$("studentsTableBody").innerHTML='<tr><td colspan="6" class="muted">Select a class to view its students.</td></tr>';return}const q=$("studentSearch").value.trim().toLowerCase();const list=studentsData.filter(st=>st.class_id===selectedClassId&&[st.full_name,st.admission_number].some(v=>String(v||"").toLowerCase().includes(q)));$("selectedClassCount").textContent=`${studentsData.filter(st=>st.class_id===selectedClassId).length} student(s) registered`;if(!list.length){$("studentsTableBody").innerHTML='<tr><td colspan="6" class="muted">No students in this class yet.</td></tr>';return}$("studentsTableBody").innerHTML=list.map(st=>`<tr><td>${escapeHtml(st.full_name)}</td><td>${escapeHtml(st.admission_number)}</td><td>${escapeHtml(st.gender||"—")}</td><td>${escapeHtml(st.date_of_birth||"—")}</td><td><span class="status ${st.is_active?"active":"inactive"}">${st.is_active?"Active":"Inactive"}</span></td><td><button class="btn btn-small" data-student-pin="${escapeHtml(st.id)}">Generate / Reset PIN</button> <button class="btn btn-small ${st.is_active?"btn-danger":""}" data-student-status="${escapeHtml(st.id)}" data-active="${st.is_active}">${st.is_active?"Deactivate":"Activate"}</button></td></tr>`).join("");$("studentsTableBody").querySelectorAll("[data-student-status]").forEach(b=>b.addEventListener("click",()=>changeStudentStatus(b.dataset.studentStatus,b.dataset.active!=="true")));$("studentsTableBody").querySelectorAll("[data-student-pin]").forEach(b=>b.addEventListener("click",async()=>{if(!confirm("Generate a new PIN for this student? Their previous PIN will stop working."))return;await generateStudentPin(b.dataset.studentPin,b)}))}
 function refreshSelectors(){const fill=(id,items,placeholder,labelFn)=>{const el=$(id);if(!el)return;const old=el.value;el.innerHTML=`<option value="">${placeholder}</option>`+items.map(x=>`<option value="${escapeHtml(x.id)}">${escapeHtml(labelFn(x))}</option>`).join("");if(items.some(x=>x.id===old))el.value=old};const activeStudents=studentsData.filter(s=>s.is_active&&s.class_id===selectedResultClassId);fill("resultStudent",activeStudents,"Select student",s=>`${s.full_name} (${s.admission_number})`);fill("reportStudent",studentsData.filter(s=>s.class_id===selectedReportClassId),"Select student",s=>`${s.full_name} (${s.admission_number})`);const shown=visibleClasses();fill("reportClass",selectedReportClassId?shown.filter(c=>c.id===selectedReportClassId):[],"Selected class",x=>x.class_name);fill("broadsheetClass",selectedBroadsheetClassId?shown.filter(c=>c.id===selectedBroadsheetClassId):[],"Selected class",x=>x.class_name);updateResultSubjectOptions();renderClassWorkflowButtons()}
 $("showAddClassButton").addEventListener("click",()=>{if(!currentSectionId||currentSectionId==="__unassigned__"){setNotice($("classesMessage"),"Choose an active school section before adding a class.","error");return}$("classForm").classList.remove("hidden");$("className").focus()});$("cancelAddClassButton").addEventListener("click",()=>{$("classForm").reset();$("classForm").classList.add("hidden")});$("closeSelectedClassButton").addEventListener("click",()=>{$("selectedClassStudents").classList.add("hidden");selectedClassId="";renderClassesListOnly()});$("showAddStudentButton").addEventListener("click",()=>{$("studentRegistrationArea").classList.remove("hidden");$("studentFullName").focus()});$("showStudentImportButton").addEventListener("click",()=>{$("studentImportArea").classList.remove("hidden");$("studentImportFile").focus()});$("cancelStudentImportButton").addEventListener("click",()=>{resetStudentImport();$("studentImportArea").classList.add("hidden")});$("downloadStudentTemplateButton").addEventListener("click",downloadStudentImportTemplate);$("previewStudentImportButton").addEventListener("click",previewStudentImport);$("confirmStudentImportButton").addEventListener("click",importStudentRows);$("cancelAddStudentButton").addEventListener("click",()=>{$("studentForm").reset();$("studentRegistrationArea").classList.add("hidden")});
@@ -2223,6 +2287,7 @@ function setHomePricingCycle(cycle){const termly=cycle==="termly";document.query
 
   /* ---------- score maths ---------- */
   function complete(r) { return r.vals.every(function (v) { return v !== ""; }); }
+  function hasAny(r) { return r.vals.some(function (v) { return v !== ""; }); }
   function invalid(r) { return r.vals.some(function (v, k) { var n = parse(v); return n !== null && (isNaN(n) || n < 0 || n > G.max[k]); }); }
   function stored(r) { return r.q ? r.q.scores : r.saved; }
   function dirty(r) { return r.vals.some(function (v, k) { return parse(v) !== stored(r)[k]; }); }
@@ -2373,7 +2438,7 @@ function setHomePricingCycle(cycle){const termly=cycle==="termly";document.query
     card.id = "scoreGridCard";
     card.innerHTML =
       '<h2>Class score sheet</h2>' +
-      '<p class="muted">Score a whole class on one screen. Pick your class and subject, load the sheet, then save when you are done. Prefer one student at a time? Use Enter Results below.</p>' +
+      '<p class="muted">Score a whole class on one screen. Pick your class and subject, load the sheet, then save when you are done. You can save complete or incomplete marks and return to finish them later.</p>' +
       '<div id="sgNet" class="sg-net" hidden></div>' +
       '<p id="sgReady" class="sg-ready" hidden></p>' +
       '<div class="form-grid">' +
@@ -2391,6 +2456,8 @@ function setHomePricingCycle(cycle){const termly=cycle==="termly";document.query
       '<div class="sg-foot"><span id="sgFootNote" class="sg-note"></span><div class="sg-actions"><button type="button" class="btn" id="sgSave">Save class</button><button type="button" class="btn btn-secondary" id="sgComplete">Complete submission</button></div></div>' +
       '</div>';
     old.parentNode.insertBefore(card, old);
+    old.hidden = true;
+    old.setAttribute("aria-hidden", "true");
     var last = {};
     try { last = JSON.parse(lsGet(LAST) || "{}"); } catch (e) {}
     var oy = q("teacherAcademicYear"), ot = q("teacherResultTerm");
@@ -2518,6 +2585,7 @@ function setHomePricingCycle(cycle){const termly=cycle==="termly";document.query
       return { c: "is-queued", h: S.syncing ? "Syncing\u2026" : "Saved on this phone \u00b7 waiting to sync" };
     }
     if (complete(r)) return { c: "is-saved", h: "\u2713 Saved" };
+    if (r.saved.some(function (v) { return v != null; })) return { c: "is-saved", h: "\u2713 Partial saved" };
     return { c: "", h: "" };
   }
 
@@ -2542,7 +2610,7 @@ function setHomePricingCycle(cycle){const termly=cycle==="termly";document.query
       var bad = invalid(r), d = dirty(r);
       if (bad) c.bad++;
       if (complete(r)) c.scored++;
-      if (d && !bad) { if (complete(r)) c.unsaved++; else c.partial++; }
+      if (d && !bad && hasAny(r)) { if (complete(r)) c.unsaved++; else c.partial++; }
       else if (r.q && !d) { if (r.q.status === "pending") c.queued++; else c.attn++; }
     });
     return c;
@@ -2564,10 +2632,11 @@ function setHomePricingCycle(cycle){const termly=cycle==="termly";document.query
     }
     q("sgFootNote").textContent = note.join(" \u00b7 ");
     var save = q("sgSave"), offline = !isOnline();
-    save.textContent = G.saving ? "Saving\u2026" : (c.unsaved ? (offline ? "Save " + c.unsaved + " on this phone" : "Save " + c.unsaved + (c.unsaved === 1 ? " change" : " changes")) : "Save class");
-    save.disabled = G.saving || G.locked || !c.unsaved;
+    var readyToSave = c.unsaved + c.partial;
+    save.textContent = G.saving ? "Saving\u2026" : (readyToSave ? (offline ? "Save " + readyToSave + " on this phone" : "Save " + readyToSave + (readyToSave === 1 ? " change" : " changes")) : "Save class");
+    save.disabled = G.saving || G.locked || !readyToSave;
     var comp = q("sgComplete");
-    comp.disabled = G.saving || G.locked || offline || c.unsaved > 0 || c.bad > 0 || c.queued > 0 || c.attn > 0;
+    comp.disabled = G.saving || G.locked || offline || c.unsaved > 0 || c.partial > 0 || c.bad > 0 || c.queued > 0 || c.attn > 0;
     comp.title = offline && !G.locked ? "Needs a connection" : (c.queued || c.attn ? "Sync your saved scores first" : "");
     comp.textContent = G.locked ? "\u2713 Submission completed" : "Complete submission";
   }
@@ -2606,7 +2675,7 @@ function setHomePricingCycle(cycle){const termly=cycle==="termly";document.query
   /* ---------- saving: always queue first, then sync ---------- */
   function makeItem(r) {
     var old = r.q;
-    return { id: [sid(), uid(), G.a.subject_id, G.year, G.term, r.id].join("|"), school_id: sid(), user_id: uid(), class_id: G.a.class_id, subject_id: G.a.subject_id, academic_year: G.year, term: G.term, student_id: r.id, name: r.name, scores: r.vals.map(Number), baseline: old ? old.baseline.slice() : r.saved.slice(), queuedAt: Date.now(), status: "pending", error: "", server: null };
+    return { id: [sid(), uid(), G.a.subject_id, G.year, G.term, r.id].join("|"), school_id: sid(), user_id: uid(), class_id: G.a.class_id, subject_id: G.a.subject_id, academic_year: G.year, term: G.term, student_id: r.id, name: r.name, scores: r.vals.map(function (v) { return v === "" ? null : Number(v); }), baseline: old ? old.baseline.slice() : r.saved.slice(), queuedAt: Date.now(), status: "pending", error: "", server: null };
   }
 
   async function save() {
@@ -2617,7 +2686,7 @@ function setHomePricingCycle(cycle){const termly=cycle==="termly";document.query
       var first = q("sgRows").querySelector("input.bad"); if (first) first.focus();
       return;
     }
-    var todo = G.rows.filter(function (r) { return complete(r) && dirty(r) && !invalid(r); });
+    var todo = G.rows.filter(function (r) { return hasAny(r) && dirty(r) && !invalid(r); });
     if (!todo.length) return;
     var existing = todo.filter(function (r) { return r.saved.some(function (v) { return v != null; }); });
     if (existing.length && !confirm("Update " + existing.length + " existing result" + (existing.length === 1 ? "" : "s") + " for this subject, year and term?")) return;
@@ -2681,7 +2750,7 @@ function setHomePricingCycle(cycle){const termly=cycle==="termly";document.query
           if (!s) { toIns.push(it); continue; }
           var sv = [s.ca_score, s.ca2_score, s.exam_score].map(function (v) { return v == null ? null : Number(v); });
           if (eq3(sv, it.scores)) { syncedItems.push(it); continue; }
-          var untouched = it.baseline.every(function (v) { return v != null; }) && eq3(sv, it.baseline);
+          var untouched = eq3(sv, it.baseline);
           if (untouched) { toUpd.push({ it: it, id: s.id }); continue; }
           it.status = "conflict"; it.server = sv; it.error = ""; await persist(it); sum.conflicts++;
         }
@@ -3040,6 +3109,23 @@ function setHomePricingCycle(cycle){const termly=cycle==="termly";document.query
     }
   };
   setHint("", DEFAULT_HINT);
+})();
+
+// Role-aware fixed dashboard navigation. Buttons route to existing panels only.
+(function(){
+ const nav=document.getElementById('edurecordDashboardNav');
+ const items=document.getElementById('edrBottomNavItems');
+ if(!nav||!items)return;
+ const configs={
+  dashboardPage:[['⌂','Overview',()=>{showOwnerPanel('');window.scrollTo({top:0,behavior:'smooth'});}],['✉','Applications',()=>showOwnerPanel('ownerApplicationsPanel')],['▣','Websites',()=>showOwnerPanel('ownerWebsitesPanel')],['₦','Billing',()=>showOwnerPanel('ownerBillingInvoicesPanel')],['⋯','More',()=>{document.querySelector('.owner-quick-actions')?.scrollIntoView({behavior:'smooth',block:'start'});showOwnerPanel('');}]],
+  schoolAdminPage:[['⌂','Home',()=>{document.querySelector('#schoolAdminPage>.section-title')?.scrollIntoView({behavior:'smooth',block:'start'});}],['▦','Classes',()=>setActivePanel('classesPanel')],['✎','Marks',()=>setActivePanel('resultsPanel')],['▤','Reports',()=>setActivePanel('reportPanel')],['⋯','More',()=>document.getElementById('adminTabs')?.scrollIntoView({behavior:'smooth',block:'center'})]],
+  teacherDashboardPage:[['⌂','Home',()=>{document.querySelector('#teacherDashboardPage>.section-title')?.scrollIntoView({behavior:'smooth',block:'start'});}],['▤','Assignments',()=>document.getElementById('teacherAssignmentsCard')?.scrollIntoView({behavior:'smooth',block:'start'})],['✎','Score Sheet',()=>document.getElementById('teacherEnterResultsCard')?.scrollIntoView({behavior:'smooth',block:'start'})],['✓','Submission',()=>document.getElementById('teacherSubmissionCard')?.scrollIntoView({behavior:'smooth',block:'start'})]]
+ };
+ let activePage='';
+ function render(page){const cfg=configs[page];if(!cfg){nav.classList.add('hidden');document.body.classList.remove('edr-dashboard-active');activePage='';return;}activePage=page;items.innerHTML=cfg.map((it,i)=>`<button type="button" class="edr-nav-item" data-edr-nav="${i}" aria-label="${it[1]}"><span class="edr-nav-icon" aria-hidden="true">${it[0]}</span><span>${it[1]}</span></button>`).join('');items.querySelectorAll('button').forEach((b,i)=>b.addEventListener('click',()=>{cfg[i][2]();items.querySelectorAll('button').forEach(x=>x.removeAttribute('aria-current'));b.setAttribute('aria-current','page');}));items.querySelector('button')?.setAttribute('aria-current','page');nav.classList.remove('hidden');document.body.classList.add('edr-dashboard-active');}
+ const observer=new MutationObserver(()=>{const page=Object.keys(configs).find(id=>{const el=document.getElementById(id);return el&&!el.classList.contains('hidden');});if(page!==activePage)render(page||'');});
+ observer.observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+ const initial=Object.keys(configs).find(id=>{const el=document.getElementById(id);return el&&!el.classList.contains('hidden');});render(initial||'');
 })();
 </script>
 </body>
