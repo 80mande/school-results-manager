@@ -3141,27 +3141,21 @@ function setHomePricingCycle(cycle){const termly=cycle==="termly";document.query
   setHint("", DEFAULT_HINT);
 })();
 
-// Role-aware fixed dashboard navigation. Every item targets an existing workflow.
+// Role-aware fixed dashboard navigation. Buttons route to existing panels only.
 (function(){
  const nav=document.getElementById('edurecordDashboardNav');
  const items=document.getElementById('edrBottomNavItems');
  if(!nav||!items)return;
- const scrollTo=(id)=>{const el=document.getElementById(id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});};
  const configs={
-  dashboardPage:[['⌂','Overview',()=>{showOwnerPanel('');window.scrollTo({top:0,behavior:'smooth'});}],['✉','Applications',()=>{showOwnerPanel('ownerApplicationsPanel');}],['▣','Websites',()=>{showOwnerPanel('ownerWebsitesPanel');}],['₦','Billing',()=>{showOwnerPanel('ownerBillingInvoicesPanel');}],['⋯','More',()=>{showOwnerPanel('');scrollTo('ownerQuickActions');}]],
-  schoolAdminPage:[['⌂','Home',()=>{document.querySelectorAll('.admin-panel').forEach(p=>p.classList.add('hidden'));scrollTo('schoolAdminPage');}],['▦','Classes',()=>{setActivePanel('classesPanel');scrollTo('classesPanel');}],['✎','Score Entry',()=>{setActivePanel('resultsPanel');scrollTo('resultsPanel');}],['▤','Reports',()=>{setActivePanel('reportPanel');scrollTo('reportPanel');}],['⋯','More',()=>scrollTo('adminTabs')]],
-  teacherDashboardPage:[['⌂','Home',()=>scrollTo('teacherDashboardPage')],['▤','Assignments',()=>scrollTo('teacherAssignmentsCard')],['✎','Class Score Sheet',()=>scrollTo('scoreGridCard')],['✓','Submission',()=>scrollTo('teacherSubmissionCard')]]
+  dashboardPage:[['⌂','Overview',()=>{showOwnerPanel('');window.scrollTo({top:0,behavior:'smooth'});}],['✉','Applications',()=>showOwnerPanel('ownerApplicationsPanel')],['▣','Websites',()=>showOwnerPanel('ownerWebsitesPanel')],['₦','Billing',()=>showOwnerPanel('ownerBillingInvoicesPanel')],['⋯','More',()=>{document.querySelector('.owner-quick-actions')?.scrollIntoView({behavior:'smooth',block:'start'});showOwnerPanel('');}]],
+  schoolAdminPage:[['⌂','Home',()=>{document.querySelector('#schoolAdminPage>.section-title')?.scrollIntoView({behavior:'smooth',block:'start'});}],['▦','Classes',()=>setActivePanel('classesPanel')],['✎','Marks',()=>setActivePanel('resultsPanel')],['▤','Reports',()=>setActivePanel('reportPanel')],['⋯','More',()=>document.getElementById('adminTabs')?.scrollIntoView({behavior:'smooth',block:'center'})]],
+  teacherDashboardPage:[['⌂','Home',()=>{document.querySelector('#teacherDashboardPage>.section-title')?.scrollIntoView({behavior:'smooth',block:'start'});}],['▤','Assignments',()=>document.getElementById('teacherAssignmentsCard')?.scrollIntoView({behavior:'smooth',block:'start'})],['✎','Score Sheet',()=>document.getElementById('teacherEnterResultsCard')?.scrollIntoView({behavior:'smooth',block:'start'})],['✓','Submission',()=>document.getElementById('teacherSubmissionCard')?.scrollIntoView({behavior:'smooth',block:'start'})]]
  };
  let activePage='';
  function render(page){const cfg=configs[page];if(!cfg){nav.classList.add('hidden');document.body.classList.remove('edr-dashboard-active');activePage='';return;}activePage=page;items.innerHTML=cfg.map((it,i)=>`<button type="button" class="edr-nav-item" data-edr-nav="${i}" aria-label="${it[1]}"><span class="edr-nav-icon" aria-hidden="true">${it[0]}</span><span>${it[1]}</span></button>`).join('');items.querySelectorAll('button').forEach((b,i)=>b.addEventListener('click',()=>{cfg[i][2]();items.querySelectorAll('button').forEach(x=>x.removeAttribute('aria-current'));b.setAttribute('aria-current','page');}));items.querySelector('button')?.setAttribute('aria-current','page');nav.classList.remove('hidden');document.body.classList.add('edr-dashboard-active');}
  const observer=new MutationObserver(()=>{const page=Object.keys(configs).find(id=>{const el=document.getElementById(id);return el&&!el.classList.contains('hidden');});if(page!==activePage)render(page||'');});
  observer.observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
  const initial=Object.keys(configs).find(id=>{const el=document.getElementById(id);return el&&!el.classList.contains('hidden');});render(initial||'');
- // Move platform counts below primary owner actions and make them expandable.
- const owner=document.getElementById('dashboardPage'), stats=owner?.querySelector(':scope > .stats'), actions=owner?.querySelector(':scope > .owner-quick-actions');
- if(stats&&actions&&!owner.querySelector('.edr-analytics')){actions.id='ownerQuickActions';const details=document.createElement('details');details.className='edr-analytics';details.innerHTML='<summary>Platform analytics & school overview</summary><div class="edr-analytics-content"></div>';details.querySelector('.edr-analytics-content').appendChild(stats);actions.insertAdjacentElement('afterend',details);}
- // Add a compact school identity strip without inventing session/term values.
- [['schoolAdminPage','adminSchoolName','School administrator'],['teacherDashboardPage','teacherSchoolName','Teacher workspace']].forEach(([pageId,nameId,role])=>{const page=document.getElementById(pageId),welcome=page?.querySelector(':scope > .card');if(!page||!welcome||page.querySelector('.edr-context-strip'))return;const strip=document.createElement('div');strip.className='edr-context-strip';strip.innerHTML='<div class="edr-context-brand"><span class="edr-context-mark">E</span><span class="edr-context-school"></span></div><div class="edr-context-meta"><span class="edr-context-chip">'+role+'</span><span class="edr-context-chip">Academic session & term selected in score workflows</span></div>';const name=welcome.querySelector('#'+nameId);strip.querySelector('.edr-context-school').textContent=name?.textContent||'Your school';welcome.insertAdjacentElement('afterend',strip);});
 })();
 </script>
 </body>
