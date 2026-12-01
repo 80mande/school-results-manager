@@ -402,63 +402,6 @@ table{background:#fff}th{background:#f0f4fa;color:#405a7b;border-bottom:1px soli
 .report-total-row th{font-weight:800;background:#eef2f7;border-top:2px solid #334155}.portal-report-card .report-total-row th:first-child{text-align:left} \n
 /* School administrator website image editor */
 .website-editor-section{border-top:1px solid var(--border);margin-top:20px;padding-top:18px}.website-editor-section h3{margin:0 0 5px}.website-image-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:12px}.website-image-field{min-width:0;border:1px solid var(--border);border-radius:12px;padding:14px;background:#fbfdff}.website-image-field.full-width{grid-column:1/-1}.website-image-field input[type=file]{background:#fff;font-size:13px}.website-image-preview{display:block;max-width:180px;max-height:150px;object-fit:contain;margin-top:12px;border:1px solid var(--border);border-radius:8px;background:#fff;padding:5px}.website-image-preview.wide{width:100%;max-width:100%;height:170px;object-fit:cover}.website-gallery-preview{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:9px;margin-top:12px}.website-gallery-preview img{width:100%;height:95px;object-fit:cover;border-radius:8px;border:1px solid var(--border);background:#fff;padding:3px}.website-gallery-item{min-width:0;border:1px solid var(--border);border-radius:10px;padding:7px;background:#fff;display:flex;flex-direction:column}@media(max-width:700px){.website-image-grid{grid-template-columns:1fr}.website-image-field.full-width{grid-column:auto}}
-
-/* EduRecord role-aware dashboard finish: original brand blue, clean cards and fixed quick navigation. */
-.edr-bottom-nav{position:fixed;z-index:50;left:0;right:0;bottom:0;padding:8px max(12px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:rgba(255,255,255,.96);border-top:1px solid #dce5f2;box-shadow:0 -8px 26px rgba(16,43,85,.09);backdrop-filter:blur(14px)}
-.edr-bottom-nav-inner{max-width:760px;margin:0 auto;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px}
-.edr-nav-item{min-width:0;min-height:54px;border:0;border-radius:12px;background:transparent;color:#64748b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:600 11px Arial,Helvetica,sans-serif;padding:5px 3px;cursor:pointer;white-space:normal;line-height:1.15}
-.edr-nav-item .edr-nav-icon{font-size:19px;line-height:1.1;color:inherit}
-.edr-nav-item[aria-current="page"]{color:var(--primary);background:#edf3ff}
-.edr-nav-item:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
-body.edr-dashboard-active{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
-#schoolAdminPage>.card:first-of-type,#teacherDashboardPage>.card:first-of-type{border-radius:16px;border:1px solid #dce6f4;border-left:4px solid var(--primary);background:linear-gradient(110deg,#fff,#f7faff);box-shadow:0 8px 24px rgba(16,43,85,.055)}
-#schoolAdminPage>.card:first-of-type h2,#teacherDashboardPage>.card:first-of-type h2{font-size:18px;color:#173c80}
-#schoolAdminPage>.card:first-of-type p,#teacherDashboardPage>.card:first-of-type p{font-size:13px;line-height:1.6}
-#schoolAdminPage .card,#teacherDashboardPage .card,#dashboardPage .card{border-radius:16px}
-#schoolAdminPage .section-title,#teacherDashboardPage .section-title{border-radius:18px}
-#adminTabs .tab-btn{min-height:42px;overflow-wrap:anywhere}
-.status{padding:5px 12px;border-radius:999px;line-height:1.35}
-.owner-quick-actions{gap:14px}
-.owner-action{min-width:0}
-.owner-action h2,.owner-action p{overflow-wrap:anywhere}
-@media(max-width:700px){
- body.edr-dashboard-active .container{padding-bottom:14px}
- .edr-bottom-nav-inner{gap:2px}
- .edr-nav-item{font-size:10px;min-height:52px}
- #adminTabs{scroll-margin-top:12px}
-}
-@media(min-width:701px){.edr-bottom-nav-inner{max-width:620px}.edr-nav-item{flex-direction:row;gap:8px;font-size:12px;min-height:46px}}
-@media(prefers-reduced-motion:reduce){.edr-bottom-nav,.edr-nav-item{scroll-behavior:auto;transition:none}}
-
-/* Mobile-first dashboard refinement: keep EduRecord's original navy/blue identity. */
-.edr-bottom-nav{padding-top:7px;padding-bottom:calc(8px + env(safe-area-inset-bottom));}
-.edr-nav-item{padding:7px 4px;min-height:56px;border-radius:13px;font-size:11px;font-weight:700;}
-.edr-nav-item .edr-nav-icon{display:grid;place-items:center;width:29px;height:25px;font-size:20px;}
-.edr-nav-item[aria-current="page"]{background:#eaf1ff;color:#1746a2;box-shadow:inset 0 0 0 1px #d7e5ff;}
-.edr-nav-item span:last-child{display:block;max-width:100%;overflow-wrap:anywhere;text-align:center;}
-.edr-context-strip{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 18px;padding:12px 14px;border:1px solid #dce6f4;border-radius:14px;background:#fff;box-shadow:0 4px 14px rgba(16,43,85,.035);}
-.edr-context-brand{display:flex;align-items:center;gap:9px;min-width:0;flex:1 1 180px;color:#173c80;font-weight:800;}
-.edr-context-mark{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:#eaf1ff;color:#1746a2;font-weight:900;}
-.edr-context-meta{display:flex;gap:7px;flex-wrap:wrap;}
-.edr-context-chip{display:inline-flex;align-items:center;padding:6px 10px;border:1px solid #dce6f4;border-radius:999px;background:#f7faff;color:#3d587e;font-size:11px;font-weight:750;}
-.edr-analytics{margin:18px 0;border:1px solid #dce6f4;border-radius:16px;background:#fff;box-shadow:0 5px 17px rgba(16,43,85,.04);overflow:hidden;}
-.edr-analytics>summary{cursor:pointer;list-style:none;padding:16px 18px;color:#173c80;font-weight:800;display:flex;align-items:center;justify-content:space-between;gap:12px;}
-.edr-analytics>summary::-webkit-details-marker{display:none}.edr-analytics>summary:after{content:'＋';color:#1746a2;font-size:18px}.edr-analytics[open]>summary:after{content:'−'}
-.edr-analytics-content{padding:0 14px 14px}.edr-analytics .stats{margin:0;}
-#schoolAdminPage .section-dashboard-card{border:1px solid #e0e8f3;background:#fff;}
-#schoolAdminPage .school-section-card{border-radius:15px;min-height:126px;background:#fff;box-shadow:0 4px 14px rgba(16,43,85,.035);}
-#schoolAdminPage .school-section-card:hover{background:#f7faff;}
-#adminTabs .tab-btn{white-space:normal;overflow-wrap:anywhere;line-height:1.3;padding:10px 13px;border-radius:11px;}
-.owner-quick-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0 22px;}
-.owner-action{display:flex;flex-direction:column;justify-content:space-between;gap:13px;padding:16px;min-height:150px;}
-.owner-action-copy{display:flex;align-items:flex-start;gap:11px;min-width:0;}
-.owner-action-icon{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;font-size:20px;}
-.owner-action h2{font-size:15px;line-height:1.35;margin:0 0 5px;}
-.owner-action p{font-size:12px;line-height:1.5;margin:0;color:#64748b;}
-.owner-action>.btn{width:100%;min-height:40px;}
-@media(max-width:560px){.owner-quick-actions{grid-template-columns:1fr}.owner-action{min-height:0}.edr-context-strip{align-items:flex-start}.edr-context-brand{flex-basis:100%}}
-@media(min-width:701px){.edr-bottom-nav-inner{max-width:760px}.edr-nav-item{min-height:48px}.edr-context-strip{padding:13px 17px}}
-
 </style>
 
 <style id="edurecord-public-school-registration">
@@ -1306,12 +1249,9 @@ html body.public-school-site.public-template-horizon #publicSchoolWebsitePage se
  <div class="section-title"><div><h1>Teacher Dashboard</h1><p class="muted">Enter results only for the classes and subjects assigned to you.</p></div><button class="btn btn-secondary" onclick="logout()">Sign Out</button></div>
  <div class="card"><h2>Welcome, <span id="teacherWelcomeName">Teacher</span>!</h2><p class="muted">Your School: <strong id="teacherSchoolName">Loading school information...</strong></p></div>
  <div id="teacherDashboardMessage" class="notice hidden"></div>
- <div class="card" id="teacherAssignmentsCard"><h2>My Assignments</h2><div class="table-wrap"><table><thead><tr><th>Class</th><th>Subject</th></tr></thead><tbody id="teacherAssignmentsViewBody"></tbody></table></div></div>
- <div class="card" id="teacherEnterResultsCard"><h2>Enter Results</h2><p class="muted">You can enter or update scores only for students in your assigned class and the subject assigned to you.</p><form id="teacherResultForm"><div class="form-grid"><div><label for="teacherResultAssignment">Assigned Class and Subject</label><select id="teacherResultAssignment" required><option value="">Select assignment</option></select></div><div><label for="teacherResultStudent">Student</label><select id="teacherResultStudent" required><option value="">Select student</option></select></div><div><label for="teacherAcademicYear">Academic Year</label><input id="teacherAcademicYear" maxlength="20" required placeholder="e.g. 2026/2027"></div><div><label for="teacherResultTerm">Term</label><select id="teacherResultTerm" required><option value="">Select term</option><option>First Term</option><option>Second Term</option><option>Third Term</option></select></div><div><label id="teacherComponent1Label" for="teacherCaScore">CA 1</label><input id="teacherCaScore" type="number" min="0" step="0.5" required></div><div><label id="teacherComponent2Label" for="teacherCa2Score">CA 2</label><input id="teacherCa2Score" type="number" min="0" step="0.5" required></div><div><label id="teacherComponent3Label" for="teacherExamScore">Examination</label><input id="teacherExamScore" type="number" min="0" step="0.5" required></div></div><p id="teacherScoreTotalPreview" class="muted">Total: — / 100</p><button id="teacherSaveResultButton" class="btn" type="submit">Save Result</button><button id="teacherClearScoresButton" class="btn btn-secondary" type="button">Clear Scores</button></form><div id="teacherResultsMessage" class="notice hidden"></div><div class="card" id="teacherSubmissionCard" style="margin-top:16px;background:#f7faff"><h3>Complete Score Submission</h3><p class="muted">When you have finished your work, mark your submission as complete. You can submit even if some students have no marks; the administrator can enter or update their results later.</p><p id="teacherSubmissionProgress" class="muted">Select an assignment, academic year and term to check completion.</p><button id="teacherCompleteSubmissionButton" class="btn" type="button" disabled>Complete Submission</button><div id="teacherSubmissionMessage" class="notice hidden"></div></div></div>
+ <div class="card"><h2>My Assignments</h2><div class="table-wrap"><table><thead><tr><th>Class</th><th>Subject</th></tr></thead><tbody id="teacherAssignmentsViewBody"></tbody></table></div></div>
+ <div class="card"><h2>Enter Results</h2><p class="muted">You can enter or update scores only for students in your assigned class and the subject assigned to you.</p><form id="teacherResultForm"><div class="form-grid"><div><label for="teacherResultAssignment">Assigned Class and Subject</label><select id="teacherResultAssignment" required><option value="">Select assignment</option></select></div><div><label for="teacherResultStudent">Student</label><select id="teacherResultStudent" required><option value="">Select student</option></select></div><div><label for="teacherAcademicYear">Academic Year</label><input id="teacherAcademicYear" maxlength="20" required placeholder="e.g. 2026/2027"></div><div><label for="teacherResultTerm">Term</label><select id="teacherResultTerm" required><option value="">Select term</option><option>First Term</option><option>Second Term</option><option>Third Term</option></select></div><div><label id="teacherComponent1Label" for="teacherCaScore">CA 1</label><input id="teacherCaScore" type="number" min="0" step="0.5" required></div><div><label id="teacherComponent2Label" for="teacherCa2Score">CA 2</label><input id="teacherCa2Score" type="number" min="0" step="0.5" required></div><div><label id="teacherComponent3Label" for="teacherExamScore">Examination</label><input id="teacherExamScore" type="number" min="0" step="0.5" required></div></div><p id="teacherScoreTotalPreview" class="muted">Total: — / 100</p><button id="teacherSaveResultButton" class="btn" type="submit">Save Result</button><button id="teacherClearScoresButton" class="btn btn-secondary" type="button">Clear Scores</button></form><div id="teacherResultsMessage" class="notice hidden"></div><div class="card" style="margin-top:16px;background:#f7faff"><h3>Complete Score Submission</h3><p class="muted">When you have finished your work, mark your submission as complete. You can submit even if some students have no marks; the administrator can enter or update their results later.</p><p id="teacherSubmissionProgress" class="muted">Select an assignment, academic year and term to check completion.</p><button id="teacherCompleteSubmissionButton" class="btn" type="button" disabled>Complete Submission</button><div id="teacherSubmissionMessage" class="notice hidden"></div></div></div>
 </section>
-<nav id="edurecordDashboardNav" class="edr-bottom-nav hidden no-print" aria-label="Dashboard quick navigation">
- <div class="edr-bottom-nav-inner" id="edrBottomNavItems"></div>
-</nav>
 </main>
 <footer class="footer site-footer" aria-label="EduRecord contact information">
  <div class="site-footer-inner">
@@ -3139,29 +3079,6 @@ function setHomePricingCycle(cycle){const termly=cycle==="termly";document.query
     }
   };
   setHint("", DEFAULT_HINT);
-})();
-
-// Role-aware fixed dashboard navigation. Every item targets an existing workflow.
-(function(){
- const nav=document.getElementById('edurecordDashboardNav');
- const items=document.getElementById('edrBottomNavItems');
- if(!nav||!items)return;
- const scrollTo=(id)=>{const el=document.getElementById(id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});};
- const configs={
-  dashboardPage:[['⌂','Overview',()=>{showOwnerPanel('');window.scrollTo({top:0,behavior:'smooth'});}],['✉','Applications',()=>{showOwnerPanel('ownerApplicationsPanel');}],['▣','Websites',()=>{showOwnerPanel('ownerWebsitesPanel');}],['₦','Billing',()=>{showOwnerPanel('ownerBillingInvoicesPanel');}],['⋯','More',()=>{showOwnerPanel('');scrollTo('ownerQuickActions');}]],
-  schoolAdminPage:[['⌂','Home',()=>{document.querySelectorAll('.admin-panel').forEach(p=>p.classList.add('hidden'));scrollTo('schoolAdminPage');}],['▦','Classes',()=>{setActivePanel('classesPanel');scrollTo('classesPanel');}],['✎','Score Entry',()=>{setActivePanel('resultsPanel');scrollTo('resultsPanel');}],['▤','Reports',()=>{setActivePanel('reportPanel');scrollTo('reportPanel');}],['⋯','More',()=>scrollTo('adminTabs')]],
-  teacherDashboardPage:[['⌂','Home',()=>scrollTo('teacherDashboardPage')],['▤','Assignments',()=>scrollTo('teacherAssignmentsCard')],['✎','Class Score Sheet',()=>scrollTo('scoreGridCard')],['✓','Submission',()=>scrollTo('teacherSubmissionCard')]]
- };
- let activePage='';
- function render(page){const cfg=configs[page];if(!cfg){nav.classList.add('hidden');document.body.classList.remove('edr-dashboard-active');activePage='';return;}activePage=page;items.innerHTML=cfg.map((it,i)=>`<button type="button" class="edr-nav-item" data-edr-nav="${i}" aria-label="${it[1]}"><span class="edr-nav-icon" aria-hidden="true">${it[0]}</span><span>${it[1]}</span></button>`).join('');items.querySelectorAll('button').forEach((b,i)=>b.addEventListener('click',()=>{cfg[i][2]();items.querySelectorAll('button').forEach(x=>x.removeAttribute('aria-current'));b.setAttribute('aria-current','page');}));items.querySelector('button')?.setAttribute('aria-current','page');nav.classList.remove('hidden');document.body.classList.add('edr-dashboard-active');}
- const observer=new MutationObserver(()=>{const page=Object.keys(configs).find(id=>{const el=document.getElementById(id);return el&&!el.classList.contains('hidden');});if(page!==activePage)render(page||'');});
- observer.observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
- const initial=Object.keys(configs).find(id=>{const el=document.getElementById(id);return el&&!el.classList.contains('hidden');});render(initial||'');
- // Move platform counts below primary owner actions and make them expandable.
- const owner=document.getElementById('dashboardPage'), stats=owner?.querySelector(':scope > .stats'), actions=owner?.querySelector(':scope > .owner-quick-actions');
- if(stats&&actions&&!owner.querySelector('.edr-analytics')){actions.id='ownerQuickActions';const details=document.createElement('details');details.className='edr-analytics';details.innerHTML='<summary>Platform analytics & school overview</summary><div class="edr-analytics-content"></div>';details.querySelector('.edr-analytics-content').appendChild(stats);actions.insertAdjacentElement('afterend',details);}
- // Add a compact school identity strip without inventing session/term values.
- [['schoolAdminPage','adminSchoolName','School administrator'],['teacherDashboardPage','teacherSchoolName','Teacher workspace']].forEach(([pageId,nameId,role])=>{const page=document.getElementById(pageId),welcome=page?.querySelector(':scope > .card');if(!page||!welcome||page.querySelector('.edr-context-strip'))return;const strip=document.createElement('div');strip.className='edr-context-strip';strip.innerHTML='<div class="edr-context-brand"><span class="edr-context-mark">E</span><span class="edr-context-school"></span></div><div class="edr-context-meta"><span class="edr-context-chip">'+role+'</span><span class="edr-context-chip">Academic session & term selected in score workflows</span></div>';const name=welcome.querySelector('#'+nameId);strip.querySelector('.edr-context-school').textContent=name?.textContent||'Your school';welcome.insertAdjacentElement('afterend',strip);});
 })();
 </script>
 </body>
