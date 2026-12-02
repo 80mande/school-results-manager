@@ -3081,5 +3081,709 @@ function setHomePricingCycle(cycle){const termly=cycle==="termly";document.query
   setHint("", DEFAULT_HINT);
 })();
 </script>
+<style id="edurecord-dashboards">
+/* ===== EduRecord dashboards: Owner, Administrator, Teacher (display layer) ===== */
+@media screen{
+.dh{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin:0 0 22px}
+.dh>*{min-width:0}
+.dh-in{animation:dh-rise .55s cubic-bezier(.2,.7,.2,1) both}
+@keyframes dh-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* plain blocks our home screens replace stay in the page and keep updating, only hidden */
+.dh-replaced{display:none!important}
+.dh-sechead{margin:8px 2px -4px;font-family:var(--serif);font-size:24px;font-weight:500;letter-spacing:-.02em;color:var(--ink,#0a1830)}
+
+/* ---------- welcome strip ---------- */
+.dh-hello{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:20px 22px;border:1px solid var(--line,#e2e7ef);border-radius:16px;background:#fff;box-shadow:var(--lift)}
+.dh-hello h2{margin:0;font-family:var(--serif);font-size:clamp(22px,3vw,28px);font-weight:500;letter-spacing:-.02em;color:var(--ink,#0a1830)}
+.dh-hello p{margin:2px 0 0;font-size:13.5px;color:var(--muted,#64738a)}
+.dh-hello .dh-pills{display:flex;flex-wrap:wrap;gap:8px}
+
+/* ---------- KPI tiles ---------- */
+.dh-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.dh-kpi{position:relative;padding:16px 16px 14px;border:1px solid var(--line,#e2e7ef);border-radius:14px;background:#fff;box-shadow:var(--lift);overflow:hidden}
+.dh-kpi:before{content:"";position:absolute;left:16px;top:0;width:34px;height:3px;border-radius:0 0 3px 3px;background:var(--brass-2,#d4b46a)}
+.dh-kpi.hot:before{background:#c0392b;width:48px}
+.dh-kpi .lbl{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:var(--muted,#64738a)}
+.dh-kpi .lbl svg{width:15px;height:15px}
+.dh-kpi .num{margin-top:6px;font-family:var(--serif);font-size:clamp(30px,6vw,38px);font-weight:500;letter-spacing:-.025em;line-height:1.05;color:var(--ink,#0a1830)}
+.dh-kpi .sub{margin-top:4px;font-size:12.5px;color:var(--muted,#64738a)}
+.dh-kpi.hot .num{color:#9b1c2c}
+
+/* ---------- cards ---------- */
+.dh-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.dh-grid>*{min-width:0}
+.dh-card{padding:20px 20px 12px;border:1px solid var(--line,#e2e7ef);border-radius:16px;background:#fff;box-shadow:var(--lift)}
+.dh-card>header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 6px}
+.dh-card h3{margin:0;font-size:15.5px;font-weight:700;letter-spacing:-.005em;color:var(--ink,#0a1830)}
+.dh-card .dh-link{padding:4px 0;border:0;background:none;color:var(--royal,#1b3f86);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.dh-card .dh-link:hover{text-decoration:underline}
+.dh-empty{margin:6px 0 10px;padding:16px;border:1px dashed #d9e0eb;border-radius:12px;text-align:center;font-size:14px;color:var(--muted,#64738a)}
+.dh-empty b{display:block;margin-bottom:2px;color:#176a41}
+
+/* ---------- rows ---------- */
+.dh-row{display:flex;align-items:center;gap:12px;width:100%;padding:12px 0;border:0;border-top:1px solid var(--line,#e2e7ef);background:none;text-align:left;font:inherit;color:inherit}
+.dh-row:first-of-type{border-top:0}
+button.dh-row{cursor:pointer}
+button.dh-row:hover .t{color:var(--royal,#1b3f86)}
+.dh-row .ico{flex:0 0 38px;width:38px;height:38px;display:grid;place-items:center;border-radius:10px;background:#eef2f8;color:var(--ink-2,#10264a)}
+.dh-row .ico svg{width:18px;height:18px}
+.dh-row.warn .ico{background:#fdf3e1;color:#85560b}
+.dh-row.bad .ico{background:#fbeaec;color:#9b1c2c}
+.dh-row.ok .ico{background:#e8f5ee;color:#176a41}
+.dh-row .body{flex:1;min-width:0}
+.dh-row .t{display:block;font-size:14.5px;font-weight:650;line-height:1.35;color:var(--ink,#0a1830)}
+.dh-row .s{display:block;margin-top:1px;font-size:12.5px;color:var(--muted,#64738a);overflow:hidden;text-overflow:ellipsis}
+.dh-row .end{flex:0 0 auto;display:flex;align-items:center;gap:8px;color:#9aa6b8}
+.dh-row .end svg{width:16px;height:16px}
+
+/* ---------- chips and bars ---------- */
+.dh-chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:#eef2f8;color:#3a4d6b;font-size:12px;font-weight:700;white-space:nowrap}
+.dh-chip:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.dh-chip.ok{background:#e8f5ee;color:#176a41}.dh-chip.warn{background:#fdf3e1;color:#85560b}.dh-chip.bad{background:#fbeaec;color:#9b1c2c}.dh-chip.info{background:#e8effa;color:#1b3f86}.dh-chip.brass{background:#f6ecd0;color:#7a5a14}
+.dh-bar{height:7px;border-radius:4px;background:#e8edf5;overflow:hidden}
+.dh-bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--brass,#9c7628),var(--brass-2,#d4b46a));transition:width .5s ease}
+.dh-bar.ok i{background:linear-gradient(90deg,#1f8a57,#46b07f)}
+
+/* ---------- readiness ring + term controls ---------- */
+.dh-ready-wrap{display:flex;align-items:center;gap:18px;padding:6px 0 14px}
+.dh-ring{position:relative;flex:0 0 92px;width:92px;height:92px}
+.dh-ring svg{width:92px;height:92px;transform:rotate(-90deg)}
+.dh-ring circle{fill:none;stroke-width:9}
+.dh-ring .bg{stroke:#e8edf5}
+.dh-ring .fg{stroke:var(--brass-2,#d4b46a);stroke-linecap:round;transition:stroke-dashoffset .6s ease}
+.dh-ring.ok .fg{stroke:#2f8f5b}
+.dh-ring b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--serif);font-size:24px;font-weight:500;color:var(--ink,#0a1830)}
+.dh-term{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:0 0 12px}
+.dh-term input,.dh-term select{min-height:42px;font-size:14px}
+
+/* ---------- action tiles ---------- */
+.dh-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:6px 0 10px}
+.dh-act{display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-height:92px;padding:14px;border:1px solid var(--line,#e2e7ef);border-radius:13px;background:#fbfcfe;color:var(--ink,#0a1830);font:inherit;font-size:14px;font-weight:650;line-height:1.3;text-align:left;cursor:pointer;transition:border-color .18s,box-shadow .18s,transform .18s}
+.dh-act:hover{border-color:#cdb77f;box-shadow:var(--lift);transform:translateY(-2px)}
+.dh-act .ico{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:var(--ink-2,#10264a);color:var(--brass-2,#d4b46a)}
+.dh-act .ico svg{width:17px;height:17px}
+
+/* ---------- teacher assignment cards ---------- */
+.dh-assign{display:grid;gap:14px}
+.dh-ac{padding:18px;border:1px solid var(--line,#e2e7ef);border-radius:16px;background:#fff;box-shadow:var(--lift)}
+.dh-ac .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.dh-ac h4{margin:0;font-family:var(--serif);font-size:21px;font-weight:500;letter-spacing:-.015em;color:var(--ink,#0a1830)}
+.dh-ac .sub{margin-top:1px;font-size:13px;color:var(--muted,#64738a)}
+.dh-ac .meter{display:flex;justify-content:space-between;margin:16px 0 6px;font-size:13px;font-weight:600;color:#3a4d6b}
+.dh-ac .btnrow{display:flex;gap:8px;margin-top:16px}
+.dh-ac .btnrow .btn{flex:1;min-height:44px}
+
+@media(min-width:760px){
+  .dh-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .dh-grid.two{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:start}
+  .dh-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .dh-assign{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dh-term{grid-template-columns:1fr 1fr auto}
+}
+@media(min-width:1100px){.dh-actions{grid-template-columns:repeat(3,minmax(0,1fr))}.dh-assign{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.dh-in{animation:none}.dh-bar i,.dh-ring .fg{transition:none}.dh-act{transition:none}}
+@media print{.dh{display:none!important}}
+
+/* ---------- the existing owner shortcuts, tidied (markup and buttons unchanged) ---------- */
+#dashboardPage .owner-quick-actions{gap:12px}
+#dashboardPage .owner-action{border-radius:14px}
+#dashboardPage .owner-action .btn{min-height:42px}
+
+/* ================= v2: mobile app shell ================= */
+.dh-chip{padding:4px 12px;line-height:1.3}
+.dh-hello{padding:16px 18px}
+.dh-hello h2{font-size:clamp(21px,5vw,26px)}
+
+/* summary strip (teacher) */
+.dh-sum{display:flex;align-items:center;gap:16px;padding:16px 18px;border:1px solid var(--line,#e2e7ef);border-radius:16px;background:#fff;box-shadow:var(--lift)}
+.dh-sum .txt{flex:1;min-width:0}
+.dh-sum .big{font-size:16px;font-weight:700;color:var(--ink,#0a1830)}
+.dh-sum .small{margin-top:2px;font-size:13px;color:var(--muted,#64738a)}
+
+/* action tiles: titles wrap instead of being cut off, pills have room */
+.dh-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.dh-tile{display:flex;flex-direction:column;align-items:stretch;gap:10px;min-width:0;padding:14px 14px 15px;border:1px solid var(--line,#e2e7ef);border-radius:16px;background:#fff;box-shadow:var(--lift);color:var(--ink,#0a1830);font:inherit;text-align:left;cursor:pointer;transition:border-color .18s,box-shadow .18s,transform .18s}
+.dh-tile:hover{border-color:#cdb77f;box-shadow:var(--lift-lg);transform:translateY(-2px)}
+.dh-tile .top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.dh-tile .ico{flex:0 0 42px;width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:var(--ink-2,#10264a);color:var(--brass-2,#d4b46a)}
+.dh-tile .ico svg{width:20px;height:20px}
+.dh-tile .tt{display:block;font-size:15.5px;font-weight:700;line-height:1.25;letter-spacing:-.005em;white-space:normal;overflow-wrap:anywhere}
+.dh-tile .mm{display:block;margin-top:-4px;font-size:13px;line-height:1.4;color:var(--muted,#64738a);white-space:normal;overflow-wrap:anywhere}
+.dh-tile .dh-chip{flex:0 0 auto;max-width:100%}
+
+/* collapsible cards (readiness details, analytics) */
+.dh-fold{border:1px solid var(--line,#e2e7ef);border-radius:16px;background:#fff;box-shadow:var(--lift);overflow:hidden}
+.dh-fold>summary{display:flex;align-items:center;gap:12px;padding:16px 18px;cursor:pointer;list-style:none}
+.dh-fold>summary::-webkit-details-marker{display:none}
+.dh-fold .ft{flex:1;min-width:0;font-size:15.5px;font-weight:700;color:var(--ink,#0a1830)}
+.dh-fold .fs{font-size:13px;font-weight:600;color:var(--royal,#1b3f86)}
+.dh-fold .chev{display:grid;place-items:center;width:22px;height:22px;color:#8391a7;transition:transform .2s}
+.dh-fold .chev svg{width:18px;height:18px}
+.dh-fold[open] .chev{transform:rotate(90deg)}
+.dh-fold .fb{padding:2px 18px 18px;border-top:1px solid var(--line,#e2e7ef)}
+.dh-fold.ready>summary{flex-wrap:wrap}
+.dh-fold.ready .bar{flex:1 1 100%;order:5}
+.dh-an h5{margin:16px 0 8px;font-size:13px;font-weight:700;color:#3a4d6b}
+.dh-an .rowbar{display:flex;justify-content:space-between;gap:10px;margin:8px 0 4px;font-size:13.5px}
+.dh-an .rowbar b{font-weight:700;white-space:nowrap}
+.dh-an .stack{display:flex;height:14px;border-radius:7px;overflow:hidden;background:#e8edf5}
+.dh-an .legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:12.5px;color:var(--muted,#64738a)}
+.dh-an .note{margin:14px 0 0;font-size:13px;color:var(--muted,#64738a)}
+.dh-an .spin{padding:18px 0;text-align:center;font-size:14px;color:var(--muted,#64738a)}
+
+/* bottom navigation */
+#dhNav{display:none}
+#dhNav[hidden]{display:none!important}
+@media(max-width:820px){
+  #dhNav{position:fixed;z-index:800;left:0;right:0;bottom:0;display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line,#e2e7ef);box-shadow:0 -10px 30px -18px rgba(10,24,48,.25)}
+  #dhNav button{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px 6px;border:0;border-radius:12px;background:none;color:#6f7e94;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+  #dhNav button svg{width:22px;height:22px}
+  #dhNav button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #dhNav button.on{color:var(--royal,#1b3f86)}
+  #dhNav button.on:before{content:"";position:absolute;top:-7px;left:26%;right:26%;height:3px;border-radius:0 0 3px 3px;background:var(--brass-2,#d4b46a)}
+  body.dh-has-nav{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+  body.dh-has-nav #installPrompt,body.dh-has-nav #offlineEntry{bottom:calc(84px + env(safe-area-inset-bottom))}
+  body.dh-has-nav .sg-foot{bottom:68px}
+}
+
+/* "More" sheet */
+#dhMore{position:fixed;z-index:950;inset:0;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,24,48,.5)}
+#dhMore[hidden]{display:none!important}
+#dhMore .sheet{width:100%;max-width:560px;max-height:82vh;overflow:auto;padding:8px 16px calc(20px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;background:#fff;animation:dh-up .3s cubic-bezier(.2,.7,.2,1) both}
+#dhMore .grab{width:44px;height:5px;margin:6px auto 12px;border-radius:3px;background:#d5dde9}
+#dhMore h3{margin:0 4px 6px;font-family:var(--serif);font-size:22px;font-weight:500;color:var(--ink,#0a1830)}
+#dhMore .dh-row{padding:12px 4px}
+@keyframes dh-up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@media(min-width:821px){#dhMore{align-items:center}#dhMore .sheet{border-radius:22px;max-height:76vh}}
+@media(min-width:760px){.dh-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){#dhMore .sheet{animation:none}.dh-tile{transition:none}}
+@media print{#dhNav,#dhMore{display:none!important}}
+
+.dh-card details.dh-more>summary{list-style:none;cursor:pointer;padding:12px 0 8px;border-top:1px solid var(--line,#e2e7ef);color:var(--royal,#1b3f86);font-size:13.5px;font-weight:700}
+.dh-card details.dh-more>summary::-webkit-details-marker{display:none}
+.dh-fold .dh-bar{display:block}
+.dh-fold>summary .dh-chip{flex:0 0 auto}
+}
+</style>
+<script id="edurecord-dashboards-js">
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); };
+  var P = {
+    users: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    user: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+    school: '<path d="M3 21h18"/><path d="M5 21V10l7-5 7 5v11"/><path d="M9 21v-6h6v6"/>',
+    check: '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4 12 14.01l-3-3"/>',
+    clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+    alert: '<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+    globe: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+    file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+    plus: '<path d="M12 5v14"/><path d="M5 12h14"/>',
+    chev: '<path d="m9 18 6-6-6-6"/>',
+    chart: '<path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/>',
+    book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+    send: '<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>',
+    card: '<rect x="1" y="4" width="22" height="16" rx="2"/><path d="M1 10h22"/>',
+    home: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
+    grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>',
+    edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+    print: '<path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/>',
+    layers: '<path d="M12 2 2 7l10 5 10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+    out: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
+    key: '<circle cx="8" cy="15" r="4"/><path d="m10.85 12.15 8.4-8.4"/><path d="m18 5 3 3"/><path d="m15 8 2 2"/>'
+  };
+  var ic = function (n) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (P[n] || P.grid) + "</svg>"; };
+
+  function g(name, fallback) { try { var v = (new Function("return typeof " + name + '!=="undefined"?' + name + ":undefined"))(); return v == null ? fallback : v; } catch (e) { return fallback; } }
+  function sb() { return typeof supabaseClient !== "undefined" ? supabaseClient : null; }
+  function visible(id) { var e = $(id); return !!e && !e.classList.contains("hidden"); }
+  async function safe(p) { try { var r = await p; return r && r.error ? { data: null, count: null, error: r.error } : r; } catch (e) { return { data: null, count: null, error: e }; } }
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function money(n) { return "\u20a6" + Number(n || 0).toLocaleString("en-NG", { maximumFractionDigits: 0 }); }
+  function plural(n, w, p) { return n + " " + (n === 1 ? w : (p || w + "s")); }
+  function ago(v) { var s = (Date.now() - new Date(v).getTime()) / 1000; if (isNaN(s)) return ""; if (s < 3600) return Math.max(1, Math.round(s / 60)) + " min ago"; if (s < 86400) return Math.round(s / 3600) + " hr ago"; var d = Math.round(s / 86400); return d === 1 ? "yesterday" : d + " days ago"; }
+  function daysLeft(v) { var t = new Date(v).getTime(); return isNaN(t) ? null : Math.ceil((t - Date.now()) / 864e5); }
+  function greeting() { var h = new Date().getHours(); return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening"; }
+  function today() { try { return new Date().toLocaleDateString("en-NG", { weekday: "long", day: "numeric", month: "long" }); } catch (e) { return ""; } }
+  function txt(id) { var e = $(id); return e ? String(e.textContent || "").trim() : ""; }
+  function debounce(fn, ms) { var t; return function () { clearTimeout(t); t = setTimeout(fn, ms); }; }
+
+  /* ---------- builders ---------- */
+  function chip(text, kind) { return '<span class="dh-chip ' + (kind || "") + '">' + text + "</span>"; }
+  function hello(title, sub, pill) { return '<div class="dh-hello dh-in"><div><h2>' + title + "</h2><p>" + sub + '</p></div><div class="dh-pills">' + (pill || "") + "</div></div>"; }
+  function tile(o) {
+    return '<button type="button" class="dh-tile dh-in" ' + o.attr + '><span class="top"><span class="ico">' + ic(o.icon) + "</span>" + (o.pill ? chip(o.pill.t, o.pill.k) : "") + '</span><span class="tt">' + o.title + '</span><span class="mm">' + o.meta + "</span></button>";
+  }
+  function row(o) {
+    var tag = o.act ? "button" : "div";
+    return "<" + tag + ' class="dh-row ' + (o.cls || "") + '"' + (o.act ? ' type="button" ' + o.act : "") + '><span class="ico">' + ic(o.icon) + '</span><span class="body"><span class="t">' + o.title + '</span><span class="s">' + (o.sub || "") + '</span></span><span class="end">' + (o.end || (o.act ? ic("chev") : "")) + "</span></" + tag + ">";
+  }
+  function card(title, link, inner) { return '<section class="dh-card dh-in"><header><h3>' + title + "</h3>" + (link || "") + "</header>" + inner + "</section>"; }
+  function empty(title, text) { return '<div class="dh-empty"><b>' + title + "</b>" + text + "</div>"; }
+  function ring(pct, ok) {
+    var r = 38, c = 2 * Math.PI * r, off = c * (1 - Math.max(0, Math.min(100, pct)) / 100);
+    return '<div class="dh-ring' + (ok ? " ok" : "") + '"><svg viewBox="0 0 92 92"><circle class="bg" cx="46" cy="46" r="' + r + '"/><circle class="fg" cx="46" cy="46" r="' + r + '" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '"/></svg><b>' + Math.round(pct) + "%</b></div>";
+  }
+  function fold(id, summary, body, o) {
+    o = o || {};
+    return '<details class="dh-fold dh-in ' + (o.cls || "") + '" id="' + id + '"' + (o.an ? ' data-an="' + o.an + '"' : "") + ">" + "<summary>" + summary + '<span class="chev">' + ic("chev") + '</span></summary><div class="fb">' + body + "</div></details>";
+  }
+  function bar(label, valueText, pct, kind) {
+    return '<div class="rowbar"><span>' + label + "</span><b>" + valueText + '</b></div><div class="dh-bar ' + (kind || "") + '"><i style="width:' + Math.max(0, Math.min(100, pct)) + '%"></i></div>';
+  }
+  function host(id, parent, before, cls) {
+    var h = $(id);
+    if (!h) { h = document.createElement("div"); h.id = id; h.className = "dh " + (cls || ""); parent.insertBefore(h, before || null); h.addEventListener("toggle", onToggle, true); }
+    return h;
+  }
+  function replaced(el) { if (el) el.classList.add("dh-replaced"); }
+
+  /* keep folds open (and their analytics) across refreshes */
+  var AN = {};
+  function put(h, html) {
+    var open = {}; h.querySelectorAll("details[open]").forEach(function (d) { open[d.id] = 1; });
+    h.innerHTML = html;
+    Object.keys(open).forEach(function (id) {
+      var d = $(id); if (!d) return;
+      d.open = true;
+      if (AN[id]) { var b = d.querySelector(".fb"); if (b) b.innerHTML = AN[id]; }
+    });
+  }
+  function onToggle(e) {
+    var d = e.target;
+    if (d && d.matches && d.matches("details[data-an]") && d.open && !AN[d.id]) loadAnalytics(d);
+  }
+  async function loadAnalytics(d) {
+    var box = d.querySelector(".fb"), kind = d.dataset.an, html;
+    box.innerHTML = '<div class="dh-an"><div class="spin">Loading\u2026</div></div>';
+    try { html = kind === "admin" ? await adminAnalytics() : kind === "teacher" ? teacherAnalytics() : ownerAnalytics(); }
+    catch (e) { html = '<div class="dh-an"><p class="note">Analytics could not be loaded right now.</p></div>'; }
+    if (html.indexOf("could not be loaded") === -1) AN[d.id] = html;
+    box.innerHTML = html;
+  }
+
+  /* ---------- navigation helpers ---------- */
+  function goTab(panel) {
+    var t = document.querySelector('#adminTabs [data-panel="' + panel + '"]'); if (!t) return;
+    t.click(); setTimeout(function () { var p = $(panel); if (p && p.scrollIntoView) p.scrollIntoView({ behavior: "smooth", block: "start" }); }, 160);
+  }
+  function clickBtn(id) {
+    var b = $(id); if (!b) return; b.click();
+    setTimeout(function () { var p = document.querySelector(".owner-panel:not(.hidden)"); if (p && p.scrollIntoView) p.scrollIntoView({ behavior: "smooth", block: "start" }); }, 160);
+  }
+  function clickOwnerIndex(i) {
+    var b = document.querySelectorAll("#dashboardPage .owner-action .btn")[i]; if (!b) return; b.click();
+    setTimeout(function () { var p = document.querySelector(".owner-panel:not(.hidden)"); if (p && p.scrollIntoView) p.scrollIntoView({ behavior: "smooth", block: "start" }); }, 160);
+  }
+  function scrollTo(sel) { var e = typeof sel === "string" ? document.querySelector(sel) : sel; if (e && e.scrollIntoView) e.scrollIntoView({ behavior: "smooth", block: "start" }); }
+  function scrollGrid() { scrollTo($("scoreGridCard")); }
+  function scrollClasses() { scrollTo("#teacherHome .dh-assign"); }
+  function scrollForm() { scrollTo($("teacherResultForm") ? $("teacherResultForm").closest(".card") : null); }
+
+  /* =====================================================================
+     OWNER
+     ===================================================================== */
+  var ownerBusy = false;
+  async function renderOwner() {
+    var page = $("dashboardPage");
+    if (!page || !visible("dashboardPage") || !sb() || ownerBusy) return;
+    ownerBusy = true;
+    try {
+      var schools = g("currentSchools", []), subs = g("currentSchoolSubscriptions", []), webs = g("currentSchoolWebsites", []), q = sb(), nowIso = new Date().toISOString();
+      var res = await Promise.all([
+        safe(q.from("school_applications").select("id,school_name,created_at,offered_sections", { count: "exact" }).eq("status", "pending").order("created_at", { ascending: false }).limit(5)),
+        safe(q.from("school_billing_invoices").select("id,school_id,balance_amount,due_at,status").gt("balance_amount", 0).lt("due_at", nowIso).limit(300)),
+        safe(q.from("school_billing_payments").select("id,school_id,amount,created_at", { count: "exact" }).eq("status", "pending").limit(100))
+      ]);
+      var apps = res[0].data || [], appCount = res[0].count != null ? res[0].count : apps.length;
+      var invs = res[1].data || [], overdueTotal = invs.reduce(function (s, i) { return s + Number(i.balance_amount || 0); }, 0);
+      var payCount = res[2].count != null ? res[2].count : (res[2].data || []).length;
+      var subBy = {}; subs.forEach(function (s) { if (!subBy[s.school_id]) subBy[s.school_id] = s; });
+      var webBy = {}; webs.forEach(function (w) { webBy[w.school_id] = w; });
+      var active = schools.filter(function (s) { return s.is_active; });
+      var trials = subs.filter(function (s) { return s.status === "trial"; });
+      var ending = trials.filter(function (s) { var d = daysLeft(s.trial_end); return d != null && d <= 7; });
+      var ending3 = ending.filter(function (s) { var d = daysLeft(s.trial_end); return d != null && d <= 3; });
+      var nameOf = function (id) { var s = schools.find(function (x) { return x.id === id; }); return s ? s.school_name : "A school"; };
+      var notLive = active.filter(function (s) { var w = webBy[s.id]; return !w || w.is_published !== true; });
+
+      var attn = [];
+      if (appCount) attn.push(row({ cls: "warn", icon: "file", title: plural(appCount, "new school application"), sub: esc(apps.slice(0, 2).map(function (a) { return a.school_name; }).join(", ")) + (appCount > 2 ? " and more" : ""), act: 'data-btn="openSchoolApplicationsButton"' }));
+      if (payCount) attn.push(row({ cls: "warn", icon: "card", title: plural(payCount, "payment") + " awaiting your review", sub: "Approve or reject in Invoices and payments", act: 'data-btn="openBillingInvoicesButton"' }));
+      if (invs.length) attn.push(row({ cls: "bad", icon: "alert", title: plural(invs.length, "overdue invoice") + " \u00b7 " + money(overdueTotal), sub: "Follow up in Invoices and payments", act: 'data-btn="openBillingInvoicesButton"' }));
+      if (ending3.length) attn.push(row({ cls: "warn", icon: "clock", title: plural(ending3.length, "free trial") + " ending within 3 days", sub: esc(ending3.slice(0, 2).map(function (s) { return nameOf(s.school_id); }).join(", ")), act: 'data-btn="openSchoolSubscriptionsButton"' }));
+      if (notLive.length) attn.push(row({ cls: "", icon: "globe", title: plural(notLive.length, "school website") + " not published yet", sub: "Prepare and publish in School websites", act: 'data-btn="openSchoolWebsitesButton"' }));
+      var attnHtml = attn.length ? attn.join("") : empty("All caught up", "Nothing needs your attention right now.");
+
+      var tiles = [
+        tile({ icon: "file", title: "Applications", meta: appCount ? "Review schools that applied" : "No one is waiting", pill: appCount ? { t: appCount + " new", k: "warn" } : null, attr: 'data-btn="openSchoolApplicationsButton"' }),
+        tile({ icon: "school", title: "Schools and trials", meta: active.length + " active \u00b7 " + trials.length + " on trial", pill: ending.length ? { t: ending.length + " ending", k: "warn" } : null, attr: 'data-btn="openSchoolSubscriptionsButton"' }),
+        tile({ icon: "card", title: "Invoices and payments", meta: "Bills and school payments", pill: invs.length ? { t: invs.length + " overdue", k: "bad" } : payCount ? { t: payCount + " to review", k: "warn" } : null, attr: 'data-btn="openBillingInvoicesButton"' }),
+        tile({ icon: "globe", title: "School websites", meta: (active.length - notLive.length) + " live of " + active.length, pill: notLive.length ? { t: notLive.length + " not live", k: "" } : { t: "All live", k: "ok" }, attr: 'data-btn="openSchoolWebsitesButton"' }),
+        tile({ icon: "plus", title: "Register a school", meta: "Add one by hand", attr: 'data-btn="openRegisterSchoolButton"' }),
+        tile({ icon: "users", title: "Administrators", meta: "Create, replace or remove", attr: 'data-btn="openManageAdminsButton"' })
+      ].join("");
+
+      var appHtml = apps.length ? apps.map(function (a) {
+        var secs = Array.isArray(a.offered_sections) ? a.offered_sections.join(", ") : "";
+        return row({ icon: "school", title: esc(a.school_name), sub: "Applied " + ago(a.created_at) + (secs ? " \u00b7 " + esc(secs) : ""), end: chip("Review", "warn"), act: 'data-btn="openSchoolApplicationsButton"' });
+      }).join("") : empty("No pending applications", "New applications will appear here.");
+
+      var h = host("ownerHome", page, page.querySelector(".owner-quick-actions"), "dh-owner");
+      put(h,
+        hello("Platform overview", today(), appCount ? chip(plural(appCount, "application") + " waiting", "warn") : chip("All caught up", "ok")) +
+        card("Needs your attention", "", attnHtml) +
+        '<div class="dh-tiles">' + tiles + "</div>" +
+        card("Latest applications", '<button type="button" class="dh-link" data-btn="openSchoolApplicationsButton">View all</button>', appHtml) +
+        fold("dhOwnerAn", '<span class="ft">Platform analytics and overview</span>', '<div class="dh-an"><div class="spin">Loading\u2026</div></div>', { an: "owner" }));
+      replaced(page.querySelector(".stats")); replaced(page.querySelector(".owner-quick-actions"));
+      var oh = $("ownerHomeHead"); if (oh) oh.remove();
+      buildNav();
+    } catch (e) { console.warn("Owner home unavailable:", e); } finally { ownerBusy = false; }
+  }
+  function ownerAnalytics() {
+    var schools = g("currentSchools", []), subs = g("currentSchoolSubscriptions", []), subBy = {};
+    subs.forEach(function (s) { if (!subBy[s.school_id]) subBy[s.school_id] = s; });
+    var mix = { Active: 0, Trial: 0, "Past due": 0, Inactive: 0 };
+    schools.forEach(function (s) { var sub = subBy[s.id]; if (!s.is_active) mix.Inactive++; else if (sub && sub.status === "trial") mix.Trial++; else if (sub && /past_due|overdue|suspend/.test(sub.status || "")) mix["Past due"]++; else mix.Active++; });
+    var top = schools.slice().sort(function (a, b) { return Number(b.active_student_count || 0) - Number(a.active_student_count || 0); }).slice(0, 5), max = Math.max(1, Number((top[0] || {}).active_student_count || 0));
+    var out = '<div class="dh-an"><h5>Schools by status</h5><div class="legend">' + Object.keys(mix).map(function (k) { return "<span>" + chip(mix[k] + " " + k, k === "Active" ? "ok" : k === "Trial" ? "brass" : k === "Past due" ? "bad" : "") + "</span>"; }).join("") + "</div>";
+    out += "<h5>Largest schools by students</h5>" + (top.length ? top.map(function (s) { return bar(esc(s.school_name), Number(s.active_student_count || 0).toLocaleString("en-NG"), Number(s.active_student_count || 0) / max * 100, ""); }).join("") : '<p class="note">No schools yet.</p>');
+    out += "<h5>Recently registered</h5>" + schools.slice(0, 5).map(function (s) { return row({ icon: "school", title: esc(s.school_name), sub: (s.subdomain ? esc(s.subdomain) + ".edurecord.com.ng \u00b7 " : "") + plural(Number(s.active_student_count || 0), "student"), end: s.is_active ? "" : chip("Inactive", "bad") }); }).join("");
+    return out + "</div>";
+  }
+
+  /* =====================================================================
+     ADMINISTRATOR
+     ===================================================================== */
+  var adminBusy = false, ADMIN_TERM = "edurecord_admin_term_v1";
+  async function renderAdmin() {
+    var page = $("schoolAdminPage");
+    if (!page || !visible("schoolAdminPage") || !sb() || adminBusy) return;
+    var schoolId = g("currentSchoolId", null); if (!schoolId) return;
+    adminBusy = true;
+    try {
+      var classes = g("classesData", []), students = g("studentsData", []), teachers = g("teachersData", []), assigns = g("teacherAssignmentsData", []), subjects = g("subjectsData", []), q = sb();
+      var saved = {}; try { saved = JSON.parse(lsGet(ADMIN_TERM) || "{}"); } catch (e) {}
+      var year = saved.year || "", term = saved.term || "", nowIso = new Date().toISOString();
+      var subq = (year && term)
+        ? safe(q.from("teacher_score_submissions").select("teacher_id,class_id,subject_id").eq("school_id", schoolId).eq("academic_year", year).eq("term", term))
+        : safe(q.from("teacher_score_submissions").select("academic_year,term,submitted_at").eq("school_id", schoolId).order("submitted_at", { ascending: false }).limit(1));
+      var r = await Promise.all([
+        subq,
+        safe(q.from("school_subscriptions").select("status,trial_end,subscription_end").eq("school_id", schoolId).order("created_at", { ascending: false }).limit(1)),
+        safe(q.from("school_billing_invoices").select("id,balance_amount,due_at").eq("school_id", schoolId).gt("balance_amount", 0).lt("due_at", nowIso).limit(100)),
+        safe(q.from("school_websites").select("is_published,is_enabled,status").eq("school_id", schoolId).limit(1)),
+        safe(q.from("profiles").select("id,full_name,is_active").eq("school_id", schoolId).eq("role", "teacher"))
+      ]);
+      if (r[4].data && r[4].data.length) teachers = r[4].data.filter(function (t) { return t.is_active !== false; });
+      var submissions = [];
+      if (year && term) submissions = r[0].data || [];
+      else if (r[0].data && r[0].data[0]) { lsSet(ADMIN_TERM, JSON.stringify({ year: r[0].data[0].academic_year, term: r[0].data[0].term })); adminBusy = false; setTimeout(renderAdmin, 0); return; }
+      var sub = (r[1].data || [])[0] || null, invs = r[2].data || [], web = (r[3].data || [])[0] || null;
+
+      var activeStudents = students.filter(function (s) { return s.is_active !== false; });
+      var done = {}; submissions.forEach(function (s) { done[s.teacher_id + "|" + s.class_id + "|" + s.subject_id] = 1; });
+      var termSet = !!(year && term);
+      var pending = termSet ? assigns.filter(function (a) { return !done[a.teacher_id + "|" + a.class_id + "|" + a.subject_id]; }) : [];
+      var total = assigns.length, finished = termSet ? total - pending.length : 0, pct = total ? finished / total * 100 : 0;
+      var nameT = function (id) { var t = teachers.find(function (x) { return x.id === id; }); return t ? t.full_name : "A teacher"; };
+      var nameC = function (id) { var c = classes.find(function (x) { return x.id === id; }); return c ? c.class_name : "Class"; };
+      var nameS = function (id) { var s = subjects.find(function (x) { return x.id === id; }); return s ? s.subject_name : "Subject"; };
+      var emptyClasses = classes.filter(function (c) { return !activeStudents.some(function (s) { return s.class_id === c.id; }); });
+      var idleTeachers = teachers.filter(function (t) { return !assigns.some(function (a) { return a.teacher_id === t.id; }); });
+      var tdays = sub && sub.status === "trial" ? daysLeft(sub.trial_end) : null;
+      var allIn = termSet && total > 0 && pending.length === 0;
+
+      var attn = [];
+      if (termSet && pending.length) attn.push(row({ cls: "warn", icon: "clock", title: plural(pending.length, "teacher submission") + " outstanding", sub: esc(pending.slice(0, 2).map(function (a) { return nameT(a.teacher_id) + " (" + nameC(a.class_id) + ")"; }).join(", ")) + (pending.length > 2 ? " and more" : ""), act: 'data-tab="teachersPanel"' }));
+      if (!termSet && total) attn.push(row({ icon: "clock", title: "Choose a term to track submissions", sub: "Open Term result readiness below", act: 'data-open="dhReady"' }));
+      if (invs.length) attn.push(row({ cls: "bad", icon: "alert", title: plural(invs.length, "overdue invoice") + " \u00b7 " + money(invs.reduce(function (s, i) { return s + Number(i.balance_amount || 0); }, 0)), sub: "Open Subscription to view and pay", act: 'data-tab="billingPreferencesPanel"' }));
+      if (tdays != null && tdays <= 7) attn.push(row({ cls: "warn", icon: "clock", title: tdays >= 0 ? "Free trial ends in " + plural(tdays, "day") : "Your free trial has ended", sub: "Check your subscription options", act: 'data-tab="billingPreferencesPanel"' }));
+      if (emptyClasses.length) attn.push(row({ icon: "users", title: plural(emptyClasses.length, "class", "classes") + " with no students", sub: esc(emptyClasses.slice(0, 3).map(function (c) { return c.class_name; }).join(", ")), act: 'data-tab="classesPanel"' }));
+      if (idleTeachers.length) attn.push(row({ icon: "user", title: plural(idleTeachers.length, "teacher") + " with no class assigned", sub: esc(idleTeachers.slice(0, 3).map(function (t) { return t.full_name; }).join(", ")), act: 'data-tab="teachersPanel"' }));
+      if (web && web.is_published !== true) attn.push(row({ icon: "globe", title: "Your school website is not published", sub: "Publish it so parents can find your school", act: 'data-tab="adminWebsitePanel"' }));
+      var attnHtml = attn.length ? (attn.slice(0, 3).join("") + (attn.length > 3 ? '<details class="dh-more"><summary>Show ' + (attn.length - 3) + " more</summary>" + attn.slice(3).join("") + "</details>" : "")) : empty("All caught up", "Nothing needs your attention right now.");
+
+      var pend = pending.slice(0, 5).map(function (a) { return row({ cls: "warn", icon: "user", title: esc(nameT(a.teacher_id)), sub: esc(nameC(a.class_id) + " \u00b7 " + nameS(a.subject_id)), end: chip("Pending", "warn") }); }).join("");
+      var readyBody =
+        '<div class="dh-term"><input id="dhYear" maxlength="20" placeholder="Year, e.g. 2026/2027" value="' + esc(year) + '" aria-label="Academic year"><select id="dhTerm" aria-label="Term"><option value="">Term</option>' + ["First Term", "Second Term", "Third Term"].map(function (t) { return "<option" + (t === term ? " selected" : "") + ">" + t + "</option>"; }).join("") + "</select></div>" +
+        (!total ? empty("No teacher assignments yet", "Assign teachers to classes and subjects to track their submissions.")
+          : !termSet ? empty("Pick a year and term", "Then you will see how many teachers have submitted.")
+          : '<p style="margin:2px 0 8px;font-size:14px;color:var(--ink,#0a1830)"><b>' + finished + " of " + total + " submitted.</b> " + (allIn ? "Everyone has submitted. You can publish results." : "Waiting on " + plural(pending.length, "teacher submission") + ".") + "</p>" + pend);
+      var readySummary = '<span class="ft">Term result readiness</span>' + (termSet && total ? chip(Math.round(pct) + "% ready", allIn ? "ok" : "brass") : chip("Choose a term", "")) + '<span class="fs">Details</span><span class="dh-bar' + (allIn ? " ok" : "") + ' bar" style="display:block"><i style="width:' + (termSet ? pct : 0) + '%"></i></span>';
+
+      var webTxt = !web ? "Not set up yet" : web.is_published === true ? "Published and live" : "Not published yet";
+      var tiles = [
+        tile({ icon: "users", title: "Students", meta: activeStudents.length.toLocaleString("en-NG") + " enrolled", pill: emptyClasses.length ? { t: plural(emptyClasses.length, "empty class", "empty classes"), k: "" } : null, attr: 'data-tab="classesPanel"' }),
+        tile({ icon: "user", title: "Staff and invites", meta: plural(teachers.length, "teacher") + " on staff", pill: idleTeachers.length ? { t: idleTeachers.length + " unassigned", k: "warn" } : null, attr: 'data-tab="teachersPanel"' }),
+        tile({ icon: "edit", title: "Enter marks", meta: termSet && total ? finished + " of " + total + " submitted" : "Scores for every class", pill: termSet && total ? (allIn ? { t: "All in", k: "ok" } : { t: pending.length + " pending", k: "warn" }) : null, attr: 'data-tab="resultsPanel"' }),
+        tile({ icon: "print", title: "Report cards", meta: "Print or download", pill: allIn ? { t: "Ready", k: "ok" } : null, attr: 'data-tab="reportPanel"' }),
+        tile({ icon: "layers", title: "Classes and subjects", meta: plural(classes.length, "class", "classes") + " \u00b7 " + plural(subjects.length, "subject"), attr: 'data-tab="subjectsPanel"' }),
+        tile({ icon: "send", title: "Publish results", meta: "Share with parents", pill: allIn ? { t: "Ready", k: "ok" } : null, attr: 'data-tab="publicationPanel"' }),
+        tile({ icon: "chart", title: "Broadsheet", meta: "Class performance sheet", attr: 'data-tab="broadsheetPanel"' }),
+        tile({ icon: "globe", title: "School website", meta: webTxt, pill: web ? (web.is_published === true ? { t: "Live", k: "ok" } : { t: "Draft", k: "warn" }) : null, attr: 'data-tab="adminWebsitePanel"' })
+      ].join("");
+
+      var pill = "";
+      if (sub) {
+        if (sub.status === "trial") pill = chip(tdays != null && tdays >= 0 ? "Free trial \u00b7 " + tdays + " days left" : "Free trial ended", tdays != null && tdays <= 3 ? "warn" : "brass");
+        else if (/past_due|overdue|suspend/.test(sub.status || "")) pill = chip("Payment due", "bad");
+        else pill = chip("Subscription active", "ok");
+      }
+      var name = txt("adminWelcomeName"), schoolName = txt("adminSchoolName");
+      var welcome = $("adminWelcomeName") ? $("adminWelcomeName").closest(".card") : null;
+      var h = host("adminHome", page, $("schoolSectionsDashboard"), "dh-admin");
+      put(h,
+        hello(greeting() + (name ? ", " + esc(name) : ""), esc(schoolName || "Your school") + (today() ? " \u00b7 " + today() : ""), pill) +
+        fold("dhReady", readySummary, readyBody, { cls: "ready" }) +
+        '<div class="dh-tiles">' + tiles + "</div>" +
+        card("Needs your attention", "", attnHtml) +
+        fold("dhAdminAn", '<span class="ft">School analytics and overview</span>', '<div class="dh-an"><div class="spin">Loading\u2026</div></div>', { an: "admin" }));
+      replaced(welcome);
+      var y = $("dhYear"), t = $("dhTerm");
+      var persist = function () { lsSet(ADMIN_TERM, JSON.stringify({ year: y.value.trim(), term: t.value })); AN.dhAdminAn = null; renderAdmin(); };
+      if (y) y.addEventListener("input", debounce(persist, 800));
+      if (t) t.addEventListener("change", persist);
+      buildNav();
+    } catch (e) { console.warn("Administrator home unavailable:", e); } finally { adminBusy = false; }
+  }
+  async function adminAnalytics() {
+    var schoolId = g("currentSchoolId", null), classes = g("classesData", []), students = g("studentsData", []), subjects = g("subjectsData", []);
+    var saved = {}; try { saved = JSON.parse(lsGet(ADMIN_TERM) || "{}"); } catch (e) {}
+    var counts = classes.map(function (c) { return { name: c.class_name, n: students.filter(function (s) { return s.class_id === c.id && s.is_active !== false; }).length }; });
+    var max = Math.max(1, Math.max.apply(null, counts.map(function (c) { return c.n; }).concat([0])));
+    var out = '<div class="dh-an"><h5>Students by class</h5>' + (counts.length ? counts.map(function (c) { return bar(esc(c.name), c.n, c.n / max * 100, ""); }).join("") : '<p class="note">No classes yet.</p>');
+    if (!(saved.year && saved.term)) return out + '<p class="note">Choose an academic year and term in Term result readiness to see score analytics.</p></div>';
+    var r = await safe(sb().from("results").select("student_id,subject_id,ca_score,ca2_score,exam_score").eq("school_id", schoolId).eq("academic_year", saved.year).eq("term", saved.term).limit(20000));
+    if (r.error) throw r.error;
+    var rows = r.data || [];
+    if (!rows.length) return out + '<p class="note">No results have been entered for ' + esc(saved.term) + ", " + esc(saved.year) + " yet.</p></div>";
+    var clsOf = {}; students.forEach(function (s) { clsOf[s.id] = s.class_id; });
+    var byClass = {}, bySub = {}, scale = g("schoolGradeScale", []), dist = {};
+    rows.forEach(function (x) {
+      var t = Number(x.ca_score || 0) + Number(x.ca2_score || 0) + Number(x.exam_score || 0), c = clsOf[x.student_id];
+      if (c) { (byClass[c] = byClass[c] || { s: 0, n: 0 }); byClass[c].s += t; byClass[c].n++; }
+      (bySub[x.subject_id] = bySub[x.subject_id] || { s: 0, n: 0 }); bySub[x.subject_id].s += t; bySub[x.subject_id].n++;
+      var gr = (scale.find(function (b) { return t >= Number(b.min) && t <= Number(b.max); }) || {}).grade || "\u2014"; dist[gr] = (dist[gr] || 0) + 1;
+    });
+    var avg = classes.filter(function (c) { return byClass[c.id]; }).map(function (c) { return { name: c.class_name, v: byClass[c.id].s / byClass[c.id].n }; }).sort(function (a, b) { return b.v - a.v; });
+    out += "<h5>Average score by class</h5>" + avg.map(function (a) { return bar(esc(a.name), a.v.toFixed(1), a.v, a.v >= 70 ? "ok" : ""); }).join("");
+    var keys = Object.keys(dist).sort(), tot = rows.length, colors = ["#2f8f5b", "#1b3f86", "#d6932a", "#8a96a8", "#c0392b", "#6b4aa0"];
+    out += '<h5>Grade distribution</h5><div class="stack">' + keys.map(function (k, i) { return '<i style="width:' + dist[k] / tot * 100 + "%;background:" + colors[i % colors.length] + '"></i>'; }).join("") + '</div><div class="legend">' + keys.map(function (k, i) { return '<span><b style="color:' + colors[i % colors.length] + '">\u25a0</b> ' + esc(k) + " " + Math.round(dist[k] / tot * 100) + "%</span>"; }).join("") + "</div>";
+    var sa = subjects.filter(function (s) { return bySub[s.id]; }).map(function (s) { return { name: s.subject_name, v: bySub[s.id].s / bySub[s.id].n }; }).sort(function (a, b) { return b.v - a.v; });
+    if (sa.length > 1) out += "<h5>Subjects</h5>" + bar("Strongest: " + esc(sa[0].name), sa[0].v.toFixed(1), sa[0].v, "ok") + bar("Needs support: " + esc(sa[sa.length - 1].name), sa[sa.length - 1].v.toFixed(1), sa[sa.length - 1].v, "");
+    return out + '<p class="note">Based on ' + rows.length.toLocaleString("en-NG") + " results for " + esc(saved.term) + ", " + esc(saved.year) + ".</p></div>";
+  }
+
+  /* =====================================================================
+     TEACHER
+     ===================================================================== */
+  var teacherBusy = false, teacherTried = false, GRID_LAST = "edurecord_grid_last_v1";
+  async function renderTeacher() {
+    var page = $("teacherDashboardPage");
+    if (!page || !visible("teacherDashboardPage") || !sb() || teacherBusy) return;
+    teacherBusy = true;
+    try {
+      var A = g("teacherAssignmentsData", []), C = g("teacherClassesData", []), S = g("teacherSubjectsData", []), ST = g("teacherStudentsData", []), R = g("teacherResultsData", []);
+      var uid = (g("currentUser", null) || {}).id, schoolId = g("currentSchoolId", null);
+      var last = {}; try { last = JSON.parse(lsGet(GRID_LAST) || "{}"); } catch (e) {}
+      var yEl = $("teacherAcademicYear"), tEl = $("teacherResultTerm");
+      var year = last.year || (yEl && yEl.value.trim()) || "", term = last.term || (tEl && tEl.value) || "";
+      if (!R.length && !teacherTried && typeof loadTeacherResults === "function" && A.length) { teacherTried = true; try { await loadTeacherResults(); R = g("teacherResultsData", []); } catch (e) {} }
+      var termSet = !!(year && term), submitted = {};
+      if (termSet && uid && schoolId) {
+        var sr = await safe(sb().from("teacher_score_submissions").select("class_id,subject_id").eq("school_id", schoolId).eq("teacher_id", uid).eq("academic_year", year).eq("term", term));
+        (sr.data || []).forEach(function (s) { submitted[s.class_id + "|" + s.subject_id] = 1; });
+      }
+      var cards = A.map(function (a) {
+        var cls = C.find(function (c) { return c.id === a.class_id; }) || {}, sub = S.find(function (s) { return s.id === a.subject_id; }) || {};
+        var stu = ST.filter(function (s) { return s.class_id === a.class_id; }), ids = {}; stu.forEach(function (s) { ids[s.id] = 1; });
+        var scored = termSet ? R.filter(function (r) { return ids[r.student_id] && r.subject_id === a.subject_id && r.academic_year === year && r.term === term && r.ca_score != null && r.ca2_score != null && r.exam_score != null; }).length : 0;
+        var isSub = !!submitted[a.class_id + "|" + a.subject_id], pct = stu.length ? scored / stu.length * 100 : 0;
+        var status = !termSet ? chip("Set the term", "") : isSub ? chip("Submitted", "ok") : scored === 0 ? chip("Not started", "bad") : scored >= stu.length ? chip("Ready to submit", "info") : chip("In progress", "warn");
+        return { isSub: isSub, scored: scored, n: stu.length, html: '<article class="dh-ac dh-in"><div class="top"><div><h4>' + esc(cls.class_name || "Class") + '</h4><div class="sub">' + esc(sub.subject_name || "Subject") + "</div></div>" + status + "</div>" +
+          (termSet ? '<div class="meter"><span>' + scored + " of " + stu.length + ' scored</span><span>' + Math.round(pct) + '%</span></div><div class="dh-bar' + (isSub || pct === 100 ? " ok" : "") + '"><i style="width:' + pct + '%"></i></div>' : '<div class="meter"><span>' + plural(stu.length, "student") + "</span><span></span></div>") +
+          '<div class="btnrow"><button type="button" class="btn" data-continue="' + esc(a.id) + '">' + (isSub ? "View sheet" : scored ? "Continue scoring" : "Start scoring") + "</button></div></article>" };
+      });
+      var subDone = cards.filter(function (c) { return c.isSub; }).length;
+      var scoredAll = cards.reduce(function (n, c) { return n + c.scored; }, 0), allSlots = cards.reduce(function (n, c) { return n + c.n; }, 0), pctAll = allSlots ? scoredAll / allSlots * 100 : 0;
+      var name = txt("teacherWelcomeName"), schoolName = txt("teacherSchoolName");
+      var welcome = $("teacherWelcomeName") ? $("teacherWelcomeName").closest(".card") : null;
+      var termHtml = '<div class="dh-term"><input id="dhYear" maxlength="20" placeholder="Year, e.g. 2026/2027" value="' + esc(year) + '" aria-label="Academic year"><select id="dhTerm" aria-label="Term"><option value="">Term</option>' + ["First Term", "Second Term", "Third Term"].map(function (t) { return "<option" + (t === term ? " selected" : "") + ">" + t + "</option>"; }).join("") + "</select></div>";
+      var sumHtml = A.length ? '<section class="dh-sum dh-in">' + ring(termSet ? pctAll : 0, termSet && pctAll === 100) + '<div class="txt"><div class="big">' + (termSet ? plural(subDone, "class sheet", "class sheets") + " of " + A.length + " submitted" : "Choose a term to see progress") + '</div><div class="small">' + (termSet ? scoredAll + " of " + allSlots + " scores entered" : "Set the year and term below") + "</div></div></section>" : "";
+      var tiles = '<div class="dh-tiles">' +
+        tile({ icon: "edit", title: "Score a class", meta: "Whole class on one screen", attr: 'data-scroll="grid"' }) +
+        tile({ icon: "user", title: "Enter one student", meta: "Single result form", attr: 'data-scroll="form"' }) + "</div>";
+      var h = host("teacherHome", welcome ? welcome.parentNode : page, welcome ? welcome.nextSibling : null, "dh-teacher");
+      put(h,
+        hello(greeting() + (name ? ", " + esc(name) : ""), esc(schoolName || "Your school") + (today() ? " \u00b7 " + today() : ""), termSet ? chip(esc(term) + " \u00b7 " + esc(year), "brass") : chip("Choose a term", "warn")) +
+        sumHtml + card("Showing progress for", "", termHtml) +
+        (A.length ? '<div class="dh-assign">' + cards.map(function (c) { return c.html; }).join("") + "</div>" : card("My assignments", "", empty("No classes assigned yet", "Ask your administrator to assign you to a class and subject."))) +
+        tiles +
+        fold("dhTeacherAn", '<span class="ft">My class analytics</span>', '<div class="dh-an"><div class="spin">Loading\u2026</div></div>', { an: "teacher" }));
+      replaced(welcome);
+      var old = Array.prototype.slice.call(page.querySelectorAll(".card h2")).find(function (x) { return /my assignments/i.test(x.textContent); });
+      if (old) replaced(old.closest(".card"));
+      var y = $("dhYear"), t = $("dhTerm");
+      var persist = function () { lsSet(GRID_LAST, JSON.stringify({ year: y.value.trim(), term: t.value })); var gy = $("sgYear"), gt = $("sgTerm"); if (gy) gy.value = y.value.trim(); if (gt) gt.value = t.value; AN.dhTeacherAn = null; renderTeacher(); };
+      if (y) y.addEventListener("input", debounce(persist, 800));
+      if (t) t.addEventListener("change", persist);
+      buildNav();
+    } catch (e) { console.warn("Teacher home unavailable:", e); } finally { teacherBusy = false; }
+  }
+  function teacherAnalytics() {
+    var A = g("teacherAssignmentsData", []), C = g("teacherClassesData", []), S = g("teacherSubjectsData", []), ST = g("teacherStudentsData", []), R = g("teacherResultsData", []), scale = g("schoolGradeScale", []);
+    var last = {}; try { last = JSON.parse(lsGet(GRID_LAST) || "{}"); } catch (e) {}
+    if (!(last.year && last.term)) return '<div class="dh-an"><p class="note">Choose the academic year and term above to see how your classes are doing.</p></div>';
+    var out = '<div class="dh-an"><h5>Average score by class</h5>', dist = {}, any = false;
+    A.forEach(function (a) {
+      var ids = {}; ST.filter(function (s) { return s.class_id === a.class_id; }).forEach(function (s) { ids[s.id] = 1; });
+      var rows = R.filter(function (r) { return ids[r.student_id] && r.subject_id === a.subject_id && r.academic_year === last.year && r.term === last.term; });
+      if (!rows.length) return; any = true;
+      var tot = rows.reduce(function (n, r) { return n + Number(r.ca_score || 0) + Number(r.ca2_score || 0) + Number(r.exam_score || 0); }, 0) / rows.length;
+      var cls = C.find(function (c) { return c.id === a.class_id; }) || {}, sub = S.find(function (s) { return s.id === a.subject_id; }) || {};
+      out += bar(esc((cls.class_name || "Class") + " \u00b7 " + (sub.subject_name || "")), tot.toFixed(1), tot, tot >= 70 ? "ok" : "");
+      rows.forEach(function (r) { var t = Number(r.ca_score || 0) + Number(r.ca2_score || 0) + Number(r.exam_score || 0); var gr = (scale.find(function (b) { return t >= Number(b.min) && t <= Number(b.max); }) || {}).grade || "\u2014"; dist[gr] = (dist[gr] || 0) + 1; });
+    });
+    if (!any) return '<div class="dh-an"><p class="note">No scores entered yet for ' + esc(last.term) + ", " + esc(last.year) + ".</p></div>";
+    var keys = Object.keys(dist).sort(), tt = keys.reduce(function (n, k) { return n + dist[k]; }, 0), colors = ["#2f8f5b", "#1b3f86", "#d6932a", "#8a96a8", "#c0392b", "#6b4aa0"];
+    out += '<h5>Grade distribution</h5><div class="stack">' + keys.map(function (k, i) { return '<i style="width:' + dist[k] / tt * 100 + "%;background:" + colors[i % colors.length] + '"></i>'; }).join("") + '</div><div class="legend">' + keys.map(function (k, i) { return '<span><b style="color:' + colors[i % colors.length] + '">\u25a0</b> ' + esc(k) + " " + Math.round(dist[k] / tt * 100) + "%</span>"; }).join("") + "</div>";
+    return out + "</div>";
+  }
+  function continueScoring(id) {
+    var gridSel = $("sgAssignment"), load = $("sgLoad");
+    if (gridSel && load) {
+      var y = $("dhYear"), t = $("dhTerm"), gy = $("sgYear"), gt = $("sgTerm");
+      if (y && gy) { gy.value = y.value.trim(); gy.dispatchEvent(new Event("input", { bubbles: true })); }
+      if (t && gt) { gt.value = t.value; gt.dispatchEvent(new Event("change", { bubbles: true })); }
+      gridSel.value = id; gridSel.dispatchEvent(new Event("change", { bubbles: true }));
+      scrollGrid();
+      if (y && t && y.value.trim() && t.value) load.click();
+      else { var m = $("sgMsg"); if (typeof setNotice === "function" && m) setNotice(m, "Choose the academic year and term, then tap Load class.", "info"); }
+      return;
+    }
+    var old = $("teacherResultAssignment");
+    if (old) { old.value = id; old.dispatchEvent(new Event("change", { bubbles: true })); old.scrollIntoView({ behavior: "smooth", block: "center" }); }
+  }
+
+  /* =====================================================================
+     BOTTOM NAVIGATION + MORE SHEET
+     ===================================================================== */
+  var NAV = {
+    admin: [{ k: "home", l: "Home", i: "home" }, { k: "students", l: "Students", i: "users", tab: "classesPanel" }, { k: "marks", l: "Marks", i: "edit", tab: "resultsPanel" }, { k: "results", l: "Results", i: "print", tab: "reportPanel" }, { k: "more", l: "More", i: "grid" }],
+    teacher: [{ k: "home", l: "Home", i: "home" }, { k: "classes", l: "Classes", i: "school", fn: scrollClasses }, { k: "score", l: "Score", i: "edit", fn: scrollGrid }, { k: "more", l: "More", i: "grid" }],
+    owner: [{ k: "home", l: "Home", i: "home" }, { k: "apps", l: "Applicants", i: "file", btn: "openSchoolApplicationsButton" }, { k: "schools", l: "Schools", i: "school", btn: "openSchoolSubscriptionsButton" }, { k: "billing", l: "Billing", i: "card", btn: "openBillingInvoicesButton" }, { k: "more", l: "More", i: "grid" }]
+  };
+  var lastTap = {};
+  function roleNow() { return visible("schoolAdminPage") ? "admin" : visible("teacherDashboardPage") ? "teacher" : visible("dashboardPage") ? "owner" : null; }
+  function buildNav() {
+    var role = roleNow(), nav = $("dhNav");
+    if (!role) { if (nav) nav.hidden = true; document.body.classList.remove("dh-has-nav"); return; }
+    if (!nav) { nav = document.createElement("nav"); nav.id = "dhNav"; nav.setAttribute("aria-label", "Main navigation"); document.body.appendChild(nav); nav.addEventListener("click", onNav); }
+    if (nav.dataset.role !== role) { nav.dataset.role = role; nav.innerHTML = NAV[role].map(function (it) { return '<button type="button" data-nav="' + it.k + '">' + ic(it.i) + "<span>" + it.l + "</span></button>"; }).join(""); }
+    nav.hidden = false; document.body.classList.add("dh-has-nav"); markActive();
+  }
+  function activeKey(role) {
+    if ((window.scrollY || 0) < 150) return "home";
+    if (role === "admin") {
+      var t = document.querySelector("#adminTabs .tab-btn.active"), p = t ? t.dataset.panel : "";
+      return /^(classesPanel|subjectsPanel)$/.test(p) ? "students" : p === "resultsPanel" ? "marks" : /^(reportPanel|broadsheetPanel|publicationPanel)$/.test(p) ? "results" : "more";
+    }
+    if (role === "teacher") {
+      var gc = $("scoreGridCard"), as = document.querySelector("#teacherHome .dh-assign");
+      var inView = function (e) { if (!e) return false; var r = e.getBoundingClientRect(); return r.top < window.innerHeight * 0.55 && r.bottom > 80; };
+      return inView(gc) ? "score" : inView(as) ? "classes" : "home";
+    }
+    return lastTap.owner && lastTap.owner !== "more" ? lastTap.owner : "home";
+  }
+  function markActive() {
+    var nav = $("dhNav"); if (!nav || nav.hidden) return;
+    var key = activeKey(nav.dataset.role);
+    nav.querySelectorAll("button").forEach(function (b) { var on = b.dataset.nav === key; b.classList.toggle("on", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+  }
+  function onNav(e) {
+    var b = e.target.closest("button[data-nav]"); if (!b) return;
+    var role = $("dhNav").dataset.role, it = NAV[role].find(function (x) { return x.k === b.dataset.nav; }); if (!it) return;
+    lastTap[role] = it.k;
+    if (it.k === "home") window.scrollTo({ top: 0, behavior: "smooth" });
+    else if (it.k === "more") openMore();
+    else if (it.tab) goTab(it.tab);
+    else if (it.btn) clickBtn(it.btn);
+    else if (it.fn) it.fn();
+    setTimeout(markActive, 450);
+  }
+  function plainLabel(s) { return String(s || "").replace(/^[^A-Za-z0-9]+/, "").trim(); }
+  var TAB_ICON = { classesPanel: "users", subjectsPanel: "layers", resultsPanel: "edit", reportPanel: "print", broadsheetPanel: "chart", scoringSettingsPanel: "gear", publicationPanel: "send", teachersPanel: "user", billingPreferencesPanel: "card", adminWebsitePanel: "globe" };
+  var OWNER_ICON = [["free", "key"], ["websites", "globe"], ["billing", "card"], ["subscriptions", "clock"], ["invoices", "file"], ["payment", "card"], ["register", "plus"], ["create", "user"], ["manage", "users"], ["applications", "file"]];
+  function openMore() {
+    var role = roleNow(); if (!role) return;
+    var rows = "";
+    if (role === "admin") {
+      document.querySelectorAll("#adminTabs [data-panel]").forEach(function (b) { rows += row({ icon: TAB_ICON[b.dataset.panel] || "grid", title: esc(plainLabel(b.textContent)), act: 'data-tab="' + b.dataset.panel + '" data-close="1"' }); });
+    } else if (role === "owner") {
+      document.querySelectorAll("#dashboardPage .owner-action").forEach(function (a, i) {
+        var title = (a.querySelector("h2") || {}).textContent || "Tool", desc = (a.querySelector("p") || {}).textContent || "", ico = "grid";
+        OWNER_ICON.forEach(function (p) { if (ico === "grid" && title.toLowerCase().indexOf(p[0]) > -1) ico = p[1]; });
+        rows += row({ icon: ico, title: esc(title.trim()), sub: esc(desc.trim()), act: 'data-ownerindex="' + i + '" data-close="1"' });
+      });
+    } else {
+      rows += row({ icon: "edit", title: "Class score sheet", sub: "Score a whole class at once", act: 'data-scroll="grid" data-close="1"' }) +
+        row({ icon: "user", title: "Enter one student", sub: "Single result form", act: 'data-scroll="form" data-close="1"' }) +
+        row({ icon: "school", title: "My classes", sub: "Progress for every class and subject", act: 'data-scroll="classes" data-close="1"' });
+    }
+    rows += row({ icon: "out", title: "Sign out", act: 'data-signout="1" data-close="1"' });
+    var m = $("dhMore");
+    if (!m) { m = document.createElement("div"); m.id = "dhMore"; m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true"); m.setAttribute("aria-label", "All tools"); document.body.appendChild(m); m.addEventListener("click", function (e) { if (e.target === m) closeMore(); }); }
+    m.innerHTML = '<div class="sheet"><div class="grab"></div><h3>All tools</h3>' + rows + "</div>";
+    m.hidden = false;
+    var first = m.querySelector("button"); if (first) first.focus();
+  }
+  function closeMore() { var m = $("dhMore"); if (m) m.hidden = true; }
+
+  /* ---------- wiring ---------- */
+  function onClick(e) {
+    var t = e.target.closest ? e.target.closest("[data-btn],[data-tab],[data-continue],[data-open],[data-scroll],[data-ownerindex],[data-signout]") : null;
+    if (!t) return;
+    var closing = t.dataset.close === "1"; if (closing) closeMore();
+    if (t.dataset.btn) clickBtn(t.dataset.btn);
+    else if (t.dataset.tab) goTab(t.dataset.tab);
+    else if (t.dataset.continue) continueScoring(t.dataset.continue);
+    else if (t.dataset.open) { var d = $(t.dataset.open); if (d) { d.open = true; d.scrollIntoView({ behavior: "smooth", block: "start" }); } }
+    else if (t.dataset.scroll) { ({ grid: scrollGrid, form: scrollForm, classes: scrollClasses })[t.dataset.scroll](); }
+    else if (t.dataset.ownerindex != null) clickOwnerIndex(+t.dataset.ownerindex);
+    else if (t.dataset.signout) { if (typeof window.logout === "function") window.logout(); }
+    setTimeout(markActive, 450);
+  }
+  function watch(id, opts, fn) { var el = $(id); if (el && window.MutationObserver) new MutationObserver(fn).observe(el, opts); }
+  function init() {
+    try {
+      document.addEventListener("click", onClick);
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeMore(); });
+      var o = debounce(renderOwner, 300), a = debounce(renderAdmin, 300), t = debounce(renderTeacher, 300), tSlow = debounce(renderTeacher, 1400), nav = debounce(buildNav, 150);
+      ["dashboardPage", "schoolAdminPage", "teacherDashboardPage"].forEach(function (id) { watch(id, { attributes: true, attributeFilter: ["class"] }, nav); });
+      watch("dashboardPage", { attributes: true, attributeFilter: ["class"] }, o);
+      watch("totalSchools", { childList: true, characterData: true, subtree: true }, o);
+      watch("activeSchools", { childList: true, characterData: true, subtree: true }, function () { setTimeout(renderOwner, 1800); });
+      watch("schoolAdminPage", { attributes: true, attributeFilter: ["class"] }, a);
+      watch("schoolSectionCards", { childList: true }, a);
+      watch("adminSchoolName", { childList: true, characterData: true, subtree: true }, a);
+      watch("adminTabs", { attributes: true, subtree: true, attributeFilter: ["class"] }, markActive);
+      watch("teacherDashboardPage", { attributes: true, attributeFilter: ["class"] }, t);
+      watch("teacherResultAssignment", { childList: true }, t);
+      watch("teacherSchoolName", { childList: true, characterData: true, subtree: true }, t);
+      watch("sgFootNote", { childList: true, characterData: true, subtree: true }, tSlow);
+      var ticking = false;
+      window.addEventListener("scroll", function () { if (ticking) return; ticking = true; requestAnimationFrame(function () { ticking = false; markActive(); }); }, { passive: true });
+      setTimeout(function () { renderOwner(); renderAdmin(); renderTeacher(); buildNav(); }, 600);
+    } catch (e) { console.warn("Dashboards unavailable:", e); }
+  }
+  init();
+})();
+</script>
 </body>
 </html>
