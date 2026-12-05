@@ -2110,7 +2110,223 @@ async function generateClassStudentAccessList(){
   const cards=data.students.map(student=>`<article class="student-id-card"><div class="id-card-top"><div class="id-brand">${logoUrl?`<img class="id-school-logo" src="${escapeHtml(logoUrl)}" alt="${escapeHtml(schoolName)} logo">`:`<span class="id-logo-fallback">${escapeHtml(initials(schoolName))}</span>`}<div class="id-school-heading"><strong>${escapeHtml(schoolName)}</strong><span>OFFICIAL STUDENT ID</span></div></div><span class="id-card-chip">STUDENT</span></div><div class="id-card-main"><div class="id-avatar">${escapeHtml(initials(student.full_name))}</div><div class="id-identity"><small>STUDENT NAME</small><strong class="id-student-name">${escapeHtml(student.full_name)}</strong><span>${escapeHtml(cls.class_name||"Student")}</span></div></div><div class="id-details"><div><small>ADMISSION NO.</small><strong>${escapeHtml(student.admission_number||"—")}</strong></div><div><small>SCHOOL CODE</small><strong>${escapeHtml(schoolCode)}</strong></div><div><small>SESSION / TERM</small><strong>${escapeHtml((term.session_name||"")+" · "+(term.term_name||""))}</strong></div></div><div class="id-card-bottom"><div class="id-pin-block"><small>PORTAL ACCESS PIN</small><strong>${escapeHtml(student.pin)}</strong></div><div class="id-portal"><small>RESULT PORTAL</small><strong>edurecord.com.ng</strong></div></div></article>`).join("");
   const doc=`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Student ID Access Cards - ${escapeHtml(schoolName)} - ${escapeHtml(cls.class_name||"")}</title><style>
 *{box-sizing:border-box}html,body{margin:0;padding:0}body{font-family:Arial,Helvetica,sans-serif;color:#172b4d;background:#eef2f7}.sheet{width:210mm;min-height:297mm;margin:0 auto;padding:7mm;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,58mm);gap:4mm;align-content:center;background:#fff}.student-id-card{height:58mm;min-width:0;position:relative;overflow:hidden;border:1px solid #b9c8dc;border-radius:3.2mm;background:#fff;display:flex;flex-direction:column;box-shadow:0 1mm 2mm rgba(20,45,80,.12);break-inside:avoid}.id-card-top{height:15mm;flex:0 0 15mm;background:#173b63;color:#fff;padding:2.2mm 3mm;display:flex;align-items:center;justify-content:space-between;gap:2mm}.id-brand{display:flex;align-items:center;gap:2.2mm;min-width:0}.id-school-logo,.id-logo-fallback{width:10mm;height:10mm;flex:0 0 10mm;object-fit:contain;border-radius:50%;background:#fff;padding:1mm}.id-logo-fallback{display:flex;align-items:center;justify-content:center;color:#173b63;font-weight:800;font-size:10pt}.id-school-heading{min-width:0}.id-school-heading strong{display:block;font-size:9pt;line-height:1.15;max-height:7mm;overflow:hidden}.id-school-heading span{display:block;font-size:5.5pt;letter-spacing:1.1px;margin-top:1mm;color:#d9e7f8}.id-card-chip{font-size:6pt;letter-spacing:.8px;border:1px solid rgba(255,255,255,.65);border-radius:10mm;padding:1.2mm 2mm;white-space:nowrap}.id-card-main{display:flex;align-items:center;gap:3mm;padding:2.5mm 3mm 1.5mm;min-height:17mm}.id-avatar{width:13mm;height:13mm;flex:0 0 13mm;border-radius:2mm;background:#e7eef8;color:#173b63;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13pt;border:1px solid #d1deed}.id-identity{min-width:0}.id-identity small,.id-details small,.id-pin-block small,.id-portal small{display:block;font-size:5.2pt;letter-spacing:.7px;color:#64748b;font-weight:700;margin-bottom:.8mm}.id-student-name{display:block;font-size:10pt;line-height:1.15;color:#142b49;max-height:7mm;overflow:hidden}.id-identity span{display:block;font-size:7pt;color:#52657e;margin-top:1mm}.id-details{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:2mm;padding:0 3mm 2mm}.id-details strong{display:block;font-size:6.3pt;line-height:1.15;color:#263e5c;overflow-wrap:anywhere;max-height:5mm;overflow:hidden}.id-card-bottom{margin-top:auto;min-height:11mm;background:#edf3fa;border-top:1px solid #d6e1ee;padding:1.6mm 3mm;display:flex;align-items:center;justify-content:space-between;gap:2mm}.id-pin-block strong{display:block;font-family:Arial,sans-serif;font-size:14pt;letter-spacing:2px;color:#173b63;line-height:1}.id-portal{text-align:right}.id-portal strong{font-size:6.5pt;color:#314c6d}.print-actions{width:210mm;margin:0 auto;padding:5mm;text-align:center;background:#fff}.print-actions button{border:0;border-radius:6px;background:#173b63;color:#fff;padding:10px 20px;font-weight:700;font-size:14px}@page{size:A4 portrait;margin:0}@media print{html,body{width:210mm;height:297mm;background:#fff}.sheet{margin:0;min-height:297mm;height:297mm;print-color-adjust:exact;-webkit-print-color-adjust:exact}.student-id-card{box-shadow:none}.print-actions{display:none}}@media screen{.sheet{margin:10px auto;box-shadow:0 2px 18px rgba(0,0,0,.12)}.print-actions{margin:0 auto 20px}}
-</style></head><body><main class="sheet">${cards}</main><div class="print-actions"><button onclick="window.print()">Print / Save as PDF</button></div><script>window.addEventListener('load',async()=>{const images=[...document.images];await Promise.all(images.map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.onload=resolve;img.onerror=resolve})));setTimeout(()=>window.print(),300)});<\/script></body></html>`;
+</style><style>
+
+/* EduRecord mobile refinement — keep the full desktop compositions, rebuild the phone layout */
+@media (max-width: 680px) {
+  html, body.public-school-site {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: hidden !important;
+  }
+  html body.public-school-site #publicSchoolWebsitePage,
+  html body.public-school-site #publicSchoolWebsiteContent {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: clip !important;
+  }
+
+  /* Compact, single-row school identity and an easy-to-reach menu button */
+  html body.public-school-site #publicSchoolWebsitePage .public-site-nav-inner {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: nowrap !important;
+    gap: 12px !important;
+    min-height: 72px !important;
+    padding: 10px 16px !important;
+  }
+  html body.public-school-site #publicSchoolWebsitePage .public-site-brand {
+    display: flex !important;
+    align-items: center !important;
+    flex: 1 1 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: calc(100% - 54px) !important;
+    gap: 10px !important;
+    font-size: 15px !important;
+    line-height: 1.25 !important;
+  }
+  html body.public-school-site #publicSchoolWebsitePage .public-site-brand span {
+    display: -webkit-box !important;
+    -webkit-box-orient: vertical !important;
+    -webkit-line-clamp: 2 !important;
+    overflow: hidden !important;
+    overflow-wrap: break-word !important;
+    word-break: normal !important;
+  }
+  html body.public-school-site #publicSchoolWebsitePage .public-site-brand img {
+    width: 40px !important;
+    height: 40px !important;
+    flex: 0 0 40px !important;
+  }
+  html body.public-school-site #publicSchoolWebsitePage .public-site-menu-toggle {
+    display: flex !important;
+    flex: 0 0 44px !important;
+    width: 44px !important;
+    height: 44px !important;
+    margin-left: auto !important;
+  }
+  html body.public-school-site #publicSchoolWebsitePage .public-site-links {
+    top: 100% !important;
+    left: 0 !important;
+    right: 0 !important;
+    max-height: min(72vh, 520px) !important;
+    overflow-y: auto !important;
+  }
+
+  /* The hero headline must use the available phone width, not a narrow desktop measure */
+  html body.public-school-site #publicSchoolWebsitePage .public-site-hero {
+    min-height: 0 !important;
+    padding: 48px 20px 54px !important;
+    clip-path: none !important;
+  }
+  html body.public-school-site #publicSchoolWebsitePage .public-site-hero-inner {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 26px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  html body.public-school-site #publicSchoolWebsitePage .public-site-hero-copy {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+  html body.public-school-site #publicSchoolWebsitePage .public-site-kicker {
+    display: flex !important;
+    align-items: flex-start !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    gap: 10px !important;
+    font-size: 12px !important;
+    line-height: 1.55 !important;
+    letter-spacing: .07em !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+  }
+  html body.public-school-site #publicSchoolWebsitePage .public-site-kicker i {
+    margin-top: 8px !important;
+    flex: 0 0 22px !important;
+  }
+  html body.public-school-site #publicSchoolWebsitePage .public-site-hero h1 {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 18px 0 16px !important;
+    font-size: clamp(34px, 9.2vw, 44px) !important;
+    line-height: 1.08 !important;
+    letter-spacing: -.035em !important;
+    overflow-wrap: break-word !important;
+    word-break: normal !important;
+    hyphens: none !important;
+    text-wrap: pretty !important;
+  }
+  html body.public-school-site #publicSchoolWebsitePage .public-site-hero p {
+    width: 100% !important;
+    max-width: 100% !important;
+    font-size: 16px !important;
+    line-height: 1.7 !important;
+    overflow-wrap: break-word !important;
+  }
+  html body.public-school-site #publicSchoolWebsitePage .public-site-hero-links {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+    margin-top: 22px !important;
+  }
+  html body.public-school-site #publicSchoolWebsitePage .public-site-primary-link,
+  html body.public-school-site #publicSchoolWebsitePage .public-site-secondary-link {
+    width: 100% !important;
+    min-height: 46px !important;
+    justify-content: center !important;
+    text-align: center !important;
+  }
+  html body.public-school-site #publicSchoolWebsitePage .public-site-portal-actions {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 9px !important;
+    margin-top: 20px !important;
+  }
+  html body.public-school-site #publicSchoolWebsitePage .public-site-portal-actions button {
+    width: 100% !important;
+    min-height: 46px !important;
+    font-size: 13px !important;
+  }
+  html body.public-school-site #publicSchoolWebsitePage .public-site-hero-art {
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-height: 300px !important;
+    aspect-ratio: 1.35 / 1 !important;
+    margin: 0 !important;
+  }
+  html body.public-school-site #publicSchoolWebsitePage .public-site-hero-logo {
+    right: 12px !important;
+    bottom: 12px !important;
+    width: 60px !important;
+    height: 60px !important;
+  }
+
+  /* Comfortable reading and touch targets throughout the rest of the site */
+  html body.public-school-site #publicSchoolWebsitePage .public-site-section {
+    padding: 48px 20px !important;
+  }
+  html body.public-school-site #publicSchoolWebsitePage .public-site-section h2 {
+    font-size: clamp(27px, 7.5vw, 34px) !important;
+    line-height: 1.15 !important;
+  }
+  html body.public-school-site #publicSchoolWebsitePage .public-site-panel {
+    padding: 25px 21px !important;
+  }
+  html body.public-school-site #publicSchoolWebsitePage .public-site-card {
+    padding: 22px 19px 24px !important;
+  }
+  html body.public-school-site #publicSchoolWebsitePage .public-site-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+  html body.public-school-site #publicSchoolWebsitePage .public-site-gallery img {
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 1 / 1 !important;
+    object-fit: cover !important;
+  }
+  html body.public-school-site #publicSchoolWebsitePage .public-site-contact {
+    padding: 48px 20px !important;
+  }
+  html body.public-school-site #publicSchoolWebsitePage .public-site-contact-inner,
+  html body.public-school-site #publicSchoolWebsitePage .public-site-contact-details {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 16px !important;
+  }
+  html body.public-school-site #publicSchoolWebsitePage .public-site-footer-inner {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 12px !important;
+    padding: 22px 18px !important;
+  }
+}
+@media (max-width: 380px) {
+  html body.public-school-site #publicSchoolWebsitePage .public-site-hero h1 {
+    font-size: 33px !important;
+  }
+  html body.public-school-site #publicSchoolWebsitePage .public-site-hero {
+    padding-left: 17px !important;
+    padding-right: 17px !important;
+  }
+  html body.public-school-site #publicSchoolWebsitePage .public-site-section {
+    padding-left: 17px !important;
+    padding-right: 17px !important;
+  }
+}
+
+</style>
+</head><body><main class="sheet">${cards}</main><div class="print-actions"><button onclick="window.print()">Print / Save as PDF</button></div><script>window.addEventListener('load',async()=>{const images=[...document.images];await Promise.all(images.map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.onload=resolve;img.onerror=resolve})));setTimeout(()=>window.print(),300)});<\/script></body></html>`;
   printWindow.document.open();printWindow.document.write(doc);printWindow.document.close();
   setNotice($("classAccessListMessage"),"New PINs generated for "+data.students.length+" active student(s). Eight-per-page student ID access cards have opened for printing. Previous PINs have been replaced.","success");
  }catch(e){console.error("Class access card generation failed:",e);try{printWindow.close()}catch(_){}setNotice($("classAccessListMessage"),e.message||"Could not generate the class access cards. No PINs should be assumed changed unless the service confirms success.","error")}
