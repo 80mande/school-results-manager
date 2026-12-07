@@ -1446,8 +1446,17 @@ html body.public-school-site.public-template-horizon #publicSchoolWebsitePage .p
 }
 @media(prefers-reduced-motion:reduce){html body.public-school-site #publicSchoolWebsitePage .public-site-card,html body.public-school-site #publicSchoolWebsitePage .public-site-gallery-item img{transition:none!important}}
 </style>
+
+<style id="edurecord-auth-boot-screen">
+body.edurecord-booting{overflow:hidden}
+body.edurecord-booting .topbar,body.edurecord-booting main{visibility:hidden}
+body.edurecord-booting::before{content:"Restoring your secure EduRecord session…";position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px 20px 0;background:#f5f7fc;color:#18345f;font:700 15px/1.5 Inter,Arial,sans-serif;text-align:center}
+body.edurecord-booting::after{content:"";position:fixed;z-index:100000;top:calc(50% - 42px);left:calc(50% - 17px);width:34px;height:34px;border:3px solid #d7e2f5;border-top-color:#2457d6;border-radius:50%;animation:edurecordBootSpin .8s linear infinite}
+@keyframes edurecordBootSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){body.edurecord-booting::after{animation:none}}
+</style>
 </head>
-<body>
+<body class="edurecord-booting">
 <header class="topbar">
  <div class="brand">EduRecord<small>School Results Management System</small></div>
  <div id="topbarActions" class="topbar-actions hidden"><span id="userLabel"></span><button class="btn btn-secondary" onclick="logout()">Sign Out</button></div>
@@ -1811,6 +1820,9 @@ async function initializeEduRecord(){
   } catch(e){
     console.error(e);
     setNotice($("connectionMessage"),"Connection error: "+(e.message||"Please refresh and try again."),"error");
+  } finally {
+    // Keep the interface covered until Supabase has restored and verified the session.
+    document.body.classList.remove("edurecord-booting");
   }
 }
 async function verifyCurrentUser(user){currentUser=user;try{const {data:profile,error}=await supabaseClient.from("profiles").select("role, full_name, is_active, school_id").eq("id",user.id).single();if(error)throw error;if(!profile||profile.is_active!==true){clearUser();setNotice($("connectionMessage"),"This account is inactive or not authorised to access EduRecord.","error");showPage("deniedPage");return}currentProfile=profile;if(ownerLoginMode&&profile.role!=="owner"){await supabaseClient.auth.signOut();currentUser=null;currentProfile=null;currentSchoolId=null;clearUser();showLogin();setNotice($("loginMessage"),"Access denied. This login address is for the EduRecord owner only. Please use your school website to sign in.","error");return}if(schoolPortalContext&&schoolPortalContext.portalRole!=="student"){const expectedRole=schoolPortalContext.portalRole;let portalMatch=false;if(profile.school_id&&profile.role===expectedRole){const {data:portalSchool,error:portalSchoolError}=await supabaseClient.from("schools").select("school_code,is_active").eq("id",profile.school_id).maybeSingle();if(portalSchoolError)throw portalSchoolError;portalMatch=!!portalSchool&&portalSchool.is_active===true&&normalizeSchoolCode(portalSchool.school_code||"")===normalizeSchoolCode(schoolPortalContext.schoolCode||"")}if(!portalMatch){await supabaseClient.auth.signOut();currentUser=null;currentProfile=null;currentSchoolId=null;clearUser();showLogin();setNotice($("loginMessage"),"This account does not belong to the "+schoolPortalContext.schoolName+" "+(expectedRole==="school_admin"?"administrator":"teacher")+" portal. Please use the correct school account.","error");return}document.body.classList.remove("public-school-site");$("publicSchoolWebsitePage")?.classList.add("hidden")}if(profile.role==="owner"){currentSchoolId=null;showUser(profile,user);showPage("dashboardPage");setNotice($("connectionMessage"),"Owner verified. EduRecord is connected.","success");await loadSchools();return}if(profile.role==="school_admin"&&profile.school_id){const {data:school,error:schoolError}=await supabaseClient.from("schools").select("id,school_name,is_active").eq("id",profile.school_id).single();if(schoolError)throw schoolError;if(!school||school.is_active!==true){clearUser();setNotice($("connectionMessage"),"Your school is inactive or unavailable. Please contact the platform owner.","error");showPage("deniedPage");return}currentSchoolId=profile.school_id;showUser(profile,user);$("adminWelcomeName").textContent=profile.full_name||"Administrator";$("adminSchoolName").textContent=school.school_name;showPage("schoolAdminPage");setNotice($("connectionMessage"),"School administrator verified. EduRecord is connected.","success");await loadSchoolData();return}if(profile.role==="teacher"&&profile.school_id){const {data:school,error:schoolError}=await supabaseClient.from("schools").select("id,school_name,is_active").eq("id",profile.school_id).single();if(schoolError)throw schoolError;if(!school||school.is_active!==true){clearUser();showPage("deniedPage");return}currentSchoolId=profile.school_id;showUser(profile,user);$("teacherWelcomeName").textContent=profile.full_name||"Teacher";$("teacherSchoolName").textContent=school.school_name;showPage("teacherDashboardPage");await loadTeacherDashboard();return}clearUser();showPage("deniedPage")}catch(e){console.error("Profile verification error:",e);currentUser=null;clearUser();showPage("loginPage");setNotice($("loginMessage"),"Unable to verify your account. Check that your profile exists and try again.","error")}}
