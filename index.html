@@ -1750,7 +1750,69 @@ function renderPublicSchoolWebsite(data){
  document.body.classList.add("public-school-site");$("publicSchoolWebsitePage").classList.remove("hidden");document.title=`${name} | Official School Website`;
 }async function loadPublicSchoolWebsite(slug){document.body.classList.add("public-school-site");$("publicSchoolWebsitePage").classList.remove("hidden");$("publicSchoolWebsiteContent").innerHTML='<div class="public-site-message"><h1>Loading school website…</h1><p>Please wait while we retrieve the published website.</p></div>';try{const {data,error}=await supabaseClient.rpc("edurecord_public_school_website",{p_slug:slug});if(error)throw error;if(!data||!data.school||!data.website){$("publicSchoolWebsiteContent").innerHTML='<div class="public-site-message"><h1>Website not available</h1><p>This school website has not been published, may be disabled, or the address is incorrect.</p><p><a href="./">Return to EduRecord</a></p></div>';document.title="Website unavailable | EduRecord";return}currentPublicSchoolWebsite=await resolveSchoolWebsiteImages(data,slug);renderPublicSchoolWebsite(currentPublicSchoolWebsite)}catch(error){console.error("Public school website failed to load:",error);$("publicSchoolWebsiteContent").innerHTML=`<div class="public-site-message"><h1>We could not load this website</h1><p>${escapeHtml(error.message||"Please try again later.")}</p><p><a href="./">Return to EduRecord</a></p></div>`;document.title="Website error | EduRecord"}}
 
-async function initializeEduRecord(){try{if(!window.supabase||typeof window.supabase.createClient!=="function")throw new Error("Supabase did not load. Check your internet connection and refresh.");supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);const urlParams=new URLSearchParams(window.location.search),hostname=window.location.hostname.toLowerCase(),domainSuffix=".edurecord.com.ng";ownerLoginMode=urlParams.has("owner-login");let hostSchoolSlug="";if(hostname.endsWith(domainSuffix)){const label=hostname.slice(0,-domainSuffix.length);if(label&&label!=="www"&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(label))hostSchoolSlug=hostname;}const isPlatformHost=hostname==="edurecord.com.ng"||hostname==="www.edurecord.com.ng"||hostname.endsWith(".pages.dev")||hostname.endsWith(".github.io")||hostname==="localhost"||hostname==="127.0.0.1";const customDomainHost=!isPlatformHost&&!hostSchoolSlug?hostname:"";const publicSlug=urlParams.get("school")||hostSchoolSlug||customDomainHost;if(publicSlug){await loadPublicSchoolWebsite(publicSlug);const portal=urlParams.get("portal");if(portal==="administrator"||portal==="admin")openSchoolLogin("school_admin");else if(portal==="teacher")openSchoolLogin("teacher");else if(portal==="student")openSchoolStudentPortal();return}if(urlParams.get("portal")==="student"){showStudentPortal()}const {data,error}=await supabaseClient.auth.getSession();if(error)throw error;if(data.session?.user)await verifyCurrentUser(data.session.user);else if(ownerLoginMode)showLogin();else if(urlParams.get("portal")!=="student"){showHome();setNotice($("connectionMessage"),"EduRecord connected. Please sign in to continue.","success")}supabaseClient.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"){currentUser=null;currentProfile=null;currentSchoolId=null;clearUser();if(ownerLoginMode)showLogin();else if(schoolPortalContext&&currentPublicSchoolWebsite)returnToSchoolWebsite();else showHome()}else if(event==="SIGNED_IN"&&session?.user){setTimeout(()=>verifyCurrentUser(session.user),0)}})}catch(e){console.error(e);setNotice($("connectionMessage"),"Connection error: "+(e.message||"Please refresh and try again."),"error")}}
+async function initializeEduRecord(){
+  try {
+    if(!window.supabase||typeof window.supabase.createClient!=="function") throw new Error("Supabase did not load. Check your internet connection and refresh.");
+    supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+    const urlParams=new URLSearchParams(window.location.search);
+    const hostname=window.location.hostname.toLowerCase();
+    const domainSuffix=".edurecord.com.ng";
+    ownerLoginMode=urlParams.has("owner-login");
+
+    // Register auth listeners on every host, including school subdomains.
+    // Previously, the public-school branch returned before this was registered.
+    supabaseClient.auth.onAuthStateChange((event,session)=>{
+      if(event==="SIGNED_OUT"){
+        currentUser=null;currentProfile=null;currentSchoolId=null;clearUser();
+        if(ownerLoginMode) showLogin();
+        else if(schoolPortalContext&&currentPublicSchoolWebsite) returnToSchoolWebsite();
+        else showHome();
+      } else if(event==="SIGNED_IN"&&session?.user){
+        setTimeout(()=>verifyCurrentUser(session.user),0);
+      }
+    });
+
+    let hostSchoolSlug="";
+    if(hostname.endsWith(domainSuffix)){
+      const label=hostname.slice(0,-domainSuffix.length);
+      if(label&&label!=="www"&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(label)) hostSchoolSlug=hostname;
+    }
+    const isPlatformHost=hostname==="edurecord.com.ng"||hostname==="www.edurecord.com.ng"||hostname.endsWith(".pages.dev")||hostname.endsWith(".github.io")||hostname==="localhost"||hostname==="127.0.0.1";
+    const customDomainHost=!isPlatformHost&&!hostSchoolSlug?hostname:"";
+    const publicSlug=urlParams.get("school")||hostSchoolSlug||customDomainHost;
+
+    if(publicSlug){
+      await loadPublicSchoolWebsite(publicSlug);
+      const portal=urlParams.get("portal");
+      if(portal==="administrator"||portal==="admin") openSchoolLogin("school_admin");
+      else if(portal==="teacher") openSchoolLogin("teacher");
+      else if(portal==="student") openSchoolStudentPortal();
+      else return;
+
+      // Restore an existing session only after the school portal context has
+      // been established, so verifyCurrentUser can check the correct school/role.
+      if(portal==="administrator"||portal==="admin"||portal==="teacher"){
+        const {data,error}=await supabaseClient.auth.getSession();
+        if(error) throw error;
+        if(data.session?.user) await verifyCurrentUser(data.session.user);
+      }
+      return;
+    }
+
+    if(urlParams.get("portal")==="student") showStudentPortal();
+    const {data,error}=await supabaseClient.auth.getSession();
+    if(error) throw error;
+    if(data.session?.user) await verifyCurrentUser(data.session.user);
+    else if(ownerLoginMode) showLogin();
+    else if(urlParams.get("portal")!=="student"){
+      showHome();
+      setNotice($("connectionMessage"),"EduRecord connected. Please sign in to continue.","success");
+    }
+  } catch(e){
+    console.error(e);
+    setNotice($("connectionMessage"),"Connection error: "+(e.message||"Please refresh and try again."),"error");
+  }
+}
 async function verifyCurrentUser(user){currentUser=user;try{const {data:profile,error}=await supabaseClient.from("profiles").select("role, full_name, is_active, school_id").eq("id",user.id).single();if(error)throw error;if(!profile||profile.is_active!==true){clearUser();setNotice($("connectionMessage"),"This account is inactive or not authorised to access EduRecord.","error");showPage("deniedPage");return}currentProfile=profile;if(ownerLoginMode&&profile.role!=="owner"){await supabaseClient.auth.signOut();currentUser=null;currentProfile=null;currentSchoolId=null;clearUser();showLogin();setNotice($("loginMessage"),"Access denied. This login address is for the EduRecord owner only. Please use your school website to sign in.","error");return}if(schoolPortalContext&&schoolPortalContext.portalRole!=="student"){const expectedRole=schoolPortalContext.portalRole;let portalMatch=false;if(profile.school_id&&profile.role===expectedRole){const {data:portalSchool,error:portalSchoolError}=await supabaseClient.from("schools").select("school_code,is_active").eq("id",profile.school_id).maybeSingle();if(portalSchoolError)throw portalSchoolError;portalMatch=!!portalSchool&&portalSchool.is_active===true&&normalizeSchoolCode(portalSchool.school_code||"")===normalizeSchoolCode(schoolPortalContext.schoolCode||"")}if(!portalMatch){await supabaseClient.auth.signOut();currentUser=null;currentProfile=null;currentSchoolId=null;clearUser();showLogin();setNotice($("loginMessage"),"This account does not belong to the "+schoolPortalContext.schoolName+" "+(expectedRole==="school_admin"?"administrator":"teacher")+" portal. Please use the correct school account.","error");return}document.body.classList.remove("public-school-site");$("publicSchoolWebsitePage")?.classList.add("hidden")}if(profile.role==="owner"){currentSchoolId=null;showUser(profile,user);showPage("dashboardPage");setNotice($("connectionMessage"),"Owner verified. EduRecord is connected.","success");await loadSchools();return}if(profile.role==="school_admin"&&profile.school_id){const {data:school,error:schoolError}=await supabaseClient.from("schools").select("id,school_name,is_active").eq("id",profile.school_id).single();if(schoolError)throw schoolError;if(!school||school.is_active!==true){clearUser();setNotice($("connectionMessage"),"Your school is inactive or unavailable. Please contact the platform owner.","error");showPage("deniedPage");return}currentSchoolId=profile.school_id;showUser(profile,user);$("adminWelcomeName").textContent=profile.full_name||"Administrator";$("adminSchoolName").textContent=school.school_name;showPage("schoolAdminPage");setNotice($("connectionMessage"),"School administrator verified. EduRecord is connected.","success");await loadSchoolData();return}if(profile.role==="teacher"&&profile.school_id){const {data:school,error:schoolError}=await supabaseClient.from("schools").select("id,school_name,is_active").eq("id",profile.school_id).single();if(schoolError)throw schoolError;if(!school||school.is_active!==true){clearUser();showPage("deniedPage");return}currentSchoolId=profile.school_id;showUser(profile,user);$("teacherWelcomeName").textContent=profile.full_name||"Teacher";$("teacherSchoolName").textContent=school.school_name;showPage("teacherDashboardPage");await loadTeacherDashboard();return}clearUser();showPage("deniedPage")}catch(e){console.error("Profile verification error:",e);currentUser=null;clearUser();showPage("loginPage");setNotice($("loginMessage"),"Unable to verify your account. Check that your profile exists and try again.","error")}}
 
 
