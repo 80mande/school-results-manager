@@ -2218,10 +2218,40 @@ function renderSubjects(){
  $("sectionSubjectCount").textContent=`${sectionSubjects.length} ${sectionSubjects.length===1?"subject":"subjects"}`;
  list.innerHTML=sectionSubjects.length?sectionSubjects.map(subject=>{
   const assigned=classSubjectsData.filter(link=>link.subject_id===subject.id&&sectionClasses.some(c=>c.id===link.class_id)).length;
-  return `<div class="btn btn-secondary" style="display:inline-flex;align-items:center;gap:10px"><strong>${escapeHtml(subject.subject_name)}</strong><span class="muted">${assigned}/${sectionClasses.length} classes</span></div>`;
+  return `<div class="class-list-item" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="btn btn-secondary" style="display:inline-flex;align-items:center;gap:10px"><strong>${escapeHtml(subject.subject_name)}</strong><span class="muted">${assigned}/${sectionClasses.length} classes</span></span>${currentProfile?.role==="school_admin"?`<button type="button" class="btn btn-small btn-danger" data-delete-subject="${escapeHtml(subject.id)}" aria-label="Delete ${escapeHtml(subject.subject_name)}">Delete</button>`:""}</div>`;
  }).join(""):'<p class="muted">No subjects have been added to this section yet. Add the first subject above.</p>';
+ list.querySelectorAll("[data-delete-subject]").forEach(button=>button.addEventListener("click",()=>deleteSchoolSubject(button.dataset.deleteSubject,button)));
  refreshSelectors();
 }
+async function deleteSchoolSubject(subjectId,button){
+ if(currentProfile?.role!=="school_admin"||!currentSchoolId||!supabaseClient){setNotice($("subjectsMessage"),"Only the school administrator can delete subjects.","error");return}
+ const subject=subjectsData.find(item=>item.id===subjectId&&item.school_id===currentSchoolId&&item.section_id===currentSectionId);
+ if(!subject)return;
+ if(!confirm(`Delete the subject “${subject.subject_name}”? This cannot be undone. Subjects with existing results or teacher records cannot be deleted.`))return;
+ if(button){button.disabled=true;button.textContent="Checking..."}
+ try{
+  const [results,assignments,submissions]=await Promise.all([
+   supabaseClient.from("results").select("id").eq("school_id",currentSchoolId).eq("subject_id",subjectId).limit(1),
+   supabaseClient.from("teacher_assignments").select("id").eq("school_id",currentSchoolId).eq("subject_id",subjectId).limit(1),
+   supabaseClient.from("teacher_score_submissions").select("subject_id").eq("school_id",currentSchoolId).eq("subject_id",subjectId).limit(1)
+  ]);
+  if(results.error)throw results.error;
+  if(assignments.error)throw assignments.error;
+  if(submissions.error)throw submissions.error;
+  if(results.data?.length)throw new Error("This subject already has student results. It cannot be deleted because doing so could damage academic records.");
+  if(assignments.data?.length||submissions.data?.length)throw new Error("This subject has teacher assignments or score-submission history. Remove or resolve those records before deleting it.");
+  const {error:linksError}=await supabaseClient.from("class_subjects").delete().eq("school_id",currentSchoolId).eq("subject_id",subjectId);
+  if(linksError)throw linksError;
+  const {error}=await supabaseClient.from("subjects").delete().eq("id",subjectId).eq("school_id",currentSchoolId);
+  if(error)throw error;
+  setNotice($("subjectsMessage"),`Subject “${subject.subject_name}” deleted successfully.` ,"success");
+  await loadSchoolData();
+ }catch(e){
+  console.error("Delete subject failed:",e);
+  setNotice($("subjectsMessage"),"Could not delete this subject. "+(e.message||"Check linked records and try again."),"error");
+ }finally{if(button){button.disabled=false;button.textContent="Delete"}}
+}
+
 function renderClassWorkflowButtons(){
  const configs=[{id:"resultClassButtons",selected:selectedResultClassId,attr:"data-result-class",kind:"result"},{id:"reportClassButtons",selected:selectedReportClassId,attr:"data-report-class",kind:"report"},{id:"broadsheetClassButtons",selected:selectedBroadsheetClassId,attr:"data-broadsheet-class",kind:"broadsheet"}];
  configs.forEach(cfg=>{const el=$(cfg.id);if(!el)return;const shown=visibleClasses();el.innerHTML=shown.length?shown.map(c=>`<button type="button" class="btn ${cfg.selected===c.id?"":"btn-secondary"}" ${cfg.attr}="${escapeHtml(c.id)}">${escapeHtml(c.class_name)}</button>`).join(""):'<p class="muted">No classes registered yet.</p>';el.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>selectWorkflowClass(cfg.kind,b.getAttribute(cfg.attr))))});
