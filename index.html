@@ -65,6 +65,7 @@
 
   body.printing-report > #printHost {
     display: block !important;
+    visibility: visible !important;
     width: 100%;
     margin: 0;
     padding: 0;
@@ -1687,7 +1688,7 @@ body{font-family:"Hanken Grotesk",Inter,"Segoe UI",Arial,sans-serif}
  </div>
 
  <div id="resultsPanel" class="admin-panel hidden"><div class="card"><h2>Enter Student Results</h2><p class="muted">First select a class, then choose a student and one of that class’s subjects.</p><div id="resultClassButtons" class="tabs" style="flex-wrap:wrap;gap:10px"></div><div id="resultClassSelection" class="hidden"><p class="muted">Scores are limited by your school scoring settings. After saving a subject, score boxes clear so you can enter the next subject.</p><form id="resultForm"><div class="form-grid"><div><label for="resultStudent">Student</label><select id="resultStudent" required><option value="">Select student</option></select></div><div><label for="resultSubject">Subject</label><select id="resultSubject" required><option value="">Select subject</option></select></div><div><label for="academicYear">Academic Year</label><input id="academicYear" required maxlength="20" placeholder="e.g. 2026/2027"></div><div><label for="resultTerm">Term</label><select id="resultTerm" required><option value="">Select term</option><option>First Term</option><option>Second Term</option><option>Third Term</option></select></div><div><label id="component1ScoreLabel" for="caScore">CA 1 (max 30)</label><input id="caScore" type="number" min="0" max="30" step="0.5" required></div><div><label id="component2ScoreLabel" for="ca2Score">CA 2 (max 30)</label><input id="ca2Score" type="number" min="0" max="30" step="0.5" required></div><div id="ca3ScoreField" class="hidden"><label id="component3ScoreLabel" for="ca3Score">CA 3</label><input id="ca3Score" type="number" min="0" max="100" step="0.5"></div><div><label id="component4ScoreLabel" for="examScore">Examination (max 40)</label><input id="examScore" type="number" min="0" max="100" step="0.5" required></div></div><p id="scoreTotalPreview" class="muted">Total: — / 100</p><button id="saveResultButton" class="btn" type="submit">Save Result</button><button id="clearResultScoresButton" class="btn btn-secondary" type="button">Clear Scores</button></form><div id="resultsMessage" class="notice hidden"></div><div class="card" style="margin-top:18px"><h3>Manage Existing Results</h3><p class="muted">Edit or delete individual student results for the selected class. Published results can also be corrected here.</p><div class="table-wrap"><table><thead><tr><th>Student</th><th>Subject</th><th>Academic Year</th><th>Term</th><th>CA 1</th><th>CA 2</th><th>CA 3</th><th>Exam</th><th>Actions</th></tr></thead><tbody id="adminResultsTableBody"><tr><td colspan="9" class="muted">Select a class to view its results.</td></tr></tbody></table></div></div></div></div></div>
- <div id="reportPanel" class="admin-panel hidden"><div id="reportViewToolbar" class="report-view-toolbar no-print hidden"><button class="btn btn-secondary" type="button" id="backFromReportButton">← Back to Report Cards</button><button class="btn" type="button" id="reportViewPrintButton">Print Report Cards</button></div><div class="card no-print"><h2>Student Report Cards</h2><p class="muted">Select a class first. You can then view an individual report or generate all reports for that class.</p><div id="reportClassButtons" class="tabs" style="flex-wrap:wrap;gap:10px"></div><div id="reportClassSelection" class="hidden"><div class="toolbar"><div><label for="reportStudent">Individual Student</label><select id="reportStudent"><option value="">Select student</option></select></div><div style="display:none"><label for="reportClass">Print Whole Class</label><select id="reportClass"><option value="">Select class</option></select></div><div><label for="reportYear">Academic Year</label><input id="reportYear" placeholder="e.g. 2026/2027"></div><div><label for="reportTerm">Term</label><select id="reportTerm"><option value="">Select term</option><option>First Term</option><option>Second Term</option><option>Third Term</option></select></div><div><button class="btn" id="viewReportButton" type="button">View Individual</button></div><div><button class="btn" id="batchReportButton" type="button">Generate Class Reports</button></div><div><button class="btn btn-secondary" id="adminPrintReportButton" type="button" disabled>Print Report Cards</button></div></div><p class="help">Generate one student report or prepare all report cards for a class, then select Print Report Cards. Each student report prints on a separate A4 page.</p></div><div id="reportMessage" class="notice hidden"></div></div><div id="reportOutput" class="card print-area hidden"></div><div class="no-print"><button class="btn" type="button" onclick="printReport('reportOutput')">Print / Save PDF</button></div></div>
+ <div id="reportPanel" class="admin-panel hidden"><div id="reportViewToolbar" class="report-view-toolbar no-print hidden"><button class="btn btn-secondary" type="button" id="backFromReportButton">← Back to Report Cards</button><button class="btn" type="button" id="reportViewPrintButton">Print / Save PDF</button></div><div class="card no-print"><h2>Student Report Cards</h2><p class="muted">Select a class first. You can then view an individual report or generate all reports for that class.</p><div id="reportClassButtons" class="tabs" style="flex-wrap:wrap;gap:10px"></div><div id="reportClassSelection" class="hidden"><div class="toolbar"><div><label for="reportStudent">Individual Student</label><select id="reportStudent"><option value="">Select student</option></select></div><div style="display:none"><label for="reportClass">Print Whole Class</label><select id="reportClass"><option value="">Select class</option></select></div><div><label for="reportYear">Academic Year</label><input id="reportYear" placeholder="e.g. 2026/2027"></div><div><label for="reportTerm">Term</label><select id="reportTerm"><option value="">Select term</option><option>First Term</option><option>Second Term</option><option>Third Term</option></select></div><div><button class="btn" id="viewReportButton" type="button">View Individual</button></div><div><button class="btn" id="batchReportButton" type="button">Generate Class Reports</button></div><div><button class="btn btn-secondary" id="adminPrintReportButton" type="button" disabled>Print / Save PDF</button></div></div><p class="help">Generate one student report or prepare all report cards for a class, then select Print Report Cards. Each student report prints on a separate A4 page.</p></div><div id="reportMessage" class="notice hidden"></div></div><div id="reportOutput" class="card print-area hidden"></div><div class="no-print"><button class="btn" type="button" onclick="printReport('reportOutput')">Print / Save PDF</button></div></div>
  <div id="broadsheetPanel" class="admin-panel hidden"><div class="card no-print"><h2>Class Broadsheet</h2><p class="muted">Select a class to view its broadsheet options.</p><div id="broadsheetClassButtons" class="tabs" style="flex-wrap:wrap;gap:10px"></div><div id="broadsheetClassSelection" class="hidden"><div class="toolbar"><div style="display:none"><label for="broadsheetClass">Class</label><select id="broadsheetClass"><option value="">Select class</option></select></div><div><label for="broadsheetYear">Academic Year</label><input id="broadsheetYear" placeholder="e.g. 2026/2027"></div><div><label for="broadsheetTerm">Term</label><select id="broadsheetTerm"><option value="">Select term</option><option>First Term</option><option>Second Term</option><option>Third Term</option></select></div><div><label for="rankBy">Rank Students By</label><select id="rankBy"><option value="total">Total Score</option><option value="average">Average Score</option></select></div><div><button id="viewBroadsheetButton" class="btn" type="button">Generate Broadsheet</button></div></div><div id="broadsheetMessage" class="notice hidden"></div></div></div><div id="broadsheetOutput" class="card print-area hidden"></div><div class="no-print"><button class="btn" type="button" onclick="printReport('broadsheetOutput')">Print / Save PDF</button></div></div>
 </section>
 <section id="teacherDashboardPage" class="container hidden">
@@ -2688,13 +2689,14 @@ function printReport(elementId) {
 
   if (!target || target.classList.contains("hidden") || !target.innerHTML.trim()) {
     alert("Generate the report before printing.");
-    return;
+    return false;
   }
 
-  // Prevent a second print action while a print layout is active.
-  if (document.body.classList.contains("printing-report")) return;
+  // Do not start another print operation while the current one is active.
+  if (document.body.classList.contains("printing-report")) return false;
 
-  // Add a separate print-only copy without replacing the working application.
+  // Copy only the selected report into a dedicated print container. This keeps
+  // the dashboard intact and allows the print stylesheet to isolate the page.
   const printHost = document.createElement("div");
   printHost.id = "printHost";
   printHost.className = "card print-area";
@@ -2703,7 +2705,7 @@ function printReport(elementId) {
   document.body.classList.add("printing-report");
 
   let cleanedUp = false;
-  let fallbackTimer;
+  let fallbackTimer = null;
 
   function cleanupPrint() {
     if (cleanedUp) return;
@@ -2716,21 +2718,23 @@ function printReport(elementId) {
 
   window.addEventListener("afterprint", cleanupPrint);
 
-  // Some mobile browsers do not consistently fire afterprint, so provide
-  // a long fallback cleanup without reloading or replacing the application.
-  fallbackTimer = window.setTimeout(cleanupPrint, 120000);
+  // Some Android browsers do not consistently fire afterprint. Keep a safety
+  // cleanup, but call print() immediately below while the button's user action
+  // is still active. Do not defer it with setTimeout/requestAnimationFrame.
+  fallbackTimer = window.setTimeout(cleanupPrint, 180000);
 
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      try {
-        window.print();
-      } catch (error) {
-        cleanupPrint();
-        console.error("Printing failed:", error);
-        alert("Unable to open printing. Please try again.");
-      }
-    });
-  });
+  try {
+    if (typeof window.print !== "function") {
+      throw new Error("Printing is not supported by this browser. Open EduRecord in Chrome and try again.");
+    }
+    window.print();
+    return true;
+  } catch (error) {
+    cleanupPrint();
+    console.error("Report-card printing failed:", error);
+    alert(error && error.message ? error.message : "Unable to open printing. Please try again.");
+    return false;
+  }
 }
 $("currentYear").textContent=new Date().getFullYear();const footerYear=$("footerYear");if(footerYear)footerYear.textContent=new Date().getFullYear();window.showLogin=showLogin;window.showHome=showHome;window.showStudentPortal=showStudentPortal;window.openSchoolLogin=openSchoolLogin;window.openSchoolStudentPortal=openSchoolStudentPortal;window.returnToSchoolWebsite=returnToSchoolWebsite;window.showOwnerPanel=showOwnerPanel;window.showComingSoon=showComingSoon;window.logout=logout;window.loadSchools=loadSchools;window.printReport=printReport;
 window.addEventListener("error",e=>{const box=$("connectionMessage");if(box){box.textContent="JavaScript error: "+e.message+" (line "+e.lineno+")";box.className="notice notice-error"}});window.addEventListener("unhandledrejection",e=>console.error("Unhandled promise rejection:",e.reason));
