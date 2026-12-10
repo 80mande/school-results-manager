@@ -2201,7 +2201,7 @@ async function submitSchoolBillingPayment(e){e.preventDefault();const message=$(
 $("schoolBillingPaymentForm")?.addEventListener("submit",submitSchoolBillingPayment);
 async function loadSchoolBillingPreferences(){const message=$("schoolBillingPreferencesMessage"),details=$("schoolBillingPreferencesDetails"),form=$("schoolBillingPreferencesForm");if(!message||!details||!form||!supabaseClient||currentProfile?.role!=="school_admin"||!currentSchoolId)return;await loadBillingNotifications();await loadSchoolBillingAccount();details.classList.add("hidden");setNotice(message,"Loading your school's subscription preferences...","info");try{const {data,error}=await supabaseClient.rpc("edurecord_get_billing_preferences",{p_school_id:currentSchoolId});if(error)throw error;if(!data?.success)throw new Error(data?.message||"Could not retrieve subscription preferences.");$("schoolBillingStatusValue").textContent=ownerSubscriptionStatusLabel(data.status||"Not set");$("schoolBillingTrialEndValue").textContent=formatSchoolBillingDate(data.trial_end);$("schoolBillingFirstDateValue").textContent=formatSchoolBillingDate(data.first_billing_date);$("schoolBillingScheduleValue").textContent=data.billing_cycle?(data.billing_cycle==="monthly"?"Monthly":"Termly")+" · Day "+(data.billing_day||"—"):"Not selected";$("schoolBillingCycle").value=data.billing_cycle||"";$("schoolBillingDay").value=data.billing_day?String(data.billing_day):"";const canEdit=data.can_edit===true;$("schoolBillingCycle").disabled=!canEdit;$("schoolBillingDay").disabled=!canEdit;$("saveSchoolBillingPreferencesButton").disabled=!canEdit;$("schoolBillingPreferencesLockedNote").classList.toggle("hidden",canEdit);details.classList.remove("hidden");setNotice(message,canEdit?"Your subscription preferences are available to configure during the free trial.":"Your subscription details are shown below.","success")}catch(e){console.error("Load school billing preferences failed:",e);setNotice(message,"Could not load subscription preferences. Confirm that the billing-preferences read function was created and that your school administrator account has access. "+(e.message||""),"error")}}
 $("schoolBillingPreferencesForm")?.addEventListener("submit",async e=>{e.preventDefault();if(currentProfile?.role!=="school_admin"||!currentSchoolId||!supabaseClient){setNotice($("schoolBillingPreferencesMessage"),"Only your verified school administrator account can save these preferences.","error");return}const cycle=$("schoolBillingCycle").value,day=Number($("schoolBillingDay").value),button=$("saveSchoolBillingPreferencesButton");if(!cycle||!Number.isInteger(day)||day<1||day>28){setNotice($("schoolBillingPreferencesMessage"),"Choose a payment frequency and a billing day from 1 to 28.","error");return}button.disabled=true;button.textContent="Saving...";try{const {data,error}=await supabaseClient.rpc("edurecord_save_billing_preferences",{p_school_id:currentSchoolId,p_billing_cycle:cycle,p_billing_day:day});if(error)throw error;if(!data?.success)throw new Error(data?.message||"The preferences were not saved.");setNotice($("schoolBillingPreferencesMessage"),data.message||"Subscription preferences saved.","success");await loadSchoolBillingPreferences()}catch(e){console.error("Save school billing preferences failed:",e);button.disabled=false;setNotice($("schoolBillingPreferencesMessage"),e.message||"Could not save subscription preferences. No invoice was generated.","error")}finally{button.textContent="Save Subscription Preferences"}});
-function setActivePanel(panelId){document.querySelectorAll(".admin-panel").forEach(p=>p.classList.toggle("hidden",p.id!==panelId));document.querySelectorAll("#adminTabs .tab-btn").forEach(b=>b.classList.toggle("active",b.dataset.panel===panelId));if(panelId==="resultsPanel"||panelId==="reportPanel"||panelId==="broadsheetPanel")refreshSelectors();if(panelId==="teachersPanel")loadTeacherManagement();if(panelId==="adminWebsitePanel")loadAdminWebsiteSummary();if(panelId==="billingPreferencesPanel")loadSchoolBillingPreferences()}
+function setActivePanel(panelId){if(panelId!=="reportPanel")document.body.classList.remove("report-panel-open");document.querySelectorAll(".admin-panel").forEach(p=>p.classList.toggle("hidden",p.id!==panelId));document.querySelectorAll("#adminTabs .tab-btn").forEach(b=>b.classList.toggle("active",b.dataset.panel===panelId));if(panelId==="resultsPanel"||panelId==="reportPanel"||panelId==="broadsheetPanel")refreshSelectors();if(panelId==="teachersPanel")loadTeacherManagement();if(panelId==="adminWebsitePanel")loadAdminWebsiteSummary();if(panelId==="billingPreferencesPanel")loadSchoolBillingPreferences()}
 document.querySelectorAll("#adminTabs .tab-btn").forEach(b=>b.addEventListener("click",()=>setActivePanel(b.dataset.panel)));
 $("refreshSchoolSectionsButton")?.addEventListener("click",loadSchoolData);
 $("addSchoolSectionButton")?.addEventListener("click",async()=>{if(currentProfile?.role!=="school_admin")return;const choice=prompt("Which section would you like to add? Enter Nursery, Primary or Secondary:");if(choice===null)return;const sectionType=choice.trim().toLowerCase();if(!["nursery","primary","secondary"].includes(sectionType)){setNotice($("schoolSectionsMessage"),"Enter Nursery, Primary or Secondary.","error");return}const button=$("addSchoolSectionButton");button.disabled=true;try{const {data,error}=await supabaseClient.rpc("edurecord_add_school_section",{p_section_type:sectionType});if(error)throw error;currentSectionId=data?.id||currentSectionId;await loadSchoolData();await selectSchoolSection(currentSectionId);setNotice($("schoolSectionsMessage"),sectionLabel(sectionType)+" section is now active. Add its classes and subjects separately.","success")}catch(e){console.error(e);setNotice($("schoolSectionsMessage"),e.message||"Could not add section.","error")}finally{button.disabled=false}});
@@ -5250,6 +5250,21 @@ button.dh-row:hover .t{color:var(--royal,#1b3f86)}
   html { scroll-behavior:auto; }
   body:not(.public-school-site) *,body:not(.public-school-site) *:before,body:not(.public-school-site) *:after { transition:none!important;animation:none!important; }
 }
+
+/* Keep the administrator Report Cards workspace clear of the fixed phone footer. */
+@media (max-width: 820px) {
+  body.dh-has-nav.report-panel-open #schoolAdminPage #reportPanel {
+    padding-bottom: calc(112px + env(safe-area-inset-bottom)) !important;
+    margin-bottom: 12px !important;
+    scroll-margin-top: 14px !important;
+    scroll-margin-bottom: calc(112px + env(safe-area-inset-bottom)) !important;
+  }
+  body.dh-has-nav.report-panel-open #schoolAdminPage #reportPanel .report-output-actions,
+  body.dh-has-nav.report-panel-open #schoolAdminPage #reportPanel #reportOutput {
+    scroll-margin-bottom: calc(112px + env(safe-area-inset-bottom)) !important;
+  }
+}
+
 </style>
 
 
@@ -5271,6 +5286,7 @@ button.dh-row:hover .t{color:var(--royal,#1b3f86)}
     if (moreSheet) moreSheet.hidden = true;
 
     document.body.classList.remove("report-view-mode");
+    document.body.classList.add("report-panel-open");
     var outputActions = document.getElementById("reportOutputActions");
     if (outputActions) outputActions.classList.add("hidden");
 
@@ -5298,8 +5314,12 @@ button.dh-row:hover .t{color:var(--royal,#1b3f86)}
     }
 
     window.setTimeout(function () {
-      if (panel && panel.scrollIntoView) panel.scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 80);
+      if (!panel) return;
+      /* Align the report heading below the top edge, then leave extra scroll
+         room at the bottom so the fixed phone navigation cannot cover controls. */
+      var targetTop = panel.getBoundingClientRect().top + (window.pageYOffset || 0) - 14;
+      window.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
+    }, 120);
   }
 
   window.edurecordOpenReportCardsPanel = openReportCardsPanel;
