@@ -4695,6 +4695,25 @@ button.dh-row:hover .t{color:var(--royal,#1b3f86)}
         '<div class="dh-tiles">' + tiles + "</div>" +
         card("Needs your attention", "", attnHtml) +
         fold("dhAdminAn", '<span class="ft">School analytics and overview</span>', '<div class="dh-an"><div class="spin">Loading\u2026</div></div>', { an: "admin" }));
+      // Bind administrator dashboard tiles directly. This avoids relying on
+      // document-level delegated clicks, which can be swallowed by other UI
+      // handlers on some mobile browsers.
+      h.querySelectorAll(".dh-tile[data-tab]").forEach(function (tileButton) {
+        tileButton.addEventListener("click", function (event) {
+          event.preventDefault();
+          event.stopPropagation();
+          var panelId = tileButton.getAttribute("data-tab");
+          if (panelId === "reportPanel") {
+            setActivePanel("reportPanel");
+            var reportPanel = $("reportPanel");
+            if (reportPanel && reportPanel.scrollIntoView) {
+              reportPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+          } else {
+            goTab(panelId);
+          }
+        });
+      });
       replaced(welcome);
       var y = $("dhYear"), t = $("dhTerm");
       var persist = function () { lsSet(ADMIN_TERM, JSON.stringify({ year: y.value.trim(), term: t.value })); AN.dhAdminAn = null; renderAdmin(); };
