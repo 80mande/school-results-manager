@@ -4506,8 +4506,21 @@ button.dh-row:hover .t{color:var(--royal,#1b3f86)}
 
   /* ---------- navigation helpers ---------- */
   function goTab(panel) {
-    var t = document.querySelector('#adminTabs [data-panel="' + panel + '"]'); if (!t) return;
-    t.click(); setTimeout(function () { var p = $(panel); if (p && p.scrollIntoView) p.scrollIntoView({ behavior: "smooth", block: "start" }); }, 160);
+    var t = document.querySelector('#adminTabs [data-panel="' + panel + '"]');
+    var target = $(panel);
+    if (!t || !target) return;
+    // Switch panels directly instead of relying on a synthetic button click.
+    // This keeps dashboard tiles and the More menu reliable on mobile browsers.
+    if (typeof setActivePanel === "function") setActivePanel(panel);
+    else t.click();
+    t.classList.add("active");
+    document.querySelectorAll("#adminTabs .tab-btn").forEach(function (b) {
+      if (b !== t) b.classList.remove("active");
+    });
+    setTimeout(function () {
+      var p = $(panel);
+      if (p && p.scrollIntoView) p.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 160);
   }
   function clickBtn(id) {
     var b = $(id); if (!b) return; b.click();
