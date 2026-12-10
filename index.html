@@ -337,6 +337,64 @@ body.report-view-mode #reportOutputActions{display:flex!important;position:stick
 @media(max-width:600px){.report-output-actions{position:sticky;top:6px;z-index:20}.report-output-actions .btn{flex:1 1 100%;width:100%}}
 @media print{.report-output-actions{display:none!important}}
 
+
+/* Premium report-card identity, grading legend and print-safe layout */
+.student-report-page{background:#fff;color:#17243a;padding:18px 20px 14px;border:1px solid #dce4ef;border-top:4px solid #173b63;border-radius:7px;box-shadow:0 3px 12px rgba(20,42,75,.05)}
+.report-heading-premium{background:#fff!important;border:0!important;border-bottom:2px solid #173b63!important;padding:0 0 12px!important;text-align:left!important}
+.report-heading-premium:after{display:none!important}
+.report-brand-row{display:flex;align-items:center;gap:14px;min-height:66px}
+.report-school-logo,.report-logo-placeholder{width:62px;height:62px;flex:0 0 62px;object-fit:contain;border:1px solid #dce4ef;border-radius:8px;padding:4px;background:#fff}
+.report-logo-placeholder{display:flex;align-items:center;justify-content:center;background:#f0f4f9;color:#173b63;font-size:26px;font-weight:800}
+.report-school-identity{min-width:0;flex:1}
+.report-heading-premium .report-school-identity h2{font-size:21px;line-height:1.2;color:#173b63;letter-spacing:.2px;text-transform:uppercase;margin:0}
+.report-heading-premium .report-contact{font-size:9px;color:#64748b;margin:4px 0}
+.report-document-label{font-size:8px;font-weight:800;letter-spacing:1.7px;color:#9a7834}
+.report-title-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px}
+.report-heading-premium .report-title-row h3{margin:0;padding:7px 13px;background:#173b63;border-radius:3px;color:#fff;font-size:12px;letter-spacing:1.1px}
+.report-title-row p{margin:0;text-align:right;font-size:9px;color:#64748b;letter-spacing:.4px}
+.report-title-row p span{display:block;margin-top:3px}
+.report-title-row p strong{color:#17243a;margin-left:4px}
+.report-student-details{display:grid;grid-template-columns:2fr 1.2fr 1fr 1fr;gap:8px;margin:13px 0}
+.report-student-details>div{padding:8px 9px;border:1px solid #dce4ef;border-radius:4px;background:#f8fafc;min-width:0}
+.report-student-details span,.report-comments span{display:block;font-size:8px;font-weight:800;letter-spacing:.6px;color:#718096;margin-bottom:3px}
+.report-student-details strong{display:block;font-size:10px;color:#17243a;overflow-wrap:anywhere}
+.report-results-table{margin:8px 0 12px!important}
+.report-results-table th{background:#edf2f8!important;color:#173b63!important;border-color:#d5deea!important;font-size:8px!important;text-align:center}
+.report-results-table th:first-child,.report-results-table td:first-child{text-align:left}
+.report-results-table th small{display:block;font-size:7px;font-weight:500;text-transform:none;color:#64748b}
+.report-results-table td{font-size:9px!important;text-align:center}
+.report-results-table td:first-child{font-weight:600}
+.report-total-row th{background:#e8eef6!important;color:#173b63!important;font-weight:800}
+.report-grading-scale{margin:12px 0 8px;max-width:520px}
+.report-section-heading{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #dce4ef;padding:0 0 5px;margin-bottom:5px}
+.report-section-heading span{font-size:7px;font-weight:800;letter-spacing:1.2px;color:#9a7834}
+.report-section-heading strong{font-size:9px;letter-spacing:.7px;color:#173b63}
+.report-grading-scale table{min-width:0!important;width:100%;table-layout:fixed;border:1px solid #dce4ef}
+.report-grading-scale th,.report-grading-scale td{padding:4px 7px!important;font-size:8px!important;border:1px solid #e1e7ef!important}
+.report-grading-scale th{background:#f2f5f9!important;color:#173b63!important}
+.report-grading-scale td:nth-child(2){text-align:center;width:65px}
+.report-comments{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:13px}
+.report-comments>div{border:1px solid #dce4ef;border-radius:4px;padding:8px 9px;min-height:48px}
+.report-comments p{margin:0;min-height:18px;border-bottom:1px dotted #b8c4d3}
+.student-report-page .signature-row{grid-template-columns:1fr 1fr;margin-top:30px;gap:30px}
+.report-footer{margin-top:14px;padding-top:6px;border-top:1px solid #e5eaf1;text-align:center;color:#94a3b8;font-size:7px;letter-spacing:.3px}
+@media(max-width:650px){.student-report-page{padding:12px}.report-brand-row{gap:9px}.report-school-logo,.report-logo-placeholder{width:48px;height:48px;flex-basis:48px}.report-heading-premium .report-school-identity h2{font-size:16px}.report-title-row{align-items:flex-start;flex-direction:column}.report-title-row p{text-align:left}.report-student-details{grid-template-columns:1fr 1fr}.report-comments{grid-template-columns:1fr}.report-results-table{overflow-x:auto}}
+@media print{
+ #printHost .student-report-page{border:0;border-top:3px solid #173b63;border-radius:0;box-shadow:none;padding:0 0 5px;min-height:0}
+ #printHost .report-brand-row{min-height:50px}
+ #printHost .report-school-logo,#printHost .report-logo-placeholder{width:48px;height:48px;flex-basis:48px}
+ #printHost .report-heading-premium .report-school-identity h2{font-size:15pt}
+ #printHost .report-heading-premium .report-title-row h3{font-size:9pt;background:#173b63!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #printHost .report-student-details{gap:5px;margin:8px 0}
+ #printHost .report-student-details>div{padding:5px 6px;background:#f8fafc!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #printHost .report-grading-scale{max-width:440px;margin:7px 0}
+ #printHost .report-grading-scale th,#printHost .report-grading-scale td{font-size:7pt!important;padding:3px 5px!important}
+ #printHost .report-comments{gap:8px;margin-top:8px}
+ #printHost .report-comments>div{min-height:38px;padding:5px 7px}
+ #printHost .student-report-page .signature-row{margin-top:20px}
+ #printHost .report-footer{margin-top:8px}
+}
+
 /* A4 report-card layout and class batch printing */
 .student-report-page{break-after:page;page-break-after:always;margin-bottom:24px;}
 .student-report-page:last-child{break-after:auto;page-break-after:auto;}
@@ -2605,6 +2663,40 @@ function reportRankingFor(student,year,term){
  let previous=null,position=0;ranked.forEach((x,i)=>{if(previous===null||Math.abs(x.average-previous)>0.000001)position=i+1;x.position=position;previous=x.average});
  return ranked.find(x=>x.student.id===student.id)?.position??null;
 }
+let reportSchoolBranding={logoUrl:"",phone:"",email:"",address:"",loadedFor:""};
+async function loadReportSchoolBranding(){
+ if(reportSchoolBranding.loadedFor===currentSchoolId)return reportSchoolBranding;
+ reportSchoolBranding={logoUrl:"",phone:"",email:"",address:"",loadedFor:currentSchoolId};
+ if(!currentSchoolId||!supabaseClient)return reportSchoolBranding;
+ try{
+  const [website,school]=await Promise.all([
+   supabaseClient.from("school_websites").select("site_config").eq("school_id",currentSchoolId).maybeSingle(),
+   supabaseClient.from("schools").select("contact_phone,contact_email,contact_address").eq("id",currentSchoolId).maybeSingle()
+  ]);
+  if(website.error)console.warn("Report logo lookup failed:",website.error.message);
+  if(school.error)console.warn("Report contact lookup failed:",school.error.message);
+  const config=website.data?.site_config||{};
+  const rawLogo=config.branding?.logo_url||"";
+  reportSchoolBranding.logoUrl=rawLogo?await signSchoolWebsiteImage(rawLogo):"";
+  reportSchoolBranding.phone=school.data?.contact_phone||"";
+  reportSchoolBranding.email=school.data?.contact_email||"";
+  reportSchoolBranding.address=school.data?.contact_address||"";
+ }catch(err){console.warn("Could not load report-card school branding:",err)}
+ return reportSchoolBranding;
+}
+async function waitForReportImages(container){
+ const images=Array.from(container?.querySelectorAll("img")||[]);
+ await Promise.all(images.map(img=>{
+  if(img.complete&&img.naturalWidth>0)return Promise.resolve();
+  if(typeof img.decode==="function")return img.decode().catch(()=>{});
+  return new Promise(resolve=>{img.addEventListener("load",resolve,{once:true});img.addEventListener("error",resolve,{once:true});setTimeout(resolve,5000)});
+ }));
+}
+function reportGradingScaleMarkup(){
+ const rows=(Array.isArray(schoolGradeScale)?schoolGradeScale:[]).slice().sort((a,b)=>Number(b.min)-Number(a.min));
+ if(!rows.length)return "";
+ return `<section class="report-grading-scale"><div class="report-section-heading"><span>ASSESSMENT GUIDE</span><strong>GRADING SCALE</strong></div><table><thead><tr><th>Score Range</th><th>Grade</th><th>Remark</th></tr></thead><tbody>${rows.map(g=>`<tr><td>${Number(g.min)}–${Number(g.max)}</td><td><strong>${escapeHtml(g.grade||"—")}</strong></td><td>${escapeHtml(g.description||"")}</td></tr>`).join("")}</tbody></table></section>`;
+}
 function buildStudentReportCard(student,year,term){
  const classSubjects=classSubjectsFor(student.class_id);
  if(!classSubjects.length)throw new Error("No subjects have been assigned to this class. Assign class subjects under Teachers before generating report cards.");
@@ -2624,25 +2716,27 @@ function buildStudentReportCard(student,year,term){
  const body=subjectRows.map(r=>`<tr><td>${escapeHtml(r.subject.subject_name)}</td>${r.vals.map(v=>`<td>${r.entered?v:"—"}</td>`).join("")}<td><strong>${r.total}</strong></td><td>${r.highest}</td><td>${r.lowest}</td><td><strong>${r.grade}</strong></td><td><strong>${r.position||"—"}</strong></td></tr>`).join("");
  const componentTotals=comps.map((c,i)=>subjectRows.reduce((n,r)=>n+(r.entered?Number(r.vals[i]||0):0),0)),grand=subjectRows.reduce((n,r)=>n+r.total,0);
  const totalsRow=`<tr class="report-total-row"><th>TOTAL</th>${componentTotals.map(v=>`<th>${v}</th>`).join("")}<th>${grand}</th><th>—</th><th>—</th><th>—</th><th>—</th></tr>`;
- return `<article class="student-report-page"><div class="report-heading"><h2>${escapeHtml($("adminSchoolName").textContent)}</h2><h3>STUDENT REPORT CARD</h3><p>Academic Year: <strong>${escapeHtml(year)}</strong> &nbsp; Term: <strong>${escapeHtml(term)}</strong></p></div><div class="table-wrap"><table><tbody><tr><th>Student Name</th><td>${escapeHtml(student.full_name)}</td><th>Admission No.</th><td>${escapeHtml(student.admission_number)}</td></tr><tr><th>Class</th><td>${escapeHtml(classNameFor(student.class_id))}</td><th>${schoolRankingMode==="grade"?"Overall Grade":"Class Position"}</th><td><strong>${displayRank}</strong></td></tr></tbody></table></div><div class="table-wrap"><table><thead><tr><th>Subject</th>${comps.map(c=>`<th>${escapeHtml(c[0])} / ${c[1]}</th>`).join("")}<th>Subject Total</th><th>Highest in Class</th><th>Lowest in Class</th><th>Grade</th><th>Position</th></tr></thead><tbody>${body}${totalsRow}</tbody></table></div><p class="report-note">Subject grades and positions are calculated separately for each subject. Missing marks count as zero for class comparisons and ranking.</p><p><strong>Class Teacher's Comment:</strong> ____________________________________________</p><p><strong>Head Teacher's Comment:</strong> ____________________________________________</p><div class="signature-row"><div class="signature">Class Teacher's Signature</div><div class="signature">Head Teacher/Principal's Signature</div></div></article>`;
+ const branding=reportSchoolBranding||{};
+ const contact=[branding.address,branding.phone,branding.email].filter(Boolean).map(escapeHtml).join("  |  ");
+ return `<article class="student-report-page"><header class="report-heading report-heading-premium"><div class="report-brand-row">${branding.logoUrl?`<img class="report-school-logo" src="${escapeHtml(branding.logoUrl)}" alt="${escapeHtml($("adminSchoolName").textContent)} logo">`:`<div class="report-logo-placeholder">${escapeHtml(($("adminSchoolName").textContent||"S").trim().slice(0,1).toUpperCase())}</div>`}<div class="report-school-identity"><h2>${escapeHtml($("adminSchoolName").textContent)}</h2>${contact?`<p class="report-contact">${contact}</p>`:""}<span class="report-document-label">OFFICIAL ACADEMIC RECORD</span></div></div><div class="report-title-row"><h3>STUDENT REPORT CARD</h3><p>ACADEMIC SESSION <strong>${escapeHtml(year)}</strong><span>TERM <strong>${escapeHtml(term)}</strong></span></p></div></header><section class="report-student-details"><div><span>STUDENT NAME</span><strong>${escapeHtml(student.full_name)}</strong></div><div><span>ADMISSION NUMBER</span><strong>${escapeHtml(student.admission_number)}</strong></div><div><span>CLASS</span><strong>${escapeHtml(classNameFor(student.class_id))}</strong></div><div><span>${schoolRankingMode==="grade"?"OVERALL GRADE":"CLASS POSITION"}</span><strong>${escapeHtml(String(displayRank))}</strong></div></section><div class="table-wrap report-results-table"><table><thead><tr><th>Subject</th>${comps.map(c=>`<th>${escapeHtml(c[0])}<small>Max ${c[1]}</small></th>`).join("")}<th>Subject Total</th><th>Highest</th><th>Lowest</th><th>Grade</th><th>Position</th></tr></thead><tbody>${body}${totalsRow}</tbody></table></div>${reportGradingScaleMarkup()}<p class="report-note">Subject grades and positions are calculated separately for each subject. Missing marks count as zero for class comparisons and ranking.</p><section class="report-comments"><div><span>CLASS TEACHER'S COMMENT</span><p></p></div><div><span>HEAD TEACHER'S COMMENT</span><p></p></div></section><div class="signature-row"><div class="signature">Class Teacher's Signature</div><div class="signature">Head Teacher / Principal's Signature</div></div><footer class="report-footer">Generated by EduRecord · Official School Academic Report</footer></article>`;
 }
 function openAdministratorReportView(){
  document.body.classList.add("report-view-mode");
  const actions=$("reportOutputActions");
  if(actions) actions.classList.remove("hidden");
- window.scrollTo({top:0,behavior:"auto"});
+ requestAnimationFrame(()=>{const target=$("reportOutputActions")||$("reportOutput");if(target)target.scrollIntoView({behavior:"smooth",block:"start"})});
 }
 function closeAdministratorReportView(){
  document.body.classList.remove("report-view-mode");
  const actions=$("reportOutputActions");
  if(actions) actions.classList.add("hidden");
- window.scrollTo({top:0,behavior:"auto"});
+ requestAnimationFrame(()=>{const target=$("reportClassSelection")||$("reportClassButtons");if(target)target.scrollIntoView({behavior:"smooth",block:"start"})});
 }
 $("reportOutputBackButton").addEventListener("click",closeAdministratorReportView);
 $("reportOutputPrintButton").addEventListener("click",()=>printReport("reportOutput"));
 $("adminPrintReportButton").addEventListener("click",()=>printReport("reportOutput"));
-$("viewReportButton").addEventListener("click",()=>{try{const student=studentsData.find(s=>s.id===$("reportStudent").value),year=$("reportYear").value.trim(),term=$("reportTerm").value;if(!selectedReportClassId||!student||student.class_id!==selectedReportClassId||!year||!term)throw new Error("Select a class, student, academic year and term.");const html=buildStudentReportCard(student,year,term);$("reportOutput").innerHTML=html;$("reportOutput").classList.remove("hidden");$("adminPrintReportButton").disabled=false;hideNotice($("reportMessage"));openAdministratorReportView()}catch(e){$("reportOutput").classList.add("hidden");setNotice($("reportMessage"),e.message,"error")}});
-$("batchReportButton").addEventListener("click",()=>{try{const classId=selectedReportClassId,year=$("reportYear").value.trim(),term=$("reportTerm").value;if(!classId||!year||!term)throw new Error("Select a class, academic year and term.");const classStudents=studentsData.filter(s=>s.is_active&&s.class_id===classId).sort((a,b)=>a.full_name.localeCompare(b.full_name));if(!classStudents.length)throw new Error("There are no active students in this class.");const cards=classStudents.map(st=>buildStudentReportCard(st,year,term));$("reportOutput").innerHTML=cards.join("");$("reportOutput").classList.remove("hidden");$("adminPrintReportButton").disabled=false;setNotice($("reportMessage"),`Prepared ${cards.length} report card(s). Each student gets one A4 page. All students are ranked. Missing registered-subject marks count as zero and are clearly marked.`,"success");openAdministratorReportView()}catch(e){$("reportOutput").classList.add("hidden");setNotice($("reportMessage"),e.message,"error")} });
+$("viewReportButton").addEventListener("click",async()=>{try{await loadReportSchoolBranding();const student=studentsData.find(s=>s.id===$("reportStudent").value),year=$("reportYear").value.trim(),term=$("reportTerm").value;if(!selectedReportClassId||!student||student.class_id!==selectedReportClassId||!year||!term)throw new Error("Select a class, student, academic year and term.");const html=buildStudentReportCard(student,year,term);$("reportOutput").innerHTML=html;await waitForReportImages($("reportOutput"));$("reportOutput").classList.remove("hidden");$("adminPrintReportButton").disabled=false;hideNotice($("reportMessage"));openAdministratorReportView()}catch(e){$("reportOutput").classList.add("hidden");setNotice($("reportMessage"),e.message,"error")}});
+$("batchReportButton").addEventListener("click",async()=>{try{await loadReportSchoolBranding();const classId=selectedReportClassId,year=$("reportYear").value.trim(),term=$("reportTerm").value;if(!classId||!year||!term)throw new Error("Select a class, academic year and term.");const classStudents=studentsData.filter(s=>s.is_active&&s.class_id===classId).sort((a,b)=>a.full_name.localeCompare(b.full_name));if(!classStudents.length)throw new Error("There are no active students in this class.");const cards=classStudents.map(st=>buildStudentReportCard(st,year,term));$("reportOutput").innerHTML=cards.join("");await waitForReportImages($("reportOutput"));$("reportOutput").classList.remove("hidden");$("adminPrintReportButton").disabled=false;setNotice($("reportMessage"),`Prepared ${cards.length} report card(s). Each student gets one A4 page. All students are ranked. Missing registered-subject marks count as zero and are clearly marked.`,"success");openAdministratorReportView()}catch(e){$("reportOutput").classList.add("hidden");setNotice($("reportMessage"),e.message,"error")} });
 $("viewBroadsheetButton").addEventListener("click",async()=>{const b=$("viewBroadsheetButton");b.disabled=true;try{
  const classId=selectedBroadsheetClassId,year=$("broadsheetYear").value.trim(),term=$("broadsheetTerm").value,rankBy=$("rankBy").value;
  if(!classId||!year||!term)throw new Error("Select a class, academic year and term.");
