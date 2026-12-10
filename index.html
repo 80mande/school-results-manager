@@ -5252,5 +5252,62 @@ button.dh-row:hover .t{color:var(--royal,#1b3f86)}
 }
 </style>
 
+
+<!-- EduRecord report-card navigation hardening -->
+<script id="edurecord-report-navigation-hardening">
+(function () {
+  "use strict";
+  function openReportCardsPanel() {
+    var page = document.getElementById("schoolAdminPage");
+    var panel = document.getElementById("reportPanel");
+    if (!page || !panel) {
+      console.error("EduRecord: Report Cards panel is missing from this page.");
+      return;
+    }
+    document.body.classList.remove("report-view-mode");
+    var outputActions = document.getElementById("reportOutputActions");
+    if (outputActions) outputActions.classList.add("hidden");
+
+    page.classList.remove("hidden");
+    document.querySelectorAll("#schoolAdminPage .admin-panel").forEach(function (item) {
+      item.classList.toggle("hidden", item !== panel);
+    });
+    document.querySelectorAll("#adminTabs .tab-btn").forEach(function (tab) {
+      var active = tab.getAttribute("data-panel") === "reportPanel";
+      tab.classList.toggle("active", active);
+      if (active) tab.setAttribute("aria-current", "page");
+      else tab.removeAttribute("aria-current");
+    });
+
+    /* Refresh report class/student selectors without preventing the panel from opening. */
+    try {
+      if (typeof window.refreshSelectors === "function") window.refreshSelectors();
+    } catch (error) {
+      console.warn("EduRecord: Report Cards opened, but selectors could not refresh.", error);
+    }
+
+    panel.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  window.edurecordOpenReportCardsPanel = openReportCardsPanel;
+
+  /* Capture the tap before older delegated handlers can intercept or fail. */
+  document.addEventListener("click", function (event) {
+    var target = event.target;
+    if (!target || !target.closest) return;
+    var trigger = target.closest(
+      '#adminTabs [data-panel="reportPanel"],' +
+      '.dh-tile[data-tab="reportPanel"],' +
+      '#dhMore [data-tab="reportPanel"],' +
+      '#dhNav [data-nav="results"]'
+    );
+    if (!trigger) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    openReportCardsPanel();
+  }, true);
+})();
+</script>
+
 </body>
 </html>
