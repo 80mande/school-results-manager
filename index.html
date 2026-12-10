@@ -5264,14 +5264,25 @@ button.dh-row:hover .t{color:var(--royal,#1b3f86)}
       console.error("EduRecord: Report Cards panel is missing from this page.");
       return;
     }
+
+    /* Close the More sheet directly. The capture-phase handler below stops
+       older click handlers, so they cannot be relied on to close that sheet. */
+    var moreSheet = document.getElementById("dhMore");
+    if (moreSheet) moreSheet.hidden = true;
+
     document.body.classList.remove("report-view-mode");
     var outputActions = document.getElementById("reportOutputActions");
     if (outputActions) outputActions.classList.add("hidden");
 
+    /* Make sure the administrator page and the selected panel are visible. */
+    if (typeof window.showPage === "function") window.showPage("schoolAdminPage");
     page.classList.remove("hidden");
     document.querySelectorAll("#schoolAdminPage .admin-panel").forEach(function (item) {
       item.classList.toggle("hidden", item !== panel);
     });
+    panel.classList.remove("hidden");
+    panel.removeAttribute("hidden");
+
     document.querySelectorAll("#adminTabs .tab-btn").forEach(function (tab) {
       var active = tab.getAttribute("data-panel") === "reportPanel";
       tab.classList.toggle("active", active);
@@ -5286,7 +5297,9 @@ button.dh-row:hover .t{color:var(--royal,#1b3f86)}
       console.warn("EduRecord: Report Cards opened, but selectors could not refresh.", error);
     }
 
-    panel.scrollIntoView({ behavior: "smooth", block: "start" });
+    window.setTimeout(function () {
+      if (panel && panel.scrollIntoView) panel.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 80);
   }
 
   window.edurecordOpenReportCardsPanel = openReportCardsPanel;
@@ -5303,6 +5316,10 @@ button.dh-row:hover .t{color:var(--royal,#1b3f86)}
     );
     if (!trigger) return;
     event.preventDefault();
+    if (trigger.closest("#dhMore")) {
+      var moreSheet = document.getElementById("dhMore");
+      if (moreSheet) moreSheet.hidden = true;
+    }
     event.stopImmediatePropagation();
     openReportCardsPanel();
   }, true);
