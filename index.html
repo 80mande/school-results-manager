@@ -3091,6 +3091,28 @@ async function generateClassStudentAccessList(){
 }
 
 </style>
+
+<style id="edurecord-admin-billing-fixed-banner-fix">
+/* Keep the School Administrator's trial reminder visible while the dashboard scrolls. */
+#schoolAdminPage #adminBillingReminderBanner {
+  position: fixed !important;
+  top: 84px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  width: min(1150px, calc(100vw - 32px)) !important;
+  max-width: calc(100vw - 32px) !important;
+  box-sizing: border-box !important;
+  z-index: 10020 !important;
+}
+@media (max-width: 700px) {
+  #schoolAdminPage #adminBillingReminderBanner {
+    top: 76px !important;
+    width: calc(100vw - 20px) !important;
+    max-width: calc(100vw - 20px) !important;
+    padding: 11px 12px !important;
+  }
+}
+</style>
 </head><body><main class="sheet">${cards}</main><div class="print-actions"><button onclick="window.print()">Print / Save as PDF</button></div><script>window.addEventListener('load',async()=>{const images=[...document.images];await Promise.all(images.map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.onload=resolve;img.onerror=resolve})));setTimeout(()=>window.print(),300)});<\/script></body></html>`;
   printWindow.document.open();printWindow.document.write(doc);printWindow.document.close();
   setNotice($("classAccessListMessage"),"New PINs generated for "+data.students.length+" active student(s). Eight-per-page student ID access cards have opened for printing. Previous PINs have been replaced.","success");
