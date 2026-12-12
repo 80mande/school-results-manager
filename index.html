@@ -625,6 +625,31 @@ table{background:#fff}th{background:#f0f4fa;color:#405a7b;border-bottom:1px soli
 .report-total-row th{font-weight:800;background:#eef2f7;border-top:2px solid #334155}.portal-report-card .report-total-row th:first-child{text-align:left} \n
 /* School administrator website image editor */
 .website-editor-section{border-top:1px solid var(--border);margin-top:20px;padding-top:18px}.website-editor-section h3{margin:0 0 5px}.website-image-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:12px}.website-image-field{min-width:0;border:1px solid var(--border);border-radius:12px;padding:14px;background:#fbfdff}.website-image-field.full-width{grid-column:1/-1}.website-image-field input[type=file]{background:#fff;font-size:13px}.website-image-preview{display:block;max-width:180px;max-height:150px;object-fit:contain;margin-top:12px;border:1px solid var(--border);border-radius:8px;background:#fff;padding:5px}.website-image-preview.wide{width:100%;max-width:100%;height:170px;object-fit:cover}.website-gallery-preview{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:9px;margin-top:12px}.website-gallery-preview img{width:100%;height:95px;object-fit:cover;border-radius:8px;border:1px solid var(--border);background:#fff;padding:3px}.website-gallery-item{min-width:0;border:1px solid var(--border);border-radius:10px;padding:7px;background:#fff;display:flex;flex-direction:column}@media(max-width:700px){.website-image-grid{grid-template-columns:1fr}.website-image-field.full-width{grid-column:auto}}
+
+/* Administrator-only subscription reminders */
+.admin-billing-banner{display:none;position:sticky;top:0;z-index:1000;margin:0 0 18px;padding:13px 16px;border:1px solid #bfdbfe;border-left:5px solid #2563eb;border-radius:0 0 12px 12px;background:#eff6ff;color:#1e3a8a;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;box-shadow:0 5px 16px rgba(15,23,42,.09)}
+.admin-billing-banner.show{display:flex}
+.admin-billing-banner.warning{border-color:#fcd34d;border-left-color:#d97706;background:#fffbeb;color:#92400e}
+.admin-billing-banner.urgent{border-color:#fca5a5;border-left-color:#dc2626;background:#fef2f2;color:#991b1b}
+.admin-billing-banner.warning button{background:#b45309}
+.admin-billing-banner.urgent button{background:#b91c1c}
+.admin-billing-banner strong{display:block;font-size:14px}
+.admin-billing-banner span{display:block;font-size:13px;margin-top:2px}
+.admin-billing-banner button{border:0;background:#1746a2;color:#fff;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer}
+.admin-billing-modal{position:fixed;inset:0;z-index:10050;background:rgba(15,23,42,.62);display:none;align-items:center;justify-content:center;padding:18px}
+.admin-billing-modal.show{display:flex}
+.admin-billing-dialog{width:min(100%,470px);background:#fff;border-radius:20px;box-shadow:0 24px 80px rgba(15,23,42,.28);overflow:hidden;animation:adminBillingIn .18s ease-out}
+.admin-billing-dialog-head{padding:22px 22px 8px;display:flex;align-items:flex-start;gap:13px}
+.admin-billing-icon{width:44px;height:44px;flex:0 0 44px;border-radius:14px;display:grid;place-items:center;background:#eff6ff;color:#1746a2;font-size:23px}
+.admin-billing-dialog h2{font-size:20px;line-height:1.25;margin:2px 0 0;color:#0f172a}
+.admin-billing-dialog p{padding:0 22px;margin:8px 0 18px;color:#475569;font-size:14px;line-height:1.65;white-space:pre-line}
+.admin-billing-dialog .admin-billing-detail{margin:0 22px 18px;padding:12px 14px;border-radius:12px;background:#f8fafc;color:#334155;font-size:13px}
+.admin-billing-dialog-actions{display:flex;gap:10px;justify-content:flex-end;padding:0 22px 22px;flex-wrap:wrap}
+.admin-billing-dialog-actions button{border:0;border-radius:9px;padding:11px 15px;font-weight:700;cursor:pointer}
+.admin-billing-dismiss{background:#f1f5f9;color:#334155}
+.admin-billing-open{background:#1746a2;color:#fff}
+@keyframes adminBillingIn{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.admin-billing-dialog{animation:none}}
 </style>
 
 <style id="edurecord-public-school-registration">
@@ -2041,6 +2066,15 @@ tbody tr:hover{background:#f2f7ff!important}
  <div class="notice notice-warning"><strong>Important:</strong> A registered subdomain is currently a label stored in the database. It does not create or configure a real domain automatically.</div>
 </section>
 <section id="schoolAdminPage" class="container hidden">
+ <div id="adminBillingReminderBanner" class="admin-billing-banner" role="status" aria-live="polite"><div><strong id="adminBillingReminderBannerTitle">EduRecord subscription</strong><span id="adminBillingReminderBannerText"></span></div><button type="button" id="adminBillingReminderBannerButton">View subscription</button></div>
+ <div id="adminBillingReminderModal" class="admin-billing-modal" role="dialog" aria-modal="true" aria-labelledby="adminBillingReminderTitle" aria-describedby="adminBillingReminderText">
+  <div class="admin-billing-dialog">
+   <div class="admin-billing-dialog-head"><div class="admin-billing-icon" id="adminBillingReminderIcon" aria-hidden="true">ℹ️</div><div><h2 id="adminBillingReminderTitle">Subscription update</h2></div></div>
+   <p id="adminBillingReminderText"></p>
+   <div id="adminBillingReminderDetail" class="admin-billing-detail hidden"></div>
+   <div class="admin-billing-dialog-actions"><button type="button" class="admin-billing-dismiss" id="adminBillingReminderDismiss">Remind me later</button><button type="button" class="admin-billing-open" id="adminBillingReminderOpen">View subscription</button></div>
+  </div>
+ </div>
  <div class="section-title"><div><h1>School Administrator Dashboard</h1><p class="muted">Manage your school's classes, students, subjects and academic results.</p></div><button class="btn btn-secondary" onclick="logout()">Sign Out</button></div>
  <div class="card"><h2>Welcome, <span id="adminWelcomeName">Administrator</span>!</h2><p class="muted">Your School: <strong id="adminSchoolName">Loading school information...</strong></p></div>
  <div class="card section-dashboard-card" id="schoolSectionsDashboard">
@@ -2343,7 +2377,7 @@ async function initializeEduRecord(){
     document.body.classList.remove("edurecord-booting");
   }
 }
-async function verifyCurrentUser(user){currentUser=user;try{const {data:profile,error}=await supabaseClient.from("profiles").select("role, full_name, is_active, school_id").eq("id",user.id).single();if(error)throw error;if(!profile||profile.is_active!==true){clearUser();setNotice($("connectionMessage"),"This account is inactive or not authorised to access EduRecord.","error");showPage("deniedPage");return}currentProfile=profile;if(ownerLoginMode&&profile.role!=="owner"){await supabaseClient.auth.signOut();currentUser=null;currentProfile=null;currentSchoolId=null;clearUser();showLogin();setNotice($("loginMessage"),"Access denied. This login address is for the EduRecord owner only. Please use your school website to sign in.","error");return}if(schoolPortalContext&&schoolPortalContext.portalRole!=="student"){const expectedRole=schoolPortalContext.portalRole;let portalMatch=false;if(profile.school_id&&profile.role===expectedRole){const {data:portalSchool,error:portalSchoolError}=await supabaseClient.from("schools").select("school_code,is_active").eq("id",profile.school_id).maybeSingle();if(portalSchoolError)throw portalSchoolError;portalMatch=!!portalSchool&&portalSchool.is_active===true&&normalizeSchoolCode(portalSchool.school_code||"")===normalizeSchoolCode(schoolPortalContext.schoolCode||"")}if(!portalMatch){await supabaseClient.auth.signOut();currentUser=null;currentProfile=null;currentSchoolId=null;clearUser();showLogin();setNotice($("loginMessage"),"This account does not belong to the "+schoolPortalContext.schoolName+" "+(expectedRole==="school_admin"?"administrator":"teacher")+" portal. Please use the correct school account.","error");return}document.body.classList.remove("public-school-site");$("publicSchoolWebsitePage")?.classList.add("hidden")}if(profile.role==="owner"){currentSchoolId=null;showUser(profile,user);showPage("dashboardPage");setNotice($("connectionMessage"),"Owner verified. EduRecord is connected.","success");await loadSchools();return}if(profile.role==="school_admin"&&profile.school_id){const {data:school,error:schoolError}=await supabaseClient.from("schools").select("id,school_name,is_active").eq("id",profile.school_id).single();if(schoolError)throw schoolError;if(!school||school.is_active!==true){clearUser();setNotice($("connectionMessage"),"Your school is inactive or unavailable. Please contact the platform owner.","error");showPage("deniedPage");return}currentSchoolId=profile.school_id;showUser(profile,user);$("adminWelcomeName").textContent=profile.full_name||"Administrator";$("adminSchoolName").textContent=school.school_name;showPage("schoolAdminPage");setNotice($("connectionMessage"),"School administrator verified. EduRecord is connected.","success");await loadSchoolData();return}if(profile.role==="teacher"&&profile.school_id){const {data:school,error:schoolError}=await supabaseClient.from("schools").select("id,school_name,is_active").eq("id",profile.school_id).single();if(schoolError)throw schoolError;if(!school||school.is_active!==true){clearUser();showPage("deniedPage");return}currentSchoolId=profile.school_id;showUser(profile,user);$("teacherWelcomeName").textContent=profile.full_name||"Teacher";$("teacherSchoolName").textContent=school.school_name;showPage("teacherDashboardPage");await loadTeacherDashboard();return}clearUser();showPage("deniedPage")}catch(e){console.error("Profile verification error:",e);currentUser=null;clearUser();showPage("loginPage");setNotice($("loginMessage"),"Unable to verify your account. Check that your profile exists and try again.","error")}}
+async function verifyCurrentUser(user){currentUser=user;try{const {data:profile,error}=await supabaseClient.from("profiles").select("role, full_name, is_active, school_id").eq("id",user.id).single();if(error)throw error;if(!profile||profile.is_active!==true){clearUser();setNotice($("connectionMessage"),"This account is inactive or not authorised to access EduRecord.","error");showPage("deniedPage");return}currentProfile=profile;if(ownerLoginMode&&profile.role!=="owner"){await supabaseClient.auth.signOut();currentUser=null;currentProfile=null;currentSchoolId=null;clearUser();showLogin();setNotice($("loginMessage"),"Access denied. This login address is for the EduRecord owner only. Please use your school website to sign in.","error");return}if(schoolPortalContext&&schoolPortalContext.portalRole!=="student"){const expectedRole=schoolPortalContext.portalRole;let portalMatch=false;if(profile.school_id&&profile.role===expectedRole){const {data:portalSchool,error:portalSchoolError}=await supabaseClient.from("schools").select("school_code,is_active").eq("id",profile.school_id).maybeSingle();if(portalSchoolError)throw portalSchoolError;portalMatch=!!portalSchool&&portalSchool.is_active===true&&normalizeSchoolCode(portalSchool.school_code||"")===normalizeSchoolCode(schoolPortalContext.schoolCode||"")}if(!portalMatch){await supabaseClient.auth.signOut();currentUser=null;currentProfile=null;currentSchoolId=null;clearUser();showLogin();setNotice($("loginMessage"),"This account does not belong to the "+schoolPortalContext.schoolName+" "+(expectedRole==="school_admin"?"administrator":"teacher")+" portal. Please use the correct school account.","error");return}document.body.classList.remove("public-school-site");$("publicSchoolWebsitePage")?.classList.add("hidden")}if(profile.role==="owner"){currentSchoolId=null;showUser(profile,user);showPage("dashboardPage");setNotice($("connectionMessage"),"Owner verified. EduRecord is connected.","success");await loadSchools();return}if(profile.role==="school_admin"&&profile.school_id){const {data:school,error:schoolError}=await supabaseClient.from("schools").select("id,school_name,is_active").eq("id",profile.school_id).single();if(schoolError)throw schoolError;if(!school||school.is_active!==true){clearUser();setNotice($("connectionMessage"),"Your school is inactive or unavailable. Please contact the platform owner.","error");showPage("deniedPage");return}currentSchoolId=profile.school_id;showUser(profile,user);$("adminWelcomeName").textContent=profile.full_name||"Administrator";$("adminSchoolName").textContent=school.school_name;showPage("schoolAdminPage");setNotice($("connectionMessage"),"School administrator verified. EduRecord is connected.","success");await loadSchoolData();await loadAdministratorBillingReminder();return}if(profile.role==="teacher"&&profile.school_id){const {data:school,error:schoolError}=await supabaseClient.from("schools").select("id,school_name,is_active").eq("id",profile.school_id).single();if(schoolError)throw schoolError;if(!school||school.is_active!==true){clearUser();showPage("deniedPage");return}currentSchoolId=profile.school_id;showUser(profile,user);$("teacherWelcomeName").textContent=profile.full_name||"Teacher";$("teacherSchoolName").textContent=school.school_name;showPage("teacherDashboardPage");await loadTeacherDashboard();return}clearUser();showPage("deniedPage")}catch(e){console.error("Profile verification error:",e);currentUser=null;clearUser();showPage("loginPage");setNotice($("loginMessage"),"Unable to verify your account. Check that your profile exists and try again.","error")}}
 
 
 async function studentPortalErrorMessage(err){
@@ -2596,6 +2630,73 @@ async function submitSchoolBillingPayment(e){e.preventDefault();const message=$(
 $("schoolBillingPaymentForm")?.addEventListener("submit",submitSchoolBillingPayment);
 async function loadSchoolBillingPreferences(){const message=$("schoolBillingPreferencesMessage"),details=$("schoolBillingPreferencesDetails"),form=$("schoolBillingPreferencesForm");if(!message||!details||!form||!supabaseClient||currentProfile?.role!=="school_admin"||!currentSchoolId)return;await loadBillingNotifications();await loadSchoolBillingAccount();await handlePaystackReturn();details.classList.add("hidden");setNotice(message,"Loading your school's subscription preferences...","info");try{const {data,error}=await supabaseClient.rpc("edurecord_get_billing_preferences",{p_school_id:currentSchoolId});if(error)throw error;if(!data?.success)throw new Error(data?.message||"Could not retrieve subscription preferences.");$("schoolBillingStatusValue").textContent=ownerSubscriptionStatusLabel(data.status||"Not set");$("schoolBillingTrialEndValue").textContent=formatSchoolBillingDate(data.trial_end);$("schoolBillingFirstDateValue").textContent=formatSchoolBillingDate(data.first_billing_date);$("schoolBillingScheduleValue").textContent=data.billing_cycle?"Once per term · Day "+(data.billing_day||"—"):"Not selected";$("schoolBillingCycle").value=data.billing_cycle||"";$("schoolBillingDay").value=data.billing_day?String(data.billing_day):"";const canEdit=data.can_edit===true;$("schoolBillingCycle").disabled=!canEdit;$("schoolBillingDay").disabled=!canEdit;$("saveSchoolBillingPreferencesButton").disabled=!canEdit;$("schoolBillingPreferencesLockedNote").classList.toggle("hidden",canEdit);details.classList.remove("hidden");setNotice(message,canEdit?"Your subscription preferences are available to configure during the free trial.":"Your subscription details are shown below.","success")}catch(e){console.error("Load school billing preferences failed:",e);setNotice(message,"Could not load subscription preferences. Confirm that the billing-preferences read function was created and that your school administrator account has access. "+(e.message||""),"error")}}
 $("schoolBillingPreferencesForm")?.addEventListener("submit",async e=>{e.preventDefault();if(currentProfile?.role!=="school_admin"||!currentSchoolId||!supabaseClient){setNotice($("schoolBillingPreferencesMessage"),"Only your verified school administrator account can save these preferences.","error");return}const cycle=$("schoolBillingCycle").value,day=Number($("schoolBillingDay").value),button=$("saveSchoolBillingPreferencesButton");if(!cycle||!Number.isInteger(day)||day<1||day>28){setNotice($("schoolBillingPreferencesMessage"),"Choose your billing day from 1 to 28.","error");return}button.disabled=true;button.textContent="Saving...";try{const {data,error}=await supabaseClient.rpc("edurecord_save_billing_preferences",{p_school_id:currentSchoolId,p_billing_cycle:cycle,p_billing_day:day});if(error)throw error;if(!data?.success)throw new Error(data?.message||"The preferences were not saved.");setNotice($("schoolBillingPreferencesMessage"),data.message||"Subscription preferences saved.","success");await loadSchoolBillingPreferences()}catch(e){console.error("Save school billing preferences failed:",e);button.disabled=false;setNotice($("schoolBillingPreferencesMessage"),e.message||"Could not save subscription preferences. No invoice was generated.","error")}finally{button.textContent="Save Subscription Preferences"}});
+/* School billing reminders: visible to the school administrator only. */
+function closeAdminBillingReminder(){const modal=$("adminBillingReminderModal");if(modal)modal.classList.remove("show")}
+function openAdminBillingPanel(){closeAdminBillingReminder();if(currentProfile?.role!=="school_admin")return;setActivePanel("billingPreferencesPanel");const panel=$("billingPreferencesPanel");if(panel)panel.scrollIntoView({behavior:"smooth",block:"start"})}
+function showAdminBillingReminder(info){
+ const modal=$("adminBillingReminderModal"),title=$("adminBillingReminderTitle"),message=$("adminBillingReminderText"),detail=$("adminBillingReminderDetail"),icon=$("adminBillingReminderIcon");
+ if(!modal||!info||currentProfile?.role!=="school_admin")return;
+ title.textContent=info.title;message.textContent=info.message;icon.textContent=info.icon||"ℹ️";
+ if(info.detail){detail.textContent=info.detail;detail.classList.remove("hidden")}else{detail.textContent="";detail.classList.add("hidden")}
+ modal.dataset.reminderKey=info.key;modal.classList.add("show");
+}
+function setAdminBillingBanner(title,message,tone="normal"){const banner=$("adminBillingReminderBanner");if(!banner)return;if(!message){banner.classList.remove("show","warning","urgent");return}$("adminBillingReminderBannerTitle").textContent=title;$("adminBillingReminderBannerText").textContent=message;banner.classList.remove("warning","urgent");if(tone==="warning"||tone==="urgent")banner.classList.add(tone);banner.classList.add("show")}
+async function loadAdministratorBillingReminder(){
+ if(!supabaseClient||!currentUser||currentProfile?.role!=="school_admin"||!currentSchoolId)return;
+ const modal=$("adminBillingReminderModal");if(modal)modal.classList.remove("show");setAdminBillingBanner("","");
+ try{
+  const [preferenceResult,accountLoaded]=await Promise.all([
+   supabaseClient.rpc("edurecord_get_billing_preferences",{p_school_id:currentSchoolId}),
+   loadSchoolBillingAccount()
+  ]);
+  if(preferenceResult.error)throw preferenceResult.error;
+  const billing=preferenceResult.data;
+  if(!billing||billing.success!==true)return;
+  const status=String(billing.status||"").toLowerCase();
+  const now=Date.now();
+  const trialEnd=billing.trial_end?new Date(billing.trial_end).getTime():NaN;
+  const daysLeft=Number.isFinite(trialEnd)?Math.ceil((trialEnd-now)/86400000):null;
+  const invoices=Array.isArray(currentSchoolBillingInvoices)?currentSchoolBillingInvoices:[];
+  const payments=Array.isArray(currentSchoolBillingPayments)?currentSchoolBillingPayments:[];
+  const outstanding=invoices.filter(i=>Number(i.balance_amount)>0&&["issued","partially_paid","overdue"].includes(String(i.status||"").toLowerCase()));
+  const overdue=outstanding.filter(i=>i.due_at&&new Date(i.due_at).getTime()<now).sort((a,b)=>new Date(a.due_at)-new Date(b.due_at))[0];
+  const dueSoon=outstanding.filter(i=>i.due_at&&new Date(i.due_at).getTime()>=now&&new Date(i.due_at).getTime()<=now+7*86400000).sort((a,b)=>new Date(a.due_at)-new Date(b.due_at))[0];
+  const latestPaymentByInvoice=Object.create(null);
+  payments.forEach(p=>{const key=p.invoice_id||"__advance__";if(!Object.prototype.hasOwnProperty.call(latestPaymentByInvoice,key))latestPaymentByInvoice[key]=p});
+  const relevantLatestPayments=Object.values(latestPaymentByInvoice).filter(p=>!p.invoice_id||outstanding.some(i=>i.id===p.invoice_id));
+  const pending=relevantLatestPayments.find(p=>String(p.status||"").toLowerCase()==="pending");
+  const rejected=relevantLatestPayments.find(p=>String(p.status||"").toLowerCase()==="rejected");
+  let info=null;
+  if(rejected){
+   info={key:"payment-rejected-"+rejected.id,title:"Your payment needs attention",message:"We couldn't approve your recent payment submission. Please review the reason below and submit the correct payment details if needed.",detail:rejected.rejection_reason||"The payment was not approved. Open your subscription page to review the payment history.",icon:"⚠️"};
+  }else if(pending){
+   const isPaystack=String(pending.payment_method||"").toLowerCase()==="paystack";
+   info={key:"payment-pending-"+pending.id,title:isPaystack?"We're confirming your payment":"Your payment is awaiting review",message:isPaystack?"Your online payment is being confirmed. Please don't make another payment for the same invoice while this check is in progress.":"Your payment submission has been received and is waiting for review. You don't need to submit it again.",detail:"Submitted: "+formatBillingDate(pending.created_at,true),icon:"⏳"};
+  }else if(status==="expired"||status==="suspended"||(status==="trial"&&daysLeft!==null&&daysLeft<=0)){
+   info={key:"subscription-expired-"+status,title:"Your subscription has expired",message:"Your trial or subscription period has ended. Some EduRecord features may now be restricted. Review your invoice and subscription details to restore full access.",detail:outstanding[0]?"Outstanding balance: "+formatWebsiteNGN(outstanding[0].balance_amount):"Open your subscription page to see the available renewal details.",icon:"🔒"};
+  }else if(overdue||status==="past_due"||status==="overdue"){
+   info={key:"subscription-overdue-"+(overdue?.id||status),title:"Your subscription payment is overdue",message:"There is an outstanding subscription payment for your school. Please review the invoice and complete payment to avoid further interruption.",detail:overdue?"Invoice "+(overdue.invoice_number||String(overdue.id).slice(0,8))+" · Balance: "+formatWebsiteNGN(overdue.balance_amount)+" · Due: "+formatBillingDate(overdue.due_at):"Please open your subscription page to review the outstanding balance.",icon:"⚠️"};
+  }else if(dueSoon){
+   info={key:"invoice-due-"+dueSoon.id,title:"Your subscription payment is coming due",message:"Your school has an outstanding invoice due within the next 7 days. You can pay securely online or review the available payment instructions.",detail:"Invoice "+(dueSoon.invoice_number||String(dueSoon.id).slice(0,8))+" · Balance: "+formatWebsiteNGN(dueSoon.balance_amount)+" · Due: "+formatBillingDate(dueSoon.due_at),icon:"💳"};
+  }
+  if(status==="trial"&&daysLeft!==null&&daysLeft>0){
+   if(daysLeft<=3){setAdminBillingBanner("Your free trial ends soon",daysLeft===1?"Your trial ends tomorrow. Choose a subscription now to keep your school's access uninterrupted.":"Only "+daysLeft+" days left in your free trial. Choose a subscription before it ends.","urgent")}
+   else if(daysLeft<=7){setAdminBillingBanner("Your free trial is ending soon",daysLeft+" days remaining. Review your subscription options before the trial ends.","warning")}
+   else{setAdminBillingBanner("Your EduRecord free trial is active",daysLeft+" days remaining. You can review your subscription details at any time.")}
+  }
+  if(!info)return;
+  let alreadyShown=false;try{alreadyShown=sessionStorage.getItem("edurecord-billing-reminder:"+currentSchoolId+":"+info.key)==="1"}catch(_){}
+  if(alreadyShown)return;
+  showAdminBillingReminder(info);
+  try{sessionStorage.setItem("edurecord-billing-reminder:"+currentSchoolId+":"+info.key,"1")}catch(_){}
+ }catch(error){console.warn("Administrator billing reminder could not be checked:",error)}
+}
+$("adminBillingReminderDismiss")?.addEventListener("click",closeAdminBillingReminder);
+$("adminBillingReminderOpen")?.addEventListener("click",openAdminBillingPanel);
+$("adminBillingReminderBannerButton")?.addEventListener("click",openAdminBillingPanel);
+$("adminBillingReminderModal")?.addEventListener("click",event=>{if(event.target?.id==="adminBillingReminderModal")closeAdminBillingReminder()});
+document.addEventListener("keydown",event=>{if(event.key==="Escape")closeAdminBillingReminder()});
+
 function setActivePanel(panelId){document.querySelectorAll(".admin-panel").forEach(p=>p.classList.toggle("hidden",p.id!==panelId));document.querySelectorAll("#adminTabs .tab-btn").forEach(b=>b.classList.toggle("active",b.dataset.panel===panelId));if(panelId==="resultsPanel"||panelId==="reportPanel"||panelId==="broadsheetPanel")refreshSelectors();if(panelId==="teachersPanel")loadTeacherManagement();if(panelId==="adminWebsitePanel")loadAdminWebsiteSummary();if(panelId==="billingPreferencesPanel")loadSchoolBillingPreferences()}
 document.querySelectorAll("#adminTabs .tab-btn").forEach(b=>b.addEventListener("click",()=>setActivePanel(b.dataset.panel)));
 $("refreshSchoolSectionsButton")?.addEventListener("click",loadSchoolData);
