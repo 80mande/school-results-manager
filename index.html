@@ -2163,7 +2163,7 @@ tbody tr:hover{background:#f2f7ff!important}
 "use strict";
 const SUPABASE_URL="https://dukqweogkftgvbrhzjkk.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_7yIKAC07tFFzijxPTtzShg_HB96TFQi";
-let supabaseClient=null,currentSchools=[],currentSchoolSubscriptions=[],currentBillingInvoices=[],currentBillingPayments=[],currentBillingNotifications=[],currentSchoolBillingInvoices=[],currentSchoolBillingPayments=[],currentSchoolBillingPaymentSettings=null,currentSchoolAdmins=[],currentSchoolWebsites=[],currentWebsiteSubscriptions=[],selectedWebsiteSubscriptionId="",currentUser=null,currentProfile=null,currentSchoolId=null,loadingSchools=false;
+let supabaseClient=null,currentSchools=[],currentSchoolSubscriptions=[],currentBillingInvoices=[],currentBillingPayments=[],currentBillingNotifications=[],currentSchoolBillingInvoices=[],currentSchoolBillingPayments=[],currentSchoolBillingPaymentSettings=null,currentSchoolAdmins=[],currentSchoolWebsites=[],currentWebsiteSubscriptions=[],selectedWebsiteSubscriptionId="",currentUser=null,currentProfile=null,currentSchoolId=null,loadingSchools=false,reportAccessAllowed=null;
 let currentPublicSchoolWebsite=null,schoolPortalContext=null,ownerLoginMode=false;
 let classesData=[],subjectsData=[],studentsData=[],resultsData=[],classSubjectsData=[],schoolSectionsData=[];
 let currentSectionId="";
@@ -2443,7 +2443,7 @@ $("forgotPasswordButton").addEventListener("click",async()=>{
 });
 
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();if(!supabaseClient){setNotice($("loginMessage"),"EduRecord is still connecting. Please wait and try again.","error");return}const b=$("loginButton");b.disabled=true;b.textContent="Signing in...";hideNotice($("loginMessage"));try{const {data,error}=await supabaseClient.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});if(error)throw error;await verifyCurrentUser(data.user)}catch(err){console.error(err);setNotice($("loginMessage"),err.message||"Login failed. Please try again.","error")}finally{b.disabled=false;b.textContent="Login"}});
-async function logout(){if(!supabaseClient)return;try{const {error}=await supabaseClient.auth.signOut();if(error)throw error;currentUser=null;currentProfile=null;currentSchoolId=null;clearUser();$("loginForm").reset();if(ownerLoginMode)showLogin();else if(schoolPortalContext&&currentPublicSchoolWebsite)returnToSchoolWebsite();else showHome()}catch(e){alert("Could not sign out: "+e.message)}}
+async function logout(){if(!supabaseClient)return;try{const {error}=await supabaseClient.auth.signOut();if(error)throw error;currentUser=null;currentProfile=null;currentSchoolId=null;reportAccessAllowed=null;clearUser();$("loginForm").reset();if(ownerLoginMode)showLogin();else if(schoolPortalContext&&currentPublicSchoolWebsite)returnToSchoolWebsite();else showHome()}catch(e){alert("Could not sign out: "+e.message)}}
 async function loadSchools(){if(!currentUser||loadingSchools)return;loadingSchools=true;setNotice($("schoolListMessage"),"Loading registered schools...","info");try{const {data,error}=await supabaseClient.rpc("owner_school_summary");if(error)throw error;currentSchools=Array.isArray(data)?data:[];$("adminSchool").innerHTML='<option value="">Select a school</option>'+currentSchools.filter(s=>s.is_active).map(s=>`<option value="${escapeHtml(s.id)}">${escapeHtml(s.school_name)} (${escapeHtml(s.school_code)})</option>`).join("");$("totalSchools").textContent=currentSchools.length;$("activeSchools").textContent=currentSchools.filter(s=>s.is_active).length;$("inactiveSchools").textContent=currentSchools.filter(s=>!s.is_active).length;renderSchools();await loadOwnerWebsites();await loadOwnerSchoolSubscriptions();await loadSchoolAdmins();hideNotice($("schoolListMessage"));hideNotice($("dashboardMessage"))}catch(e){console.error(e);setNotice($("schoolListMessage"),"Could not load school summaries. Run the EduRecord owner-dashboard SQL update in Supabase, then refresh. Details: "+e.message,"error")}finally{loadingSchools=false}}
 function formatOwnerSubscriptionDate(value){if(!value)return "—";const date=new Date(value);if(Number.isNaN(date.getTime()))return "—";return date.toLocaleDateString("en-NG",{day:"2-digit",month:"short",year:"numeric",timeZone:"Africa/Lagos"})}
 function ownerSubscriptionStatusLabel(value){return ({trial:"Free trial",active:"Active",past_due:"Past due",overdue:"Overdue",suspended:"Suspended",cancelled:"Cancelled",expired:"Expired",pending:"Pending"})[String(value||"").toLowerCase()]||String(value||"Not set")}
@@ -3190,6 +3190,26 @@ async function waitForReportImages(container){
   return new Promise(resolve=>{img.addEventListener("load",resolve,{once:true});img.addEventListener("error",resolve,{once:true});setTimeout(resolve,5000)});
  }));
 }
+async function ensureAdministratorReportAccess(){
+ if(currentProfile?.role!=="school_admin"||!currentSchoolId||!supabaseClient){
+  reportAccessAllowed=false;
+  throw new Error("Please sign in with your school administrator account to access report cards.");
+ }
+ try{
+  const {data,error}=await supabaseClient.rpc("edurecord_school_subscription_allows_report_access",{p_school_id:currentSchoolId});
+  if(error)throw error;
+  reportAccessAllowed=data===true;
+  if(!reportAccessAllowed){
+   throw new Error("Report cards are temporarily unavailable because your school has an outstanding invoice. Please pay the invoice to restore report access.");
+  }
+  return true;
+ }catch(error){
+  reportAccessAllowed=false;
+  if(error?.message&&/outstanding invoice/.test(error.message))throw error;
+  console.error("Report access check failed:",error);
+  throw new Error("We couldn't verify report-card access right now. Please check your connection and try again.");
+ }
+}
 function reportGradingScaleMarkup(){
  const rows=(Array.isArray(schoolGradeScale)?schoolGradeScale:[]).slice().sort((a,b)=>Number(b.min)-Number(a.min));
  if(!rows.length)return "";
@@ -3233,8 +3253,8 @@ function closeAdministratorReportView(){
 $("reportOutputBackButton").addEventListener("click",closeAdministratorReportView);
 $("reportOutputPrintButton").addEventListener("click",()=>printReport("reportOutput"));
 $("adminPrintReportButton").addEventListener("click",()=>printReport("reportOutput"));
-$("viewReportButton").addEventListener("click",async()=>{try{await loadReportSchoolBranding();const student=studentsData.find(s=>s.id===$("reportStudent").value),year=$("reportYear").value.trim(),term=$("reportTerm").value;if(!selectedReportClassId||!student||student.class_id!==selectedReportClassId||!year||!term)throw new Error("Select a class, student, academic year and term.");const html=buildStudentReportCard(student,year,term);$("reportOutput").innerHTML=html;await waitForReportImages($("reportOutput"));$("reportOutput").classList.remove("hidden");$("adminPrintReportButton").disabled=false;hideNotice($("reportMessage"));openAdministratorReportView()}catch(e){$("reportOutput").classList.add("hidden");setNotice($("reportMessage"),e.message,"error")}});
-$("batchReportButton").addEventListener("click",async()=>{try{await loadReportSchoolBranding();const classId=selectedReportClassId,year=$("reportYear").value.trim(),term=$("reportTerm").value;if(!classId||!year||!term)throw new Error("Select a class, academic year and term.");const classStudents=studentsData.filter(s=>s.is_active&&s.class_id===classId).sort((a,b)=>a.full_name.localeCompare(b.full_name));if(!classStudents.length)throw new Error("There are no active students in this class.");const cards=classStudents.map(st=>buildStudentReportCard(st,year,term));$("reportOutput").innerHTML=cards.join("");await waitForReportImages($("reportOutput"));$("reportOutput").classList.remove("hidden");$("adminPrintReportButton").disabled=false;setNotice($("reportMessage"),`Prepared ${cards.length} report card(s). Each student gets one A4 page. All students are ranked. Missing registered-subject marks count as zero and are clearly marked.`,"success");openAdministratorReportView()}catch(e){$("reportOutput").classList.add("hidden");setNotice($("reportMessage"),e.message,"error")} });
+$("viewReportButton").addEventListener("click",async()=>{try{await ensureAdministratorReportAccess();await loadReportSchoolBranding();const student=studentsData.find(s=>s.id===$("reportStudent").value),year=$("reportYear").value.trim(),term=$("reportTerm").value;if(!selectedReportClassId||!student||student.class_id!==selectedReportClassId||!year||!term)throw new Error("Select a class, student, academic year and term.");const html=buildStudentReportCard(student,year,term);$("reportOutput").innerHTML=html;await waitForReportImages($("reportOutput"));$("reportOutput").classList.remove("hidden");$("adminPrintReportButton").disabled=false;hideNotice($("reportMessage"));openAdministratorReportView()}catch(e){$("reportOutput").classList.add("hidden");setNotice($("reportMessage"),e.message,"error")}});
+$("batchReportButton").addEventListener("click",async()=>{try{await ensureAdministratorReportAccess();await loadReportSchoolBranding();const classId=selectedReportClassId,year=$("reportYear").value.trim(),term=$("reportTerm").value;if(!classId||!year||!term)throw new Error("Select a class, academic year and term.");const classStudents=studentsData.filter(s=>s.is_active&&s.class_id===classId).sort((a,b)=>a.full_name.localeCompare(b.full_name));if(!classStudents.length)throw new Error("There are no active students in this class.");const cards=classStudents.map(st=>buildStudentReportCard(st,year,term));$("reportOutput").innerHTML=cards.join("");await waitForReportImages($("reportOutput"));$("reportOutput").classList.remove("hidden");$("adminPrintReportButton").disabled=false;setNotice($("reportMessage"),`Prepared ${cards.length} report card(s). Each student gets one A4 page. All students are ranked. Missing registered-subject marks count as zero and are clearly marked.`,"success");openAdministratorReportView()}catch(e){$("reportOutput").classList.add("hidden");setNotice($("reportMessage"),e.message,"error")} });
 $("viewBroadsheetButton").addEventListener("click",async()=>{const b=$("viewBroadsheetButton");b.disabled=true;try{
  const classId=selectedBroadsheetClassId,year=$("broadsheetYear").value.trim(),term=$("broadsheetTerm").value,rankBy=$("rankBy").value;
  if(!classId||!year||!term)throw new Error("Select a class, academic year and term.");
@@ -3281,6 +3301,13 @@ $("teacherCompleteSubmissionButton").addEventListener("click",async()=>{const b=
 ["teacherAcademicYear","teacherResultTerm"].forEach(id=>$(id).addEventListener("change",updateTeacherSubmissionProgress));
 $("teacherResultForm").addEventListener("submit",async e=>{e.preventDefault();const b=$("teacherSaveResultButton");b.disabled=true;try{const assignment=teacherAssignmentsData.find(a=>a.id===$("teacherResultAssignment").value),student=teacherStudentsData.find(st=>st.id===$("teacherResultStudent").value),academic_year=$("teacherAcademicYear").value.trim(),term=$("teacherResultTerm").value,ca_score=Number($("teacherCaScore").value),ca2_score=Number($("teacherCa2Score").value),ca3_score=scoreSettings.ca_count===3?Number($("teacherCa3Score").value):0,exam_score=Number($("teacherExamScore").value);if(!assignment||!student||student.class_id!==assignment.class_id||!academic_year||!term)throw new Error("Choose an assigned class/subject and a student from that class, then complete year and term.");const checks=[[ca_score,scoreSettings.component1_max,scoreSettings.component1_label],[ca2_score,scoreSettings.component2_max,scoreSettings.component2_label],...(scoreSettings.ca_count===3?[[ca3_score,scoreSettings.component3_max,scoreSettings.component3_label]]:[]),[exam_score,scoreSettings.ca_count===3?scoreSettings.component4_max:scoreSettings.component3_max,scoreSettings.ca_count===3?scoreSettings.component4_label:scoreSettings.component3_label]];for(const [v,max,label] of checks)if(!Number.isFinite(v)||v<0||v>max)throw new Error(label+" must be between 0 and "+max+".");const payload={ca_score,ca2_score,ca3_score,exam_score};const existing=teacherResultsData.find(r=>r.student_id===student.id&&r.subject_id===assignment.subject_id&&r.academic_year===academic_year&&r.term===term);let response;if(existing){if(!confirm("A result already exists for this student, subject, year and term. Update it?"))return;response=await supabaseClient.from("results").update(payload).eq("id",existing.id).eq("school_id",currentSchoolId)}else{response=await supabaseClient.from("results").insert([{school_id:currentSchoolId,student_id:student.id,subject_id:assignment.subject_id,academic_year,term,...payload}])}if(response.error)throw response.error;setNotice($("teacherResultsMessage"),existing?"Result updated successfully.":"Result saved successfully.","success");await loadTeacherResults();clearTeacherScoreInputs();await updateTeacherSubmissionProgress()}catch(e){console.error(e);setNotice($("teacherResultsMessage"),e.message||"Could not save result.","error")}finally{b.disabled=false}});
 function printReport(elementId) {
+  // The report-access check is completed before report generation. Keep this
+  // final synchronous guard so window.print() remains inside the user action,
+  // including on Android browsers.
+  if(elementId==="reportOutput"&&currentProfile?.role==="school_admin"&&reportAccessAllowed!==true){
+    alert("Report-card access has not been confirmed. Please generate the report again and try printing.");
+    return false;
+  }
   const target = $(elementId);
 
   if (!target || target.classList.contains("hidden") || !target.innerHTML.trim()) {
