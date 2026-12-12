@@ -627,7 +627,7 @@ table{background:#fff}th{background:#f0f4fa;color:#405a7b;border-bottom:1px soli
 .website-editor-section{border-top:1px solid var(--border);margin-top:20px;padding-top:18px}.website-editor-section h3{margin:0 0 5px}.website-image-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:12px}.website-image-field{min-width:0;border:1px solid var(--border);border-radius:12px;padding:14px;background:#fbfdff}.website-image-field.full-width{grid-column:1/-1}.website-image-field input[type=file]{background:#fff;font-size:13px}.website-image-preview{display:block;max-width:180px;max-height:150px;object-fit:contain;margin-top:12px;border:1px solid var(--border);border-radius:8px;background:#fff;padding:5px}.website-image-preview.wide{width:100%;max-width:100%;height:170px;object-fit:cover}.website-gallery-preview{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:9px;margin-top:12px}.website-gallery-preview img{width:100%;height:95px;object-fit:cover;border-radius:8px;border:1px solid var(--border);background:#fff;padding:3px}.website-gallery-item{min-width:0;border:1px solid var(--border);border-radius:10px;padding:7px;background:#fff;display:flex;flex-direction:column}@media(max-width:700px){.website-image-grid{grid-template-columns:1fr}.website-image-field.full-width{grid-column:auto}}
 
 /* Administrator-only subscription reminders */
-.admin-billing-banner{display:none;position:sticky;top:0;z-index:1000;margin:0 0 18px;padding:13px 16px;border:1px solid #bfdbfe;border-left:5px solid #2563eb;border-radius:0 0 12px 12px;background:#eff6ff;color:#1e3a8a;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;box-shadow:0 5px 16px rgba(15,23,42,.09)}
+.admin-billing-banner{display:none;position:fixed;top:0;left:0;right:0;width:100%;z-index:100000;margin:0 0 18px;padding:13px 16px;border:1px solid #bfdbfe;border-left:5px solid #2563eb;border-radius:0 0 12px 12px;background:#eff6ff;color:#1e3a8a;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;box-shadow:0 5px 16px rgba(15,23,42,.09)}
 .admin-billing-banner.show{display:flex}
 .admin-billing-banner.warning{border-color:#fcd34d;border-left-color:#d97706;background:#fffbeb;color:#92400e}
 .admin-billing-banner.urgent{border-color:#fca5a5;border-left-color:#dc2626;background:#fef2f2;color:#991b1b}
@@ -2640,7 +2640,7 @@ function showAdminBillingReminder(info){
  if(info.detail){detail.textContent=info.detail;detail.classList.remove("hidden")}else{detail.textContent="";detail.classList.add("hidden")}
  modal.dataset.reminderKey=info.key;modal.classList.add("show");
 }
-function setAdminBillingBanner(title,message,tone="normal"){const banner=$("adminBillingReminderBanner");if(!banner)return;if(!message){banner.classList.remove("show","warning","urgent");return}$("adminBillingReminderBannerTitle").textContent=title;$("adminBillingReminderBannerText").textContent=message;banner.classList.remove("warning","urgent");if(tone==="warning"||tone==="urgent")banner.classList.add(tone);banner.classList.add("show")}
+function setAdminBillingBanner(title,message,tone="normal"){const banner=$("adminBillingReminderBanner");if(!banner)return;/* Keep the administrator reminder outside dashboard/main scrolling and clipping containers. */if(banner.parentElement!==document.body)document.body.appendChild(banner);banner.style.position="fixed";banner.style.top="0";banner.style.left="0";banner.style.right="0";banner.style.width="100%";banner.style.maxWidth="none";banner.style.margin="0";banner.style.borderRadius="0 0 12px 12px";banner.style.zIndex="100000";if(!message){banner.classList.remove("show","warning","urgent");return}$("adminBillingReminderBannerTitle").textContent=title;$("adminBillingReminderBannerText").textContent=message;banner.classList.remove("warning","urgent");if(tone==="warning"||tone==="urgent")banner.classList.add(tone);banner.classList.add("show")}
 async function loadAdministratorBillingReminder(){
  if(!supabaseClient||!currentUser||currentProfile?.role!=="school_admin"||!currentSchoolId)return;
  const modal=$("adminBillingReminderModal");if(modal)modal.classList.remove("show");setAdminBillingBanner("","");
@@ -3090,28 +3090,6 @@ async function generateClassStudentAccessList(){
   }
 }
 
-</style>
-
-<style id="edurecord-admin-billing-fixed-banner-fix">
-/* Keep the School Administrator's trial reminder visible while the dashboard scrolls. */
-#schoolAdminPage #adminBillingReminderBanner {
-  position: fixed !important;
-  top: 84px !important;
-  left: 50% !important;
-  transform: translateX(-50%) !important;
-  width: min(1150px, calc(100vw - 32px)) !important;
-  max-width: calc(100vw - 32px) !important;
-  box-sizing: border-box !important;
-  z-index: 10020 !important;
-}
-@media (max-width: 700px) {
-  #schoolAdminPage #adminBillingReminderBanner {
-    top: 76px !important;
-    width: calc(100vw - 20px) !important;
-    max-width: calc(100vw - 20px) !important;
-    padding: 11px 12px !important;
-  }
-}
 </style>
 </head><body><main class="sheet">${cards}</main><div class="print-actions"><button onclick="window.print()">Print / Save as PDF</button></div><script>window.addEventListener('load',async()=>{const images=[...document.images];await Promise.all(images.map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.onload=resolve;img.onerror=resolve})));setTimeout(()=>window.print(),300)});<\/script></body></html>`;
   printWindow.document.open();printWindow.document.write(doc);printWindow.document.close();
