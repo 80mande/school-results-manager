@@ -5609,7 +5609,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--royal);box-shadow:0 0
       var sumHtml = A.length ? '<section class="dh-sum dh-in">' + ring(termSet ? pctAll : 0, termSet && pctAll === 100) + '<div class="txt"><div class="big">' + (termSet ? plural(subDone, "class sheet", "class sheets") + " of " + A.length + " submitted" : "Choose a term to see progress") + '</div><div class="small">' + (termSet ? scoredAll + " of " + allSlots + " scores entered" : "Set the year and term below") + "</div></div></section>" : "";
       var tiles = '<div class="dh-tiles">' +
         tile({ icon: "edit", title: "Score a class", meta: "Enter or update scores for your assigned class", attr: 'data-scroll="grid"' }) + "</div>";
-      var h = host("teacherHome", welcome ? welcome.parentNode : page, welcome ? welcome.nextSibling : null, "dh-teacher");
+      var h = host("teacherHome", page, page.firstChild, "dh-teacher"); if (h.parentNode !== page || h !== page.firstChild) page.insertBefore(h, page.firstChild);
       put(h,
         teacherHello(name, schoolName, today(), termSet ? chip(esc(term) + " \u00b7 " + esc(year), "brass") : chip("Awaiting current term", "warn")) +
         sumHtml +
@@ -6296,6 +6296,26 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 }
 
 /* The welcome panels replace the old dashboard title strips. Sign out remains in the account menu only. */
+/* Welcome-banner contrast and placement corrections. */
+#schoolAdminPage #adminHome .dh-hello{
+  background:linear-gradient(118deg,#0b2148 0%,#123d83 62%,#2865c7 100%)!important;
+  color:#fff!important;border:1px solid #1b447f!important;
+  box-shadow:0 15px 34px rgba(13,44,99,.18)!important;
+  padding:22px 24px!important;margin:0 0 16px!important;
+}
+#schoolAdminPage #adminHome .dh-hello h2{color:#fff!important}
+#schoolAdminPage #adminHome .dh-hello p{color:#e0eaff!important}
+#schoolAdminPage #adminHome .dh-hello .dh-pills>*{
+  color:#fff!important;background:rgba(255,255,255,.14)!important;
+  border-color:rgba(255,255,255,.28)!important;
+}
+#teacherDashboardPage #teacherHome .er-teacher-welcome{
+  background:radial-gradient(circle at 88% 12%,rgba(126,174,255,.28),transparent 28%),linear-gradient(118deg,#0b2148 0%,#123d83 62%,#2865c7 100%)!important;
+  color:#fff!important;
+}
+#teacherDashboardPage #teacherHome .er-teacher-welcome h2{color:#fff!important}
+#teacherDashboardPage #teacherHome .er-teacher-welcome p{color:#e0eaff!important}
+
 #schoolAdminPage>.section-title,#teacherDashboardPage>.section-title{display:none!important}
 #teacherDashboardPage .er-teacher-welcome{position:relative;display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:164px;margin:0 0 18px;padding:25px 29px;overflow:hidden;border:1px solid #1b447f;border-radius:20px;background:radial-gradient(circle at 88% 12%,rgba(126,174,255,.28),transparent 28%),linear-gradient(118deg,#0b2148 0%,#123d83 62%,#2865c7 100%);box-shadow:0 15px 34px rgba(13,44,99,.18);color:#fff}
 #teacherDashboardPage .er-teacher-welcome .er-welcome-copy,#teacherDashboardPage .er-teacher-welcome .er-welcome-side{position:relative;z-index:2}
