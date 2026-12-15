@@ -5574,7 +5574,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--royal);box-shadow:0 0
         var status = !termSet ? chip("Set the term", "") : isGranted ? chip("Reopening approved", "info") : isSub ? chip(reopening[key] === "pending" ? "Request pending" : "Submitted", "ok") : scored === 0 ? chip("Not started", "bad") : scored >= stu.length ? chip("Ready to submit", "info") : chip("In progress", "warn");
         return { isSub: isSub, scored: scored, n: stu.length, html: '<article class="dh-ac dh-in"><div class="top"><div><h4>' + esc(cls.class_name || "Class") + '</h4><div class="sub">' + esc(sub.subject_name || "Subject") + "</div></div>" + status + "</div>" +
           (termSet ? '<div class="meter"><span>' + scored + " of " + stu.length + ' scored</span><span>' + Math.round(pct) + '%</span></div><div class="dh-bar' + (isSub || pct === 100 ? " ok" : "") + '"><i style="width:' + pct + '%"></i></div>' : '<div class="meter"><span>' + plural(stu.length, "student") + "</span><span></span></div>") +
-          '<div class="btnrow"><button type="button" class="btn" data-continue="' + esc(a.id) + '">' + (isGranted ? "Continue correcting" : isSub ? "View sheet" : scored ? "Continue scoring" : "Start scoring") + "</button></div></article>" };
+          '<div class="btnrow"><button type="button" class="btn" data-continue="' + esc(a.id) + '">' + (isGranted ? "Continue correcting" : isSub ? "View / request correction" : scored ? "Continue scoring" : "Start scoring") + "</button></div></article>" };
       });
       var subDone = cards.filter(function (c) { return c.isSub; }).length;
       var scoredAll = cards.reduce(function (n, c) { return n + c.scored; }, 0), allSlots = cards.reduce(function (n, c) { return n + c.n; }, 0), pctAll = allSlots ? scoredAll / allSlots * 100 : 0;
@@ -5583,12 +5583,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--royal);box-shadow:0 0
       var termHtml = '<div class="dh-term"><input id="dhYear" maxlength="20" placeholder="Year, e.g. 2026/2027" value="' + esc(year) + '" aria-label="Academic year"><select id="dhTerm" aria-label="Term"><option value="">Term</option>' + ["First Term", "Second Term", "Third Term"].map(function (t) { return "<option" + (t === term ? " selected" : "") + ">" + t + "</option>"; }).join("") + "</select></div>";
       var sumHtml = A.length ? '<section class="dh-sum dh-in">' + ring(termSet ? pctAll : 0, termSet && pctAll === 100) + '<div class="txt"><div class="big">' + (termSet ? plural(subDone, "class sheet", "class sheets") + " of " + A.length + " submitted" : "Choose a term to see progress") + '</div><div class="small">' + (termSet ? scoredAll + " of " + allSlots + " scores entered" : "Set the year and term below") + "</div></div></section>" : "";
       var tiles = '<div class="dh-tiles">' +
-        tile({ icon: "edit", title: "Score a class", meta: "Whole class on one screen", attr: 'data-scroll="grid"' }) +
-        tile({ icon: "user", title: "Enter one student", meta: "Single result form", attr: 'data-scroll="form"' }) + "</div>";
+        tile({ icon: "edit", title: "Score a class", meta: "Enter or update scores for your assigned class", attr: 'data-scroll="grid"' }) + "</div>";
       var h = host("teacherHome", welcome ? welcome.parentNode : page, welcome ? welcome.nextSibling : null, "dh-teacher");
       put(h,
         hello(greeting() + (name ? ", " + esc(name) : ""), esc(schoolName || "Your school") + (today() ? " \u00b7 " + today() : ""), termSet ? chip(esc(term) + " \u00b7 " + esc(year), "brass") : chip("Choose a term", "warn")) +
-        sumHtml + card("Showing progress for", "", termHtml) +
+        sumHtml +
         (A.length ? '<div class="dh-assign">' + cards.map(function (c) { return c.html; }).join("") + "</div>" : card("My assignments", "", empty("No classes assigned yet", "Ask your administrator to assign you to a class and subject."))) +
         tiles +
         fold("dhTeacherAn", '<span class="ft">My class analytics</span>', '<div class="dh-an"><div class="spin">Loading\u2026</div></div>', { an: "teacher" }));
@@ -5703,8 +5702,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--royal);box-shadow:0 0
         });
       });
     } else {
-      rows += row({ icon: "edit", title: "Class score sheet", sub: "Score a whole class at once", act: 'data-scroll="grid" data-close="1"' }) +
-        row({ icon: "user", title: "Enter one student", sub: "Single result form", act: 'data-scroll="form" data-close="1"' }) +
+      rows += row({ icon: "edit", title: "Class score sheet", sub: "Enter or update scores for your assigned class", act: 'data-scroll="grid" data-close="1"' }) +
         row({ icon: "school", title: "My classes", sub: "Progress for every class and subject", act: 'data-scroll="classes" data-close="1"' });
     }
     rows += row({ icon: "out", title: "Sign out", act: 'data-signout="1" data-close="1"' });
@@ -5818,6 +5816,16 @@ input:focus,select:focus,textarea:focus{border-color:var(--royal);box-shadow:0 0
 .er-teacher-summary>div{padding:14px;border:1px solid #e0e8f3;border-radius:12px;background:#fff;min-width:0}
 .er-teacher-summary b{display:block;font-size:22px;color:#173765}.er-teacher-summary span{font-size:12px;color:#68778d}
 @media(max-width:480px){.er-teacher-summary{gap:7px}.er-teacher-summary>div{padding:11px 9px}.er-teacher-summary b{font-size:19px}.er-current-term{align-items:flex-start}}
+
+/* Teacher workflow: summary-led navigation; class score sheet is the only score-entry route. */
+#teacherDashboardPage #teacherResultForm{display:none!important}
+#teacherDashboardPage .er-teacher-summary>button{appearance:none;text-align:left;font:inherit;cursor:pointer;border:1px solid #e0e8f3;border-radius:12px;background:#fff;padding:14px;min-width:0;color:inherit;transition:border-color .15s,box-shadow .15s,transform .15s}
+#teacherDashboardPage .er-teacher-summary>button:hover,#teacherDashboardPage .er-teacher-summary>button:focus-visible{border-color:#7da5e8;box-shadow:0 4px 14px rgba(23,70,162,.12);outline:none}
+#teacherDashboardPage .er-teacher-summary>button[aria-pressed="true"]{border-color:#1746a2;background:#f1f6ff;box-shadow:inset 0 0 0 1px #1746a2}
+#teacherDashboardPage .er-teacher-summary>button span{display:block}
+#teacherDashboardPage .er-summary-filter-note{font-size:12px;color:#64748b;margin:0 0 9px}
+#teacherDashboardPage .dh-ac[hidden]{display:none!important}
+.er-h .er-search,.er-h #erBell{display:none!important}
 </style>
 <script id="edurecord-shared-academic-term-enforcement-ui">
 (function(){
@@ -5843,16 +5851,32 @@ input:focus,select:focus,textarea:focus{border-color:var(--royal);box-shadow:0 0
   var year=active?active.session_name:'',term=active?active.term_name:'';
   ['teacherAcademicYear','sgYear','dhYear'].forEach(function(id){var e=$(id);if(!e)return;e.value=year;e.readOnly=true;e.setAttribute('readonly','readonly');e.setAttribute('aria-readonly','true');e.disabled=false;e.title='Selected by your school administrator';});
   ['teacherResultTerm','sgTerm','dhTerm'].forEach(function(id){var e=$(id);if(!e)return;e.value=term;e.disabled=true;e.setAttribute('aria-label','Term selected by school administrator');});
-  var form=$('teacherResultForm');if(form){var y=$('teacherAcademicYear'),t=$('teacherResultTerm');if(y)y.value=year;if(t)t.value=term;}
+  var form=$('teacherResultForm');if(form){var y=$('teacherAcademicYear'),t=$('teacherResultTerm');if(y)y.value=year;if(t)t.value=term;var legacyCard=form.closest('.card');if(legacyCard)legacyCard.style.display='none';}
   var grid=$('sgYear'),gt=$('sgTerm');if(grid)grid.value=year;if(gt)gt.value=term;
   var home=$('teacherHome');if(home){var old=$('erTeacherPeriod');if(!old){old=document.createElement('div');old.id='erTeacherPeriod';old.className='er-readonly-period';home.insertBefore(old,home.firstChild)}old.innerHTML='<span>ACTIVE ACADEMIC PERIOD</span><strong>'+esc(periodText())+'</strong>'+(active?'':'<span>Ask your administrator to select the current term.</span>');
-   var cards=home.querySelectorAll('.dh-ac');if(cards.length){var total=cards.length,submitted=0;cards.forEach(function(c){var st=(c.innerText||'').toLowerCase();if(/submitted/.test(st)&&!/request pending/.test(st))submitted++;});var sum=home.querySelector('.er-teacher-summary');if(!sum){sum=document.createElement('div');sum.className='er-teacher-summary';old.after(sum)}sum.innerHTML='<div><b>'+total+'</b><span>Assigned subjects</span></div><div><b>'+submitted+'</b><span>Submitted</span></div><div><b>'+Math.max(0,total-submitted)+'</b><span>Pending</span></div>';var assignments=home.querySelector('.dh-assign');if(assignments){var listFold=foldTeacherSection(assignments,'erTeacherAssignmentsFold','My assigned subjects · '+total);var title=listFold&&listFold.querySelector('summary span');if(title)title.textContent='My assigned subjects · '+total;}}
+   var cards=home.querySelectorAll('.dh-ac');if(cards.length){var total=cards.length,submitted=0;cards.forEach(function(c){var st=(c.innerText||'').toLowerCase();if(/submitted|request pending|reopening approved/.test(st))submitted++;});var sum=home.querySelector('.er-teacher-summary');if(!sum){sum=document.createElement('div');sum.className='er-teacher-summary';old.after(sum)}sum.innerHTML='<button type="button" data-er-summary-filter="all" aria-pressed="true"><b>'+total+'</b><span>My Assigned Subjects</span></button><button type="button" data-er-summary-filter="submitted" aria-pressed="false"><b>'+submitted+'</b><span>Submitted</span></button><button type="button" data-er-summary-filter="pending" aria-pressed="false"><b>'+Math.max(0,total-submitted)+'</b><span>Pending</span></button>';var assignments=home.querySelector('.dh-assign');if(assignments){var listFold=foldTeacherSection(assignments,'erTeacherAssignmentsFold','My assigned subjects · '+total);var title=listFold&&listFold.querySelector('summary span');if(title)title.textContent='My assigned subjects · '+total;applySummaryFilter('all',false);}}
   }
   var scoreGrid=$('scoreGridCard');if(scoreGrid){var gridFold=foldTeacherSection(scoreGrid,'erTeacherScoreGridFold','Class score sheet');if(gridFold){var hint=gridFold.querySelector('.er-fold-hint');if(hint)hint.textContent='Open to enter class scores';}}
-  var oneStudent=$('teacherResultForm');if(oneStudent){var oneCard=oneStudent.closest('.card');if(oneCard&&!oneCard.hidden){var oneFold=foldTeacherSection(oneCard,'erTeacherSingleResultFold','Enter one student result');if(oneFold){var hint2=oneFold.querySelector('.er-fold-hint');if(hint2)hint2.textContent='Open to enter an individual score';}}}
   if(!active){['teacherSaveResultButton','sgLoad','teacherCompleteSubmissionButton','sgComplete'].forEach(function(id){var b=$(id);if(b)b.disabled=true;});}
   else {['teacherSaveResultButton','sgLoad','teacherCompleteSubmissionButton','sgComplete'].forEach(function(id){var b=$(id);if(b)b.disabled=false;});}
  }
+ function applySummaryFilter(filter,scroll){
+  var home=$('teacherHome');if(!home)return;
+  var fold=$('erTeacherAssignmentsFold'),list=home.querySelector('.dh-assign');
+  if(fold)fold.open=true;
+  var cards=list?Array.prototype.slice.call(list.querySelectorAll('.dh-ac')):[];
+  cards.forEach(function(card){
+   var status=(card.querySelector('.top')||card).innerText.toLowerCase();
+   var isSubmitted=/submitted|request pending|reopening approved/.test(status);
+   card.hidden=filter==='submitted'?!isSubmitted:filter==='pending'?isSubmitted:false;
+  });
+  home.querySelectorAll('[data-er-summary-filter]').forEach(function(btn){var on=btn.getAttribute('data-er-summary-filter')===filter;btn.setAttribute('aria-pressed',on?'true':'false')});
+  var note=$('erTeacherFilterNote');
+  if(!note&&list){note=document.createElement('p');note.id='erTeacherFilterNote';note.className='er-summary-filter-note';list.parentNode.insertBefore(note,list)}
+  if(note)note.textContent=filter==='submitted'?'Showing submitted subjects. Open a subject to view its score sheet or request a correction.':filter==='pending'?'Showing subjects that still need scores or submission. Open a subject to enter scores.':'Showing all your assigned subjects.';
+  if(scroll&&fold){fold.scrollIntoView({behavior:'smooth',block:'start'});}
+ }
+ document.addEventListener('click',function(e){var btn=e.target.closest&&e.target.closest('[data-er-summary-filter]');if(!btn)return;applySummaryFilter(btn.getAttribute('data-er-summary-filter'),true)});
  async function refreshTeacher(){if(busy)return;busy=true;try{await loadCurrent();applyTeacher();}catch(e){console.warn('Could not load school current academic term',e);var m=$('teacherDashboardMessage');if(m){m.textContent='Could not load the academic period selected by your administrator. Please refresh or contact your administrator.';m.classList.remove('hidden');}}finally{busy=false}}
  async function setupAdmin(){
   var root=$('adminHome');
@@ -6079,7 +6103,7 @@ function build(){
  document.body.insertBefore(a,document.body.firstChild);
  var s=document.createElement('div');s.id='erScrim';s.onclick=function(){document.body.classList.remove('er-drawer')};document.body.insertBefore(s,a);
  var bar=document.querySelector('header.topbar');var h=document.createElement('div');h.className='er-h';
- h.innerHTML='<button type="button" class="er-icon-btn" id="erMenuBtn" aria-label="Toggle navigation">'+svg('menu')+'</button><div class="er-crumbs" id="erCrumbs"></div><div class="er-term" id="erTerm" title="Academic term">'+svg('cal')+'<span id="erTermTxt">Academic term</span></div><label class="er-search"><span class="sr-only" style="position:absolute;left:-9999px">Search</span><input id="erSearch" type="search" placeholder="Search…" autocomplete="off"></label><button type="button" class="er-icon-btn" id="erBell" aria-label="Notifications">'+svg('bell')+'<i class="er-badge" id="erBadge" hidden></i></button><div class="er-prof"><button type="button" id="erProfBtn" aria-haspopup="menu"><span class="er-av" id="erAv">ER</span><span class="nm" id="erNm">Account</span></button><div class="er-menu" id="erMenu" role="menu"><div id="erMenuWho"></div><button type="button" role="menuitem" id="erOut">Sign Out</button></div></div>';
+ h.innerHTML='<button type="button" class="er-icon-btn" id="erMenuBtn" aria-label="Toggle navigation">'+svg('menu')+'</button><div class="er-crumbs" id="erCrumbs"></div><div class="er-term" id="erTerm" title="Academic term">'+svg('cal')+'<span id="erTermTxt">Academic term</span></div><div class="er-prof"><button type="button" id="erProfBtn" aria-haspopup="menu"><span class="er-av" id="erAv">ER</span><span class="nm" id="erNm">Account</span></button><div class="er-menu" id="erMenu" role="menu"><div id="erMenuWho"></div><button type="button" role="menuitem" id="erOut">Sign Out</button></div></div>';
  bar.appendChild(h);
  $('erMenuBtn').onclick=function(){if(window.matchMedia('(max-width:980px)').matches)document.body.classList.toggle('er-drawer');else{document.body.classList.toggle('er-collapsed');try{localStorage.setItem('er_sb',document.body.classList.contains('er-collapsed')?'1':'0')}catch(e){}}};
  try{if(localStorage.getItem('er_sb')==='1')document.body.classList.add('er-collapsed')}catch(e){}
@@ -6087,8 +6111,8 @@ function build(){
  document.addEventListener('click',function(){$('erMenu').classList.remove('open')});
  $('erOut').onclick=function(){if(typeof logout==='function')logout()};
  $('erTerm').onclick=function(){var t=$('erAdminCurrentTerm')||$('erTeacherPeriod');if(t)t.scrollIntoView({behavior:'smooth',block:'center'})};
- $('erBell').onclick=function(){var t=$('ownerPushNotificationsCard')||$('adminBillingReminderBanner');if(t)t.scrollIntoView({behavior:'smooth',block:'center'})};
- $('erSearch').addEventListener('input',function(e){var v=e.target.value;['schoolSearch','studentSearch'].forEach(function(id){var f=$(id);if(f&&f.offsetParent!==null){f.value=v;f.dispatchEvent(new Event('input',{bubbles:true}))}})});
+
+
 }
 var navSig='';
 function syncNav(page){
@@ -6110,7 +6134,7 @@ function sync(){
  var sel=$('erAdminTermSelect'),pt=$('erTeacherPeriod'),txt='';
  if(sel&&sel.selectedIndex>0)txt=sel.options[sel.selectedIndex].text;else if(pt&&pt.querySelector('strong'))txt=pt.querySelector('strong').textContent;
  $('erTermTxt').textContent=txt||'Academic term';$('erTerm').style.display=page.id==='dashboardPage'?'none':'';
- var bn=$('adminBillingReminderBanner');$('erBadge').hidden=!(bn&&bn.offsetParent!==null&&getComputedStyle(bn).display!=='none');
+
  enhance();
 }
 /* Performance trend chart: EduRecordChart.render({labels:[],series:[{name,color,values:[]}]}) */
