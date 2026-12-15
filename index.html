@@ -3161,7 +3161,25 @@ async function generateClassStudentAccessList(){
 }
 
 </style>
-</head><body><main class="sheet">${cards}</main><div class="print-actions"><button onclick="window.print()">Print / Save as PDF</button></div><script>window.addEventListener('load',async()=>{const images=[...document.images];await Promise.all(images.map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.onload=resolve;img.onerror=resolve})));setTimeout(()=>window.print(),300)});<\/script></body></html>`;
+</head><body><main class="sheet">${cards}</main><div class="print-actions"><button onclick="window.print()">Print / Save as PDF</button></div><script>window.addEventListener('load',async()=>{const images=[...document.images];await Promise.all(images.map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.onload=resolve;img.onerror=resolve})));setTimeout(()=>window.print(),300)});<\/script>
+<style id="edurecord-final-grid-and-teacher-summary-fix">
+/* Administrator management centre: true compact grid tiles. */
+#adminTabs .admin-tab-group-buttons{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+#adminTabs .tab-btn{min-width:0!important;min-height:42px!important;justify-content:flex-start!important;white-space:normal!important;overflow-wrap:anywhere!important;border:1px solid #e2eaf5!important;background:#fff!important;border-radius:10px!important;padding:8px!important}
+#adminTabs .tab-btn.active{background:#1746a2!important;border-color:#1746a2!important;color:#fff!important}
+@media(max-width:700px){#adminTabs .admin-tab-group-buttons{grid-template-columns:1fr!important}#adminTabs .tab-btn{min-height:34px!important;font-size:10px!important;padding:6px!important}}
+@media(max-width:360px){#adminTabs .admin-tab-group-buttons{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+/* Teacher summaries stay visible; details expand only after a summary is tapped. */
+#teacherHome .er-teacher-summary{position:relative;z-index:2;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;margin:12px 0 14px!important}
+#teacherHome .er-teacher-summary>button{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:4px!important;min-height:76px!important;width:100%!important;cursor:pointer!important;pointer-events:auto!important}
+#teacherHome .er-teacher-summary>button b{font-size:20px!important}
+#teacherHome .er-teacher-summary>button span{font-size:11px!important;line-height:1.2!important}
+#teacherHome details.er-teacher-fold:not([open])>.dh-assign{display:none!important}
+#teacherHome details.er-teacher-fold[open]>.dh-assign{display:block!important}
+#teacherHome .er-teacher-summary>button[aria-pressed="true"]{border-color:#1746a2!important;background:#edf4ff!important;box-shadow:0 0 0 1px #1746a2 inset!important}
+@media(max-width:420px){#teacherHome .er-teacher-summary{gap:6px!important}#teacherHome .er-teacher-summary>button{padding:9px 7px!important;min-height:70px!important}#teacherHome .er-teacher-summary>button b{font-size:18px!important}#teacherHome .er-teacher-summary>button span{font-size:10px!important}}
+</style>
+</body></html>`;
   printWindow.document.open();printWindow.document.write(doc);printWindow.document.close();
   setNotice($("classAccessListMessage"),"New PINs generated for "+data.students.length+" active student(s). Eight-per-page student ID access cards have opened for printing. Previous PINs have been replaced.","success");
  }catch(e){console.error("Class access card generation failed:",e);try{printWindow.close()}catch(_){}setNotice($("classAccessListMessage"),e.message||"Could not generate the class access cards. No PINs should be assumed changed unless the service confirms success.","error")}
@@ -5854,7 +5872,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--royal);box-shadow:0 0
   var form=$('teacherResultForm');if(form){var y=$('teacherAcademicYear'),t=$('teacherResultTerm');if(y)y.value=year;if(t)t.value=term;var legacyCard=form.closest('.card');if(legacyCard)legacyCard.style.display='none';}
   var grid=$('sgYear'),gt=$('sgTerm');if(grid)grid.value=year;if(gt)gt.value=term;
   var home=$('teacherHome');if(home){var old=$('erTeacherPeriod');if(!old){old=document.createElement('div');old.id='erTeacherPeriod';old.className='er-readonly-period';home.insertBefore(old,home.firstChild)}old.innerHTML='<span>ACTIVE ACADEMIC PERIOD</span><strong>'+esc(periodText())+'</strong>'+(active?'':'<span>Ask your administrator to select the current term.</span>');
-   var cards=home.querySelectorAll('.dh-ac');if(cards.length){var total=cards.length,submitted=0;cards.forEach(function(c){var st=(c.innerText||'').toLowerCase();if(/submitted|request pending|reopening approved/.test(st))submitted++;});var sum=home.querySelector('.er-teacher-summary');if(!sum){sum=document.createElement('div');sum.className='er-teacher-summary';old.after(sum)}sum.innerHTML='<button type="button" data-er-summary-filter="all" aria-pressed="true"><b>'+total+'</b><span>My Assigned Subjects</span></button><button type="button" data-er-summary-filter="submitted" aria-pressed="false"><b>'+submitted+'</b><span>Submitted</span></button><button type="button" data-er-summary-filter="pending" aria-pressed="false"><b>'+Math.max(0,total-submitted)+'</b><span>Pending</span></button>';var assignments=home.querySelector('.dh-assign');if(assignments){var listFold=foldTeacherSection(assignments,'erTeacherAssignmentsFold','My assigned subjects · '+total);var title=listFold&&listFold.querySelector('summary span');if(title)title.textContent='My assigned subjects · '+total;if(listFold)listFold.open=false;applySummaryFilter('all',false);}}
+   var cards=home.querySelectorAll('.dh-ac');if(cards.length){var total=cards.length,submitted=0;cards.forEach(function(c){var st=(c.innerText||'').toLowerCase();if(/submitted|request pending|reopening approved/.test(st))submitted++;});var sum=home.querySelector('.er-teacher-summary');if(!sum){sum=document.createElement('div');sum.className='er-teacher-summary';old.after(sum)}sum.innerHTML='<button type="button" data-er-summary-filter="all" aria-pressed="true"><b>'+total+'</b><span>My Assigned Subjects</span></button><button type="button" data-er-summary-filter="submitted" aria-pressed="false"><b>'+submitted+'</b><span>Submitted</span></button><button type="button" data-er-summary-filter="pending" aria-pressed="false"><b>'+Math.max(0,total-submitted)+'</b><span>Pending</span></button>';var assignments=home.querySelector('.dh-assign');if(assignments){var listFold=foldTeacherSection(assignments,'erTeacherAssignmentsFold','My assigned subjects · '+total);var title=listFold&&listFold.querySelector('summary span');if(title)title.textContent='My assigned subjects · '+total;if(listFold){if(listFold.dataset.erInitialised!=='1'){listFold.open=false;listFold.dataset.erInitialised='1';}}applySummaryFilter('all',false);}}
   }
   var scoreGrid=$('scoreGridCard');if(scoreGrid){var gridFold=foldTeacherSection(scoreGrid,'erTeacherScoreGridFold','Class score sheet');if(gridFold){var hint=gridFold.querySelector('.er-fold-hint');if(hint)hint.textContent='Open to enter class scores';}}
   if(!active){['teacherSaveResultButton','sgLoad','teacherCompleteSubmissionButton','sgComplete'].forEach(function(id){var b=$(id);if(b)b.disabled=true;});}
@@ -6178,6 +6196,24 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 </script>
 
+
+<style id="edurecord-final-grid-and-teacher-summary-fix">
+/* Administrator management centre: true compact grid tiles. */
+#adminTabs .admin-tab-group-buttons{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+#adminTabs .tab-btn{min-width:0!important;min-height:42px!important;justify-content:flex-start!important;white-space:normal!important;overflow-wrap:anywhere!important;border:1px solid #e2eaf5!important;background:#fff!important;border-radius:10px!important;padding:8px!important}
+#adminTabs .tab-btn.active{background:#1746a2!important;border-color:#1746a2!important;color:#fff!important}
+@media(max-width:700px){#adminTabs .admin-tab-group-buttons{grid-template-columns:1fr!important}#adminTabs .tab-btn{min-height:34px!important;font-size:10px!important;padding:6px!important}}
+@media(max-width:360px){#adminTabs .admin-tab-group-buttons{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+/* Teacher summaries stay visible; details expand only after a summary is tapped. */
+#teacherHome .er-teacher-summary{position:relative;z-index:2;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;margin:12px 0 14px!important}
+#teacherHome .er-teacher-summary>button{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:4px!important;min-height:76px!important;width:100%!important;cursor:pointer!important;pointer-events:auto!important}
+#teacherHome .er-teacher-summary>button b{font-size:20px!important}
+#teacherHome .er-teacher-summary>button span{font-size:11px!important;line-height:1.2!important}
+#teacherHome details.er-teacher-fold:not([open])>.dh-assign{display:none!important}
+#teacherHome details.er-teacher-fold[open]>.dh-assign{display:block!important}
+#teacherHome .er-teacher-summary>button[aria-pressed="true"]{border-color:#1746a2!important;background:#edf4ff!important;box-shadow:0 0 0 1px #1746a2 inset!important}
+@media(max-width:420px){#teacherHome .er-teacher-summary{gap:6px!important}#teacherHome .er-teacher-summary>button{padding:9px 7px!important;min-height:70px!important}#teacherHome .er-teacher-summary>button b{font-size:18px!important}#teacherHome .er-teacher-summary>button span{font-size:10px!important}}
+</style>
 </body>
 </html>
 
@@ -6225,15 +6261,26 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  #schoolAdminPage .dh-tiles{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
  #schoolSectionCards.school-section-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
  #schoolSectionCards .school-section-card{min-height:104px!important;padding:11px!important}
- #adminTabs{grid-template-columns:minmax(0,1fr)!important;gap:10px!important;padding:12px!important}
- #adminTabs .admin-tab-group{width:100%!important;padding:0!important;margin:0!important;border:0!important}
- #adminTabs .admin-tab-group+.admin-tab-group{border-top:1px solid #dce5f1!important;padding-top:10px!important;margin-top:2px!important}
- #adminTabs .admin-tab-group-label{font-size:10px!important;padding-bottom:6px!important}
- #adminTabs .admin-tab-group-buttons{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
- #adminTabs .tab-btn{min-height:40px!important;padding:9px!important;font-size:12px!important}
+ /* Keep all three management categories side-by-side, with compact two-column action tiles. */
+ #adminTabs{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;padding:10px!important}
+ #adminTabs .admin-tab-group{width:auto!important;min-width:0!important;padding:0!important;margin:0!important;border:0!important}
+ #adminTabs .admin-tab-group+.admin-tab-group{border-left:1px solid #dce5f1!important;border-top:0!important;padding-left:8px!important;padding-top:0!important;margin:0!important}
+ #adminTabs .admin-tab-group-label{font-size:9px!important;line-height:1.25!important;letter-spacing:.035em!important;padding:0 0 6px!important;min-height:30px!important}
+ #adminTabs .admin-tab-group-buttons{grid-template-columns:1fr!important;gap:5px!important}
+ #adminTabs .tab-btn{min-height:36px!important;padding:7px 6px!important;font-size:10px!important;line-height:1.2!important;overflow-wrap:anywhere!important}
+}
+@media(max-width:420px){
+ #adminTabs{gap:6px!important;padding:8px!important}
+ #adminTabs .admin-tab-group+.admin-tab-group{padding-left:6px!important}
+ #adminTabs .admin-tab-group-label{font-size:8px!important;min-height:28px!important}
+ #adminTabs .tab-btn{font-size:9px!important;padding:6px 5px!important}
 }
 @media(max-width:360px){
  #schoolAdminPage .dh-tiles{grid-template-columns:1fr!important}
- #adminTabs .admin-tab-group-buttons{grid-template-columns:1fr!important}
+ #adminTabs{grid-template-columns:1fr!important;gap:9px!important}
+ #adminTabs .admin-tab-group+.admin-tab-group{border-left:0!important;border-top:1px solid #dce5f1!important;padding:8px 0 0!important}
+ #adminTabs .admin-tab-group-label{font-size:10px!important;min-height:0!important}
+ #adminTabs .admin-tab-group-buttons{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #adminTabs .tab-btn{font-size:11px!important}
 }
 </style>
