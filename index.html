@@ -5774,5 +5774,65 @@ input:focus,select:focus,textarea:focus{border-color:var(--royal);box-shadow:0 0
   }, true);
 })();
 </script>
+
+<style id="edurecord-shared-academic-term-ui">
+/* Shared school term: administrators choose; teachers only view. */
+.er-current-term{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:15px 17px;border:1px solid #d9e4f4;border-radius:14px;background:#f7faff;margin:0 0 16px}
+.er-current-term strong{display:block;color:#173765;font-size:15px}.er-current-term small{display:block;color:#65748b;margin-top:3px}
+.er-current-term select{min-width:190px;max-width:100%;padding:10px;border:1px solid #cbd7e8;border-radius:9px;background:#fff;color:#173765;font:inherit}
+.er-readonly-period{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:11px 13px;border:1px solid #dce6f4;border-radius:10px;background:#f7faff;color:#173765;font-weight:600}
+.er-readonly-period span{color:#65748b;font-size:12px;font-weight:500}
+#teacherDashboardPage .dh-assign{display:flex;flex-direction:column;gap:8px}
+#teacherDashboardPage .dh-ac{padding:13px 15px;border:1px solid #e0e7f1;border-radius:12px;background:#fff;box-shadow:0 2px 8px rgba(20,48,90,.04)}
+#teacherDashboardPage .dh-ac .top{align-items:center}
+#teacherDashboardPage .dh-ac .meter,#teacherDashboardPage .dh-ac .dh-bar{display:none}
+#teacherDashboardPage .dh-ac .btnrow{margin-top:8px;justify-content:flex-end}
+#teacherDashboardPage .dh-term{display:none!important}
+.er-teacher-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 18px}
+.er-teacher-summary>div{padding:14px;border:1px solid #e0e8f3;border-radius:12px;background:#fff;min-width:0}
+.er-teacher-summary b{display:block;font-size:22px;color:#173765}.er-teacher-summary span{font-size:12px;color:#68778d}
+@media(max-width:480px){.er-teacher-summary{gap:7px}.er-teacher-summary>div{padding:11px 9px}.er-teacher-summary b{font-size:19px}.er-current-term{align-items:flex-start}}
+</style>
+<script id="edurecord-shared-academic-term-enforcement-ui">
+(function(){
+ 'use strict';
+ var $=function(id){return document.getElementById(id)};
+ var active=null, busy=false, lastSchool=null, observer=null;
+ function client(){try{return typeof supabaseClient!=='undefined'?supabaseClient:(window.supabaseClient||null)}catch(e){return window.supabaseClient||null}}
+ function school(){try{return typeof currentSchoolId!=='undefined'?currentSchoolId:(window.currentSchoolId||window.current_school_id||null)}catch(e){return window.currentSchoolId||window.current_school_id||null}}
+ function role(){return String(window.currentUserRole||window.userRole||'').toLowerCase()}
+ function isTeacher(){return role()==='teacher'||!!$('teacherDashboardPage')&&$('teacherDashboardPage').classList.contains('active')&&!!$('teacherResultForm')}
+ function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+ async function loadCurrent(){var sb=client(),sid=school();if(!sb||!sid)return null;var r=await sb.from('academic_terms').select('id,session_name,term_name,is_current').eq('school_id',sid).eq('is_current',true).maybeSingle();if(r.error)throw r.error;active=r.data||null;lastSchool=sid;return active}
+ function periodText(){return active?active.session_name+' · '+active.term_name:'No current academic term selected'}
+ function applyTeacher(){
+  var year=active?active.session_name:'',term=active?active.term_name:'';
+  ['teacherAcademicYear','sgYear','dhYear'].forEach(function(id){var e=$(id);if(!e)return;e.value=year;e.readOnly=true;e.setAttribute('readonly','readonly');e.setAttribute('aria-readonly','true');e.disabled=false;e.title='Selected by your school administrator';});
+  ['teacherResultTerm','sgTerm','dhTerm'].forEach(function(id){var e=$(id);if(!e)return;e.value=term;e.disabled=true;e.setAttribute('aria-label','Term selected by school administrator');});
+  var form=$('teacherResultForm');if(form){var y=$('teacherAcademicYear'),t=$('teacherResultTerm');if(y)y.value=year;if(t)t.value=term;}
+  var grid=$('sgYear'),gt=$('sgTerm');if(grid)grid.value=year;if(gt)gt.value=term;
+  var home=$('teacherHome');if(home){var old=$('erTeacherPeriod');if(!old){old=document.createElement('div');old.id='erTeacherPeriod';old.className='er-readonly-period';home.insertBefore(old,home.firstChild)}old.innerHTML='<span>ACTIVE ACADEMIC PERIOD</span><strong>'+esc(periodText())+'</strong>'+(active?'':'<span>Ask your administrator to select the current term.</span>');
+   var cards=home.querySelectorAll('.dh-ac');if(cards.length){var total=cards.length,submitted=0,progress=0;cards.forEach(function(c){var st=(c.innerText||'').toLowerCase();if(/submitted|request pending/.test(st))submitted++;var m=(c.innerText||'').match(/(\d+) of (\d+) scored/);if(m)progress+=Number(m[1]);});var sum=home.querySelector('.er-teacher-summary');if(!sum){sum=document.createElement('div');sum.className='er-teacher-summary';old.after(sum)}sum.innerHTML='<div><b>'+total+'</b><span>Assigned subjects</span></div><div><b>'+submitted+'</b><span>Submitted</span></div><div><b>'+Math.max(0,total-submitted)+'</b><span>Pending</span></div>';}
+  }
+  if(!active){['teacherSaveResultButton','sgLoad','teacherCompleteSubmissionButton','sgComplete'].forEach(function(id){var b=$(id);if(b)b.disabled=true;});}
+  else {['teacherSaveResultButton','sgLoad','teacherCompleteSubmissionButton','sgComplete'].forEach(function(id){var b=$(id);if(b)b.disabled=false;});}
+ }
+ async function refreshTeacher(){if(busy)return;busy=true;try{await loadCurrent();applyTeacher();}catch(e){console.warn('Could not load school current academic term',e);var m=$('teacherDashboardMessage');if(m){m.textContent='Could not load the academic period selected by your administrator. Please refresh or contact your administrator.';m.classList.remove('hidden');}}finally{busy=false}}
+ async function setupAdmin(){var root=$('adminHome');if(!root||!root.isConnected||$('erAdminCurrentTerm'))return;var sb=client(),sid=school();if(!sb||!sid)return;
+  var terms=await sb.from('academic_terms').select('id,session_name,term_name,is_current').eq('school_id',sid).order('session_name',{ascending:false});if(terms.error)throw terms.error;
+  var current=(terms.data||[]).find(function(t){return t.is_current})||null;active=current;
+  var box=$('erAdminCurrentTerm');if(!box){box=document.createElement('div');box.id='erAdminCurrentTerm';box.className='er-current-term';root.insertBefore(box,root.firstChild)}
+  box.innerHTML='<div><strong>Current academic session and term</strong><small>Teachers automatically use this period on every device.</small></div><select id="erAdminTermSelect" aria-label="Set current academic term"><option value="">Select current term</option>'+(terms.data||[]).map(function(t){return '<option value="'+esc(t.id)+'"'+(t.is_current?' selected':'')+'>'+esc(t.session_name+' · '+t.term_name)+'</option>'}).join('')+'</select>';
+  var sel=$('erAdminTermSelect');if(sel)sel.addEventListener('change',async function(){if(!sel.value)return;sel.disabled=true;try{var r=await sb.rpc('edurecord_set_current_academic_term',{p_academic_term_id:sel.value});if(r.error)throw r.error;var chosen=(terms.data||[]).find(function(t){return t.id===sel.value});if(chosen){try{localStorage.setItem('edurecord_admin_term_v1',JSON.stringify({year:chosen.session_name,term:chosen.term_name}))}catch(e){}}alert('Current academic period updated. Teachers will use '+(chosen?chosen.session_name+' · '+chosen.term_name:'the selected term')+'.');location.reload();}catch(e){alert('Could not change the current academic period: '+(e.message||e));sel.value=current?current.id:'';sel.disabled=false;}});
+ }
+ function hideOldTeacherPeriodControls(){['dhYear','dhTerm'].forEach(function(id){var e=$(id);if(e){var wrap=e.closest('.dh-term');if(wrap)wrap.style.display='none'}})}
+ var started=false; async function init(){if(started)return;started=true;var tries=0;var timer=setInterval(async function(){tries++;var sb=client();if(!sb){if(tries>40)clearInterval(timer);return}clearInterval(timer);if($('schoolAdminPage')&&!$('schoolAdminPage').classList.contains('hidden')){try{await setupAdmin()}catch(e){console.warn(e)}}if($('teacherDashboardPage'))await refreshTeacher();},500);
+  if(window.MutationObserver){observer=new MutationObserver(function(){if($('teacherDashboardPage')&&!$('teacherDashboardPage').classList.contains('hidden')){hideOldTeacherPeriodControls();refreshTeacher()}if($('schoolAdminPage')&&!$('schoolAdminPage').classList.contains('hidden'))setupAdmin().catch(function(e){console.warn(e)})});var target=document.querySelector('main')||document.body;observer.observe(target,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});}
+  setInterval(function(){if($('teacherDashboardPage')&&!$('teacherDashboardPage').classList.contains('hidden'))refreshTeacher();},60000);
+ }
+ document.addEventListener('DOMContentLoaded',init);if(document.readyState!=='loading')init();
+})();
+</script>
+
 </body>
 </html>
