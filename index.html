@@ -345,6 +345,26 @@ table thead th{position:sticky;top:0}
   #printHost #broadsheetOutput th:nth-child(1),#printHost #broadsheetOutput td:nth-child(1){min-width:0;}
   #printHost #broadsheetOutput th:nth-child(2),#printHost #broadsheetOutput td:nth-child(2){min-width:0;}
 }
+/* A named print page keeps broadsheets landscape without changing portrait report cards. */
+@page broadsheet{size:A4 landscape;margin:8mm;}
+@media print{
+ #printHost.broadsheet-print{page:broadsheet;width:100%;}
+ #printHost.broadsheet-print #broadsheetOutput{width:100%;}
+ #printHost.broadsheet-print #broadsheetOutput .report-heading{padding:5px 8px 7px;margin-bottom:8px;}
+ #printHost.broadsheet-print #broadsheetOutput .report-heading h2{font-size:17pt;}
+ #printHost.broadsheet-print #broadsheetOutput .broadsheet-brand-row{position:relative;display:flex;align-items:center;justify-content:center;min-height:45px;margin-bottom:4px;}
+ #printHost.broadsheet-print #broadsheetOutput .broadsheet-brand-row img,#printHost.broadsheet-print #broadsheetOutput .broadsheet-logo-placeholder{position:absolute;left:0;top:50%;transform:translateY(-50%);width:42px;height:42px;object-fit:contain;}
+ #printHost.broadsheet-print #broadsheetOutput .broadsheet-logo-placeholder{display:flex;align-items:center;justify-content:center;border:1px solid #dce4ef;color:#173b63;font-size:20px;font-weight:800;}
+ #printHost.broadsheet-print #broadsheetOutput .broadsheet-school-identity{text-align:center;width:100%;padding:0 50px;}
+ #printHost.broadsheet-print #broadsheetOutput .broadsheet-school-identity h2{font-size:15pt;margin:0;}
+ #printHost.broadsheet-print #broadsheetOutput .broadsheet-school-identity p{font-size:7pt;margin:1px 0;}
+ #printHost.broadsheet-print #broadsheetOutput .broadsheet-repeat-school th{background:#eaf1fc!important;text-align:left!important;font-size:7pt!important;font-weight:800;}
+ #printHost.broadsheet-print #broadsheetOutput thead{display:table-header-group;}
+ #printHost.broadsheet-print #broadsheetOutput tr{break-inside:avoid;page-break-inside:avoid;}
+ #printHost.broadsheet-print #broadsheetOutput th,#printHost.broadsheet-print #broadsheetOutput td{font-size:6.5pt;padding:2.5px 2px;}
+ #printHost.broadsheet-print #broadsheetOutput .table-wrap{overflow:visible;margin-top:5px;}
+ #printHost.broadsheet-print #broadsheetOutput table{width:100%;table-layout:auto;}
+}
 
 
 /* EduRecord dashboard visual system: owner, school administrator and teacher */
@@ -468,10 +488,11 @@ body.report-view-mode #reportOutputActions{display:flex!important;position:stick
 .student-report-page{background:#fff;color:#17243a;padding:18px 20px 14px;border:1px solid #dce4ef;border-top:4px solid #173b63;border-radius:7px;box-shadow:0 3px 12px rgba(20,42,75,.05)}
 .report-heading-premium{background:#fff!important;border:0!important;border-bottom:2px solid #173b63!important;padding:0 0 12px!important;text-align:left!important}
 .report-heading-premium:after{display:none!important}
-.report-brand-row{display:flex;align-items:center;gap:14px;min-height:66px}
+.report-brand-row{position:relative;display:flex;align-items:center;justify-content:center;gap:14px;min-height:66px}
+.report-brand-row>.report-school-logo,.report-brand-row>.report-logo-placeholder{position:absolute;left:0;top:50%;transform:translateY(-50%)}
 .report-school-logo,.report-logo-placeholder{width:62px;height:62px;flex:0 0 62px;object-fit:contain;border:1px solid #dce4ef;border-radius:8px;padding:4px;background:#fff}
 .report-logo-placeholder{display:flex;align-items:center;justify-content:center;background:#f0f4f9;color:#173b63;font-size:26px;font-weight:800}
-.report-school-identity{min-width:0;flex:1}
+.report-school-identity{min-width:0;flex:1;text-align:center;padding:0 72px}
 .report-heading-premium .report-school-identity h2{font-size:21px;line-height:1.2;color:#173b63;letter-spacing:.2px;text-transform:uppercase;margin:0}
 .report-heading-premium .report-contact{font-size:9px;color:#64748b;margin:4px 0}
 .report-document-label{font-size:8px;font-weight:800;letter-spacing:1.7px;color:#9a7834}
@@ -3306,6 +3327,9 @@ $("batchReportButton").addEventListener("click",async()=>{try{await ensureAdmini
 $("viewBroadsheetButton").addEventListener("click",async()=>{const b=$("viewBroadsheetButton");b.disabled=true;try{
  const classId=selectedBroadsheetClassId,year=$("broadsheetYear").value.trim(),term=$("broadsheetTerm").value,rankBy=$("rankBy").value;
  if(!classId||!year||!term)throw new Error("Select a class, academic year and term.");
+ const branding=await loadReportSchoolBranding();
+ const schoolName=$("adminSchoolName").textContent||"School";
+ const schoolContact=[branding.address,branding.phone,branding.email].filter(Boolean).map(escapeHtml).join("  |  ");
  const classSubjects=classSubjectsFor(classId);if(!classSubjects.length)throw new Error("No subjects have been assigned to this class. Assign class subjects under Teachers first.");
  const classStudents=studentsData.filter(s=>s.class_id===classId&&s.is_active);if(!classStudents.length)throw new Error("There are no active students in this class.");
  const studentRows=classStudents.map(student=>{
@@ -3319,7 +3343,7 @@ $("viewBroadsheetButton").addEventListener("click",async()=>{const b=$("viewBroa
  const colHeads=classSubjects.map(subject=>`<th>${escapeHtml(subject.subject_name)}<br><small>${escapeHtml(scoreSettings.component1_label)} + ${escapeHtml(scoreSettings.component2_label)} + ${scoreSettings.ca_count===3?escapeHtml(scoreSettings.component3_label)+" + "+escapeHtml(scoreSettings.component4_label||"Examination"):escapeHtml(scoreSettings.component3_label)}</small></th>`).join("");
  const rows=studentRows.sort((a,b)=>a.student.full_name.localeCompare(b.student.full_name)).map(r=>`<tr><td>${escapeHtml(r.student.full_name)}</td><td>${escapeHtml(r.student.admission_number)}</td>${classSubjects.map(subject=>{const x=r.bySubject[subject.id];return `<td>${x?`${Number(x.ca_score||0)} + ${Number(x.ca2_score||0)}${scoreSettings.ca_count===3?" + "+Number(x.ca3_score||0):""} + ${Number(x.exam_score||0)} = <strong>${Number(x.ca_score||0)+Number(x.ca2_score||0)+(scoreSettings.ca_count===3?Number(x.ca3_score||0):0)+Number(x.exam_score||0)}</strong>`:"—"}</td>`}).join("")}<td>${r.total}</td><td>${r.average.toFixed(2)}</td><td>${r.count} / ${classSubjects.length}</td><td>${schoolRankingMode==="grade"?gradeForScore(r.average):r.position}</td></tr>`).join("");
  const incompleteCount=studentRows.filter(r=>!r.complete).length;
- $("broadsheetOutput").innerHTML=`<div class="report-heading"><h2>${escapeHtml($("adminSchoolName").textContent)}</h2><h3>CLASS BROADSHEET</h3><p>Class: <strong>${escapeHtml(classNameFor(classId))}</strong> &nbsp; Academic Year: <strong>${escapeHtml(year)}</strong> &nbsp; Term: <strong>${escapeHtml(term)}</strong></p><p>Component maxima: ${escapeHtml(scoreSettings.component1_label)} ${scoreSettings.component1_max}; ${escapeHtml(scoreSettings.component2_label)} ${scoreSettings.component2_max}; ${escapeHtml(scoreSettings.component3_label)} ${scoreSettings.component3_max}${scoreSettings.ca_count===3?`; ${escapeHtml(scoreSettings.component4_label||"Examination")} ${scoreSettings.component4_max}`:""}. All students are included in ranking; missing registered-subject marks count as zero. Ranking by ${rankBy==="average"?"average score":"aggregate total"}. Tied positions are shared and subsequent positions skipped.</p></div><div class="table-wrap"><table><thead><tr><th>Student Name</th><th>Admission No.</th>${colHeads}<th>Aggregate</th><th>Average / 100</th><th>Subjects with marks</th><th>${schoolRankingMode==="grade"?"Overall Grade":"Position"}</th></tr></thead><tbody>${rows}</tbody></table></div><p><strong>Complete results:</strong> ${studentRows.length-incompleteCount} · <strong>Incomplete:</strong> ${incompleteCount}</p><p><strong>Class Teacher's Comment:</strong> ____________________________________________</p><p><strong>Head Teacher's Comment:</strong> ____________________________________________</p><div class="signature-row"><div class="signature">Class Teacher's Signature</div><div class="signature">Head Teacher's Signature</div><div class="signature">Date</div></div>`;
+ $("broadsheetOutput").innerHTML=`<div class="report-heading"><div class="broadsheet-brand-row">${branding.logoUrl?`<img src="${escapeHtml(branding.logoUrl)}" alt="${escapeHtml(schoolName)} logo">`:`<div class="broadsheet-logo-placeholder">${escapeHtml(schoolName.trim().slice(0,1).toUpperCase())}</div>`}<div class="broadsheet-school-identity"><h2>${escapeHtml(schoolName)}</h2>${schoolContact?`<p>${schoolContact}</p>`:""}</div></div><h3>CLASS BROADSHEET</h3><p>Class: <strong>${escapeHtml(classNameFor(classId))}</strong> &nbsp; Academic Year: <strong>${escapeHtml(year)}</strong> &nbsp; Term: <strong>${escapeHtml(term)}</strong></p><p>Component maxima: ${escapeHtml(scoreSettings.component1_label)} ${scoreSettings.component1_max}; ${escapeHtml(scoreSettings.component2_label)} ${scoreSettings.component2_max}; ${escapeHtml(scoreSettings.component3_label)} ${scoreSettings.component3_max}${scoreSettings.ca_count===3?`; ${escapeHtml(scoreSettings.component4_label||"Examination")} ${scoreSettings.component4_max}`:""}. All students are included in ranking; missing registered-subject marks count as zero. Ranking by ${rankBy==="average"?"average score":"aggregate total"}. Tied positions are shared and subsequent positions skipped.</p></div><div class="table-wrap"><table><thead><tr class="broadsheet-repeat-school"><th colspan="${classSubjects.length+6}">${escapeHtml(schoolName)} · ${escapeHtml(classNameFor(classId))} · ${escapeHtml(year)} · ${escapeHtml(term)} · CLASS BROADSHEET</th></tr><tr><th>Student Name</th><th>Admission No.</th>${colHeads}<th>Aggregate</th><th>Average / 100</th><th>Subjects with marks</th><th>${schoolRankingMode==="grade"?"Overall Grade":"Position"}</th></tr></thead><tbody>${rows}</tbody></table></div><p><strong>Complete results:</strong> ${studentRows.length-incompleteCount} · <strong>Incomplete:</strong> ${incompleteCount}</p><p><strong>Class Teacher's Comment:</strong> ____________________________________________</p><p><strong>Head Teacher's Comment:</strong> ____________________________________________</p><div class="signature-row"><div class="signature">Class Teacher's Signature</div><div class="signature">Head Teacher's Signature</div><div class="signature">Date</div></div>`;
  $("broadsheetOutput").classList.remove("hidden");hideNotice($("broadsheetMessage"));
  }catch(e){console.error(e);$("broadsheetOutput").classList.add("hidden");setNotice($("broadsheetMessage"),e.message||"Could not generate broadsheet.","error")}finally{b.disabled=false}});
 
@@ -3469,7 +3493,7 @@ function printReport(elementId) {
   // the dashboard intact and allows the print stylesheet to isolate the page.
   const printHost = document.createElement("div");
   printHost.id = "printHost";
-  printHost.className = "card print-area";
+  printHost.className = "card print-area" + (elementId === "broadsheetOutput" ? " broadsheet-print" : "");
   printHost.innerHTML = target.innerHTML;
   document.body.appendChild(printHost);
   document.body.classList.add("printing-report");
