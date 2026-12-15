@@ -5292,11 +5292,6 @@ input:focus,select:focus,textarea:focus{border-color:var(--royal);box-shadow:0 0
   /* ---------- builders ---------- */
   function chip(text, kind) { return '<span class="dh-chip ' + (kind || "") + '">' + text + "</span>"; }
   function hello(title, sub, pill) { return '<div class="dh-hello dh-in"><div><h2>' + title + "</h2><p>" + sub + '</p></div><div class="dh-pills">' + (pill || "") + "</div></div>"; }
-  function teacherHello(name, schoolName, dateText, pill) {
-    var cleanName = String(name || "Teacher").trim();
-    var initials = cleanName.split(/\s+/).filter(Boolean).slice(0, 2).map(function (part) { return part.charAt(0).toUpperCase(); }).join("") || "T";
-    return '<section class="dh-hello dh-in er-teacher-welcome" aria-label="Teacher welcome"><div class="er-welcome-copy"><span class="er-welcome-eyebrow"><i aria-hidden="true"></i> YOUR TEACHING SPACE</span><h2>' + greeting() + ', <strong>' + esc(cleanName) + '</strong></h2><p>' + esc(schoolName || "Your school") + (dateText ? ' <span aria-hidden="true">·</span> ' + esc(dateText) : '') + '</p><span class="er-welcome-message">Everything you need for your assigned classes and subjects.</span></div><div class="er-welcome-side"><div class="er-welcome-avatar" aria-label="' + esc(cleanName) + '">' + esc(initials) + '</div><div class="dh-pills">' + (pill || '') + '</div></div><span class="er-welcome-orb er-welcome-orb-one" aria-hidden="true"></span><span class="er-welcome-orb er-welcome-orb-two" aria-hidden="true"></span></section>';
-  }
   function tile(o) {
     return '<button type="button" class="dh-tile dh-in" ' + o.attr + '><span class="top"><span class="ico">' + ic(o.icon) + "</span>" + (o.pill ? chip(o.pill.t, o.pill.k) : "") + '</span><span class="tt">' + o.title + '</span><span class="mm">' + o.meta + "</span></button>";
   }
@@ -5522,8 +5517,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--royal);box-shadow:0 0
         else if (/past_due|overdue|suspend/.test(sub.status || "")) pill = chip("Payment due", "bad");
         else pill = chip("Subscription active", "ok");
       }
-      var profile = g("currentProfile", {}) || {}, user = g("currentUser", {}) || {};
-      var name = String(profile.full_name || txt("adminWelcomeName") || (user.user_metadata && user.user_metadata.full_name) || (user.email ? user.email.split("@")[0] : "") || "Administrator").trim(), schoolName = txt("adminSchoolName");
+      var name = txt("adminWelcomeName"), schoolName = txt("adminSchoolName");
       var welcome = $("adminWelcomeName") ? $("adminWelcomeName").closest(".card") : null;
       var h = host("adminHome", page, $("schoolSectionsDashboard"), "dh-admin");
       put(h,
@@ -5602,16 +5596,15 @@ input:focus,select:focus,textarea:focus{border-color:var(--royal);box-shadow:0 0
       });
       var subDone = cards.filter(function (c) { return c.isSub; }).length;
       var scoredAll = cards.reduce(function (n, c) { return n + c.scored; }, 0), allSlots = cards.reduce(function (n, c) { return n + c.n; }, 0), pctAll = allSlots ? scoredAll / allSlots * 100 : 0;
-      var profile = g("currentProfile", {}) || {}, user = g("currentUser", {}) || {};
-      var name = String(profile.full_name || txt("teacherWelcomeName") || (user.user_metadata && user.user_metadata.full_name) || (user.email ? user.email.split("@")[0] : "") || "Teacher").trim(), schoolName = txt("teacherSchoolName");
+      var name = txt("teacherWelcomeName"), schoolName = txt("teacherSchoolName");
       var welcome = $("teacherWelcomeName") ? $("teacherWelcomeName").closest(".card") : null;
       var termHtml = '<div class="dh-term"><input id="dhYear" maxlength="20" placeholder="Year, e.g. 2026/2027" value="' + esc(year) + '" aria-label="Academic year"><select id="dhTerm" aria-label="Term"><option value="">Term</option>' + ["First Term", "Second Term", "Third Term"].map(function (t) { return "<option" + (t === term ? " selected" : "") + ">" + t + "</option>"; }).join("") + "</select></div>";
       var sumHtml = A.length ? '<section class="dh-sum dh-in">' + ring(termSet ? pctAll : 0, termSet && pctAll === 100) + '<div class="txt"><div class="big">' + (termSet ? plural(subDone, "class sheet", "class sheets") + " of " + A.length + " submitted" : "Choose a term to see progress") + '</div><div class="small">' + (termSet ? scoredAll + " of " + allSlots + " scores entered" : "Set the year and term below") + "</div></div></section>" : "";
       var tiles = '<div class="dh-tiles">' +
         tile({ icon: "edit", title: "Score a class", meta: "Enter or update scores for your assigned class", attr: 'data-scroll="grid"' }) + "</div>";
-      var h = host("teacherHome", page, page.firstChild, "dh-teacher"); if (h.parentNode !== page || h !== page.firstChild) page.insertBefore(h, page.firstChild);
+      var h = host("teacherHome", welcome ? welcome.parentNode : page, welcome ? welcome.nextSibling : null, "dh-teacher");
       put(h,
-        teacherHello(name, schoolName, today(), termSet ? chip(esc(term) + " \u00b7 " + esc(year), "brass") : chip("Awaiting current term", "warn")) +
+        hello(greeting() + (name ? ", " + esc(name) : ""), esc(schoolName || "Your school") + (today() ? " \u00b7 " + today() : ""), termSet ? chip(esc(term) + " \u00b7 " + esc(year), "brass") : chip("Choose a term", "warn")) +
         sumHtml +
         (A.length ? '<div class="dh-assign">' + cards.map(function (c) { return c.html; }).join("") + "</div>" : card("My assignments", "", empty("No classes assigned yet", "Ask your administrator to assign you to a class and subject."))) +
         tiles +
@@ -6294,44 +6287,4 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  #adminTabs .admin-tab-group-buttons{grid-template-columns:repeat(2,minmax(0,1fr))!important}
  #adminTabs .tab-btn{font-size:11px!important}
 }
-
-/* The welcome panels replace the old dashboard title strips. Sign out remains in the account menu only. */
-/* Welcome-banner contrast and placement corrections. */
-#schoolAdminPage #adminHome .dh-hello{
-  background:linear-gradient(118deg,#0b2148 0%,#123d83 62%,#2865c7 100%)!important;
-  color:#fff!important;border:1px solid #1b447f!important;
-  box-shadow:0 15px 34px rgba(13,44,99,.18)!important;
-  padding:22px 24px!important;margin:0 0 16px!important;
-}
-#schoolAdminPage #adminHome .dh-hello h2{color:#fff!important}
-#schoolAdminPage #adminHome .dh-hello p{color:#e0eaff!important}
-#schoolAdminPage #adminHome .dh-hello .dh-pills>*{
-  color:#fff!important;background:rgba(255,255,255,.14)!important;
-  border-color:rgba(255,255,255,.28)!important;
-}
-#teacherDashboardPage #teacherHome .er-teacher-welcome{
-  background:radial-gradient(circle at 88% 12%,rgba(126,174,255,.28),transparent 28%),linear-gradient(118deg,#0b2148 0%,#123d83 62%,#2865c7 100%)!important;
-  color:#fff!important;
-}
-#teacherDashboardPage #teacherHome .er-teacher-welcome h2{color:#fff!important}
-#teacherDashboardPage #teacherHome .er-teacher-welcome p{color:#e0eaff!important}
-
-#schoolAdminPage>.section-title,#teacherDashboardPage>.section-title{display:none!important}
-#teacherDashboardPage .er-teacher-welcome{position:relative;display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:164px;margin:0 0 18px;padding:25px 29px;overflow:hidden;border:1px solid #1b447f;border-radius:20px;background:radial-gradient(circle at 88% 12%,rgba(126,174,255,.28),transparent 28%),linear-gradient(118deg,#0b2148 0%,#123d83 62%,#2865c7 100%);box-shadow:0 15px 34px rgba(13,44,99,.18);color:#fff}
-#teacherDashboardPage .er-teacher-welcome .er-welcome-copy,#teacherDashboardPage .er-teacher-welcome .er-welcome-side{position:relative;z-index:2}
-#teacherDashboardPage .er-teacher-welcome .er-welcome-eyebrow{display:inline-flex;align-items:center;gap:8px;margin-bottom:11px;color:#d6e5ff;font-size:10px;font-weight:800;letter-spacing:1.25px}
-#teacherDashboardPage .er-teacher-welcome .er-welcome-eyebrow i{width:7px;height:7px;border-radius:50%;background:#79d6b0;box-shadow:0 0 0 4px rgba(121,214,176,.14)}
-#teacherDashboardPage .er-teacher-welcome h2{margin:0 0 7px!important;color:#fff!important;font-size:clamp(23px,4vw,30px)!important;font-weight:500!important;line-height:1.18!important;letter-spacing:-.7px!important}
-#teacherDashboardPage .er-teacher-welcome h2 strong{font-weight:800!important}
-#teacherDashboardPage .er-teacher-welcome p{margin:0!important;color:#dce8ff!important;font-size:12px!important;font-weight:500!important;line-height:1.5!important}
-#teacherDashboardPage .er-teacher-welcome .er-welcome-message{display:block;margin-top:11px;color:#c3d7fb;font-size:11px;letter-spacing:.1px}
-#teacherDashboardPage .er-teacher-welcome .er-welcome-side{display:flex;flex-direction:column;align-items:center;gap:9px;flex-shrink:0}
-#teacherDashboardPage .er-teacher-welcome .er-welcome-avatar{display:flex;align-items:center;justify-content:center;width:58px;height:58px;border:1px solid rgba(255,255,255,.42);border-radius:19px;background:linear-gradient(145deg,rgba(255,255,255,.25),rgba(255,255,255,.09));box-shadow:0 8px 22px rgba(4,19,54,.2);color:#fff;font-size:20px;font-weight:800;letter-spacing:.5px}
-#teacherDashboardPage .er-teacher-welcome .dh-pills{justify-content:center}
-#teacherDashboardPage .er-teacher-welcome .dh-pills>*{border-color:rgba(255,255,255,.26)!important;background:rgba(255,255,255,.13)!important;color:#fff!important;white-space:nowrap}
-#teacherDashboardPage .er-teacher-welcome .er-welcome-orb{position:absolute;z-index:1;pointer-events:none;border:1px solid rgba(255,255,255,.09);border-radius:50%}
-#teacherDashboardPage .er-teacher-welcome .er-welcome-orb-one{width:210px;height:210px;right:70px;top:-125px;background:radial-gradient(circle,rgba(255,255,255,.12),transparent 68%)}
-#teacherDashboardPage .er-teacher-welcome .er-welcome-orb-two{width:145px;height:145px;right:-42px;bottom:-88px;background:rgba(103,164,255,.12)}
-@media(max-width:520px){#teacherDashboardPage .er-teacher-welcome{min-height:137px!important;padding:17px 15px!important;gap:9px!important;border-radius:16px!important}#teacherDashboardPage .er-teacher-welcome .er-welcome-eyebrow{font-size:9px;letter-spacing:1px;margin-bottom:9px}#teacherDashboardPage .er-teacher-welcome h2{font-size:21px!important;max-width:270px}#teacherDashboardPage .er-teacher-welcome p{font-size:11px!important}#teacherDashboardPage .er-teacher-welcome .er-welcome-message{max-width:230px;font-size:10px;margin-top:8px}#teacherDashboardPage .er-teacher-welcome .er-welcome-avatar{width:47px;height:47px;border-radius:15px;font-size:16px}#teacherDashboardPage .er-teacher-welcome .er-welcome-side{gap:7px;max-width:112px}#teacherDashboardPage .er-teacher-welcome .dh-pills{font-size:9px;gap:4px}}
-@media(max-width:360px){#teacherDashboardPage .er-teacher-welcome{padding:14px 11px!important}#teacherDashboardPage .er-teacher-welcome h2{font-size:18px!important}#teacherDashboardPage .er-teacher-welcome .er-welcome-avatar{width:42px;height:42px}}
 </style>
