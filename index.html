@@ -5339,8 +5339,14 @@ input:focus,select:focus,textarea:focus{border-color:var(--royal);box-shadow:0 0
     setTimeout(function () { var p = document.querySelector(".owner-panel:not(.hidden)"); if (p && p.scrollIntoView) p.scrollIntoView({ behavior: "smooth", block: "start" }); }, 160);
   }
   function scrollTo(sel) { var e = typeof sel === "string" ? document.querySelector(sel) : sel; if (e && e.scrollIntoView) e.scrollIntoView({ behavior: "smooth", block: "start" }); }
-  function scrollGrid() { scrollTo($("scoreGridCard")); }
-  function scrollClasses() { scrollTo("#teacherHome .dh-assign"); }
+  function openTeacherSection(el) {
+    if (!el) return;
+    var fold = el.closest("details.er-teacher-fold");
+    if (fold) fold.open = true;
+    scrollTo(fold || el);
+  }
+  function scrollGrid() { openTeacherSection($("scoreGridCard")); }
+  function scrollClasses() { openTeacherSection(document.querySelector("#teacherHome .dh-assign")); }
   function scrollForm() { scrollTo($("teacherResultForm") ? $("teacherResultForm").closest(".card") : null); }
 
   /* =====================================================================
@@ -5781,9 +5787,28 @@ input:focus,select:focus,textarea:focus{border-color:var(--royal);box-shadow:0 0
 .er-current-term{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:15px 17px;border:1px solid #d9e4f4;border-radius:14px;background:#f7faff;margin:0 0 16px}
 .er-current-term strong{display:block;color:#173765;font-size:15px}.er-current-term small{display:block;color:#65748b;margin-top:3px}
 .er-current-term select{min-width:190px;max-width:100%;padding:10px;border:1px solid #cbd7e8;border-radius:9px;background:#fff;color:#173765;font:inherit}
+.er-term-controls{display:flex;flex-direction:column;gap:7px;min-width:min(100%,320px);flex:1}
+.er-term-controls>label,.er-create-term-form>label{font-size:12px;font-weight:700;color:#52647e}
+.er-create-term-form{display:flex;flex-direction:column;gap:7px;margin-top:7px}
+.er-create-term-fields{display:grid;grid-template-columns:minmax(130px,1fr) minmax(130px,.8fr) auto;gap:8px;align-items:center}
+.er-create-term-fields input,.er-create-term-fields select{min-width:0;width:100%;padding:10px;border:1px solid #cbd7e8;border-radius:9px;background:#fff;color:#173765;font:inherit}
+.er-create-term-fields .btn{white-space:nowrap;padding:10px 13px}
+.er-term-message{min-height:16px;font-size:12px;color:#276044}.er-term-message.error{color:#b42318}
+@media(max-width:620px){.er-create-term-fields{grid-template-columns:1fr 1fr}.er-create-term-fields .btn{grid-column:1/-1;width:100%}}
 .er-readonly-period{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:11px 13px;border:1px solid #dce6f4;border-radius:10px;background:#f7faff;color:#173765;font-weight:600}
 .er-readonly-period span{color:#65748b;font-size:12px;font-weight:500}
 #teacherDashboardPage .dh-assign{display:flex;flex-direction:column;gap:8px}
+#teacherDashboardPage .er-teacher-fold{margin:10px 0 14px;border:1px solid #dce6f4;border-radius:13px;background:#fff;overflow:hidden;box-shadow:0 2px 8px rgba(20,48,90,.035)}
+#teacherDashboardPage .er-teacher-fold>summary{display:flex;align-items:center;gap:10px;list-style:none;cursor:pointer;padding:14px 15px;color:#173765;font-weight:700;font-size:14px}
+#teacherDashboardPage .er-teacher-fold>summary::-webkit-details-marker{display:none}
+#teacherDashboardPage .er-teacher-fold>summary>span:first-child{flex:1;min-width:0}
+#teacherDashboardPage .er-teacher-fold .er-fold-hint{font-size:11px;font-weight:500;color:#718096}
+#teacherDashboardPage .er-teacher-fold .er-fold-chevron{font-size:19px;color:#5274a8;transition:transform .18s}
+#teacherDashboardPage .er-teacher-fold[open]>summary .er-fold-chevron{transform:rotate(180deg)}
+#teacherDashboardPage .er-teacher-fold>.dh-assign,#teacherDashboardPage .er-teacher-fold>#scoreGridCard,#teacherDashboardPage .er-teacher-fold>.card{margin:0;border:0;border-top:1px solid #edf1f7;border-radius:0;box-shadow:none;padding:12px}
+#teacherDashboardPage .er-teacher-fold>.dh-assign{padding:10px}
+#teacherDashboardPage .er-teacher-fold>#scoreGridCard{padding:14px}
+
 #teacherDashboardPage .dh-ac{padding:13px 15px;border:1px solid #e0e7f1;border-radius:12px;background:#fff;box-shadow:0 2px 8px rgba(20,48,90,.04)}
 #teacherDashboardPage .dh-ac .top{align-items:center}
 #teacherDashboardPage .dh-ac .meter,#teacherDashboardPage .dh-ac .dh-bar{display:none}
@@ -5806,6 +5831,14 @@ input:focus,select:focus,textarea:focus{border-color:var(--royal);box-shadow:0 0
  function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
  async function loadCurrent(){var sb=client(),sid=school();if(!sb||!sid)return null;var r=await sb.from('academic_terms').select('id,session_name,term_name,is_current').eq('school_id',sid).eq('is_current',true).maybeSingle();if(r.error)throw r.error;active=r.data||null;lastSchool=sid;return active}
  function periodText(){return active?active.session_name+' · '+active.term_name:'No current academic term selected'}
+ function foldTeacherSection(el,id,label){
+  if(!el||!el.parentNode)return null;
+  var existing=el.closest('details.er-teacher-fold');
+  if(existing)return existing;
+  var details=document.createElement('details');details.className='er-teacher-fold';details.id=id;
+  var summary=document.createElement('summary');summary.innerHTML='<span>'+esc(label)+'</span><span class="er-fold-hint">Tap to view</span><span class="er-fold-chevron" aria-hidden="true">⌄</span>';
+  details.appendChild(summary);el.parentNode.insertBefore(details,el);details.appendChild(el);return details;
+ }
  function applyTeacher(){
   var year=active?active.session_name:'',term=active?active.term_name:'';
   ['teacherAcademicYear','sgYear','dhYear'].forEach(function(id){var e=$(id);if(!e)return;e.value=year;e.readOnly=true;e.setAttribute('readonly','readonly');e.setAttribute('aria-readonly','true');e.disabled=false;e.title='Selected by your school administrator';});
@@ -5813,18 +5846,36 @@ input:focus,select:focus,textarea:focus{border-color:var(--royal);box-shadow:0 0
   var form=$('teacherResultForm');if(form){var y=$('teacherAcademicYear'),t=$('teacherResultTerm');if(y)y.value=year;if(t)t.value=term;}
   var grid=$('sgYear'),gt=$('sgTerm');if(grid)grid.value=year;if(gt)gt.value=term;
   var home=$('teacherHome');if(home){var old=$('erTeacherPeriod');if(!old){old=document.createElement('div');old.id='erTeacherPeriod';old.className='er-readonly-period';home.insertBefore(old,home.firstChild)}old.innerHTML='<span>ACTIVE ACADEMIC PERIOD</span><strong>'+esc(periodText())+'</strong>'+(active?'':'<span>Ask your administrator to select the current term.</span>');
-   var cards=home.querySelectorAll('.dh-ac');if(cards.length){var total=cards.length,submitted=0,progress=0;cards.forEach(function(c){var st=(c.innerText||'').toLowerCase();if(/submitted|request pending/.test(st))submitted++;var m=(c.innerText||'').match(/(\d+) of (\d+) scored/);if(m)progress+=Number(m[1]);});var sum=home.querySelector('.er-teacher-summary');if(!sum){sum=document.createElement('div');sum.className='er-teacher-summary';old.after(sum)}sum.innerHTML='<div><b>'+total+'</b><span>Assigned subjects</span></div><div><b>'+submitted+'</b><span>Submitted</span></div><div><b>'+Math.max(0,total-submitted)+'</b><span>Pending</span></div>';}
+   var cards=home.querySelectorAll('.dh-ac');if(cards.length){var total=cards.length,submitted=0;cards.forEach(function(c){var st=(c.innerText||'').toLowerCase();if(/submitted/.test(st)&&!/request pending/.test(st))submitted++;});var sum=home.querySelector('.er-teacher-summary');if(!sum){sum=document.createElement('div');sum.className='er-teacher-summary';old.after(sum)}sum.innerHTML='<div><b>'+total+'</b><span>Assigned subjects</span></div><div><b>'+submitted+'</b><span>Submitted</span></div><div><b>'+Math.max(0,total-submitted)+'</b><span>Pending</span></div>';var assignments=home.querySelector('.dh-assign');if(assignments){var listFold=foldTeacherSection(assignments,'erTeacherAssignmentsFold','My assigned subjects · '+total);var title=listFold&&listFold.querySelector('summary span');if(title)title.textContent='My assigned subjects · '+total;}}
   }
+  var scoreGrid=$('scoreGridCard');if(scoreGrid){var gridFold=foldTeacherSection(scoreGrid,'erTeacherScoreGridFold','Class score sheet');if(gridFold){var hint=gridFold.querySelector('.er-fold-hint');if(hint)hint.textContent='Open to enter class scores';}}
+  var oneStudent=$('teacherResultForm');if(oneStudent){var oneCard=oneStudent.closest('.card');if(oneCard&&!oneCard.hidden){var oneFold=foldTeacherSection(oneCard,'erTeacherSingleResultFold','Enter one student result');if(oneFold){var hint2=oneFold.querySelector('.er-fold-hint');if(hint2)hint2.textContent='Open to enter an individual score';}}}
   if(!active){['teacherSaveResultButton','sgLoad','teacherCompleteSubmissionButton','sgComplete'].forEach(function(id){var b=$(id);if(b)b.disabled=true;});}
   else {['teacherSaveResultButton','sgLoad','teacherCompleteSubmissionButton','sgComplete'].forEach(function(id){var b=$(id);if(b)b.disabled=false;});}
  }
  async function refreshTeacher(){if(busy)return;busy=true;try{await loadCurrent();applyTeacher();}catch(e){console.warn('Could not load school current academic term',e);var m=$('teacherDashboardMessage');if(m){m.textContent='Could not load the academic period selected by your administrator. Please refresh or contact your administrator.';m.classList.remove('hidden');}}finally{busy=false}}
- async function setupAdmin(){var root=$('adminHome');if(!root||!root.isConnected||$('erAdminCurrentTerm'))return;var sb=client(),sid=school();if(!sb||!sid)return;
-  var terms=await sb.from('academic_terms').select('id,session_name,term_name,is_current').eq('school_id',sid).order('session_name',{ascending:false});if(terms.error)throw terms.error;
-  var current=(terms.data||[]).find(function(t){return t.is_current})||null;active=current;
-  var box=$('erAdminCurrentTerm');if(!box){box=document.createElement('div');box.id='erAdminCurrentTerm';box.className='er-current-term';root.insertBefore(box,root.firstChild)}
-  box.innerHTML='<div><strong>Current academic session and term</strong><small>Teachers automatically use this period on every device.</small></div><select id="erAdminTermSelect" aria-label="Set current academic term"><option value="">Select current term</option>'+(terms.data||[]).map(function(t){return '<option value="'+esc(t.id)+'"'+(t.is_current?' selected':'')+'>'+esc(t.session_name+' · '+t.term_name)+'</option>'}).join('')+'</select>';
-  var sel=$('erAdminTermSelect');if(sel)sel.addEventListener('change',async function(){if(!sel.value)return;sel.disabled=true;try{var r=await sb.rpc('edurecord_set_current_academic_term',{p_academic_term_id:sel.value});if(r.error)throw r.error;var chosen=(terms.data||[]).find(function(t){return t.id===sel.value});if(chosen){try{localStorage.setItem('edurecord_admin_term_v1',JSON.stringify({year:chosen.session_name,term:chosen.term_name}))}catch(e){}}alert('Current academic period updated. Teachers will use '+(chosen?chosen.session_name+' · '+chosen.term_name:'the selected term')+'.');location.reload();}catch(e){alert('Could not change the current academic period: '+(e.message||e));sel.value=current?current.id:'';sel.disabled=false;}});
+ async function setupAdmin(){
+  var root=$('adminHome');
+  if(!root||!root.isConnected)return;
+  var sb=client(),sid=school();
+  if(!sb||!sid)return;
+  var existingBox=$('erAdminCurrentTerm');
+  if(existingBox&&existingBox.dataset.schoolId===sid)return;
+  var termsResult=await sb.from('academic_terms').select('id,session_name,term_name,is_current').eq('school_id',sid).order('session_name',{ascending:false}).order('created_at',{ascending:false});
+  if(termsResult.error)throw termsResult.error;
+  var terms=Array.isArray(termsResult.data)?termsResult.data:[];
+  var current=terms.find(function(t){return t.is_current})||null;
+  active=current;
+  var box=$('erAdminCurrentTerm');
+  if(!box){box=document.createElement('section');box.id='erAdminCurrentTerm';box.className='er-current-term';root.insertBefore(box,root.firstChild);}
+  box.dataset.schoolId=sid;
+  var options='<option value="">Select current session and term</option>'+terms.map(function(t){return '<option value="'+esc(t.id)+'"'+(t.is_current?' selected':'')+'>'+esc(t.session_name+' · '+t.term_name)+'</option>';}).join('');
+  box.innerHTML='<div class="er-term-copy"><strong>Current academic session and term</strong><small>Choose an existing period or create a new one. Teachers on every device will automatically use the current period.</small></div><div class="er-term-controls"><label for="erAdminTermSelect">Current period</label><select id="erAdminTermSelect" aria-label="Select current academic session and term">'+options+'</select><form id="erCreateAcademicTermForm" class="er-create-term-form"><label for="erNewAcademicSession">Create a session and term</label><div class="er-create-term-fields"><input id="erNewAcademicSession" type="text" maxlength="20" placeholder="e.g. 2026/2027" aria-label="Academic session" required><select id="erNewAcademicTerm" aria-label="New academic term" required><option value="">Choose term</option><option>First Term</option><option>Second Term</option><option>Third Term</option></select><button id="erCreateAcademicTermButton" class="btn" type="submit">Create and set current</button></div></form><div id="erAcademicTermMessage" class="er-term-message" role="status" aria-live="polite"></div></div>';
+  var sel=$('erAdminTermSelect'),form=$('erCreateAcademicTermForm'),msg=$('erAcademicTermMessage');
+  function say(message,isError){if(msg){msg.textContent=message;msg.className='er-term-message'+(isError?' error':'');}}
+  async function setCurrent(termId,successText){var result=await sb.rpc('edurecord_set_current_academic_term',{p_academic_term_id:termId});if(result.error)throw result.error;say(successText||'Current academic session and term updated. Teachers will now use this period.',false);await loadCurrent();if(sel)sel.value=termId;window.dispatchEvent(new CustomEvent('edurecord:academic-term-changed',{detail:{academicTerm:active}}));setTimeout(function(){location.reload();},700);}
+  if(sel)sel.addEventListener('change',async function(){if(!sel.value)return;var id=sel.value,chosen=terms.find(function(t){return t.id===id});sel.disabled=true;say('Updating the current academic period…',false);try{await setCurrent(id,'Current period set to '+(chosen?chosen.session_name+' · '+chosen.term_name:'the selected term')+'.');}catch(e){say('Could not change the current period: '+(e.message||e),true);sel.value=current?current.id:'';sel.disabled=false;}});
+  if(form)form.addEventListener('submit',async function(event){event.preventDefault();var session=$('erNewAcademicSession').value.trim(),term=$('erNewAcademicTerm').value,button=$('erCreateAcademicTermButton');if(!/^\d{4}\s*\/\s*\d{4}$/.test(session)){say('Enter the session in this format: 2026/2027.',true);return;}if(!term){say('Choose First Term, Second Term or Third Term.',true);return;}session=session.replace(/\s/g,'');button.disabled=true;say('Creating the academic period…',false);try{var inserted=await sb.from('academic_terms').insert({school_id:sid,session_name:session,term_name:term,is_current:false}).select('id,session_name,term_name').single();if(inserted.error)throw inserted.error;await setCurrent(inserted.data.id,'Created '+session+' · '+term+' and set it as the current academic period.');}catch(e){say('Could not create this period: '+(e.message||e)+'. If it already exists, select it from the Current period list.',true);button.disabled=false;}});
  }
  function hideOldTeacherPeriodControls(){['dhYear','dhTerm'].forEach(function(id){var e=$(id);if(e){var wrap=e.closest('.dh-term');if(wrap)wrap.style.display='none'}})}
  var started=false; async function init(){if(started)return;started=true;var tries=0;var timer=setInterval(async function(){tries++;var sb=client();if(!sb){if(tries>40)clearInterval(timer);return}clearInterval(timer);if($('schoolAdminPage')&&!$('schoolAdminPage').classList.contains('hidden')){try{await setupAdmin()}catch(e){console.warn(e)}}if($('teacherDashboardPage'))await refreshTeacher();},500);
