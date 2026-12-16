@@ -3404,7 +3404,7 @@ async function changeTeacherStatus(id,active){if(!confirm(`Are you sure you want
 async function deleteTeacherAssignment(id){if(!confirm("Remove this teacher assignment? The teacher will no longer be able to enter scores for this class and subject."))return;try{const {error}=await supabaseClient.from("teacher_assignments").delete().eq("id",id).eq("school_id",currentSchoolId);if(error)throw error;setNotice($("teacherAssignmentMessage"),"Assignment removed.","success");await loadTeacherManagement()}catch(e){alert("Could not remove assignment: "+e.message)}}
 async function loadTeacherDashboard(){try{setNotice($("teacherDashboardMessage"),"Loading your assignments...","info");const [a,c,s,st,sections]=await Promise.all([supabaseClient.from("teacher_assignments").select("id,school_id,teacher_id,class_id,subject_id").eq("school_id",currentSchoolId).eq("teacher_id",currentUser.id),supabaseClient.from("classes").select("id,class_name,section_id").eq("school_id",currentSchoolId),supabaseClient.from("subjects").select("id,subject_name,section_id").eq("school_id",currentSchoolId),supabaseClient.from("students").select("id,school_id,class_id,admission_number,full_name,is_active").eq("school_id",currentSchoolId).eq("is_active",true),supabaseClient.from("school_sections").select("id,section_type").eq("school_id",currentSchoolId)]);if(a.error)throw a.error;if(c.error)throw c.error;if(s.error)throw s.error;if(st.error)throw st.error;if(sections.error)throw sections.error;const teacherSections=sections.data||[];teacherAssignmentsData=a.data||[];teacherClassesData=c.data||[];teacherSubjectsData=s.data||[];teacherStudentsData=st.data||[];const classIds=[...new Set(teacherAssignmentsData.map(x=>x.class_id))];teacherStudentsData=teacherStudentsData.filter(stu=>classIds.includes(stu.class_id));teacherAssignmentsData=teacherAssignmentsData.filter(x=>teacherClassesData.some(c=>c.id===x.class_id)&&teacherSubjectsData.some(s=>s.id===x.subject_id&&s.section_id===teacherClassesData.find(c=>c.id===x.class_id)?.section_id));const teacherAssignmentLabel=(a)=>{const cls=teacherClassesData.find(c=>c.id===a.class_id);const sec=teacherSections.find(x=>x.id===cls?.section_id);const subject=teacherSubjectsData.find(x=>x.id===a.subject_id);return `${cls?.class_name||"Class"} (${({nursery:"Nursery",primary:"Primary",secondary:"Secondary"})[sec?.section_type]||"Section"}) — ${subject?.subject_name||"Subject"}`};$("teacherAssignmentsViewBody").innerHTML=teacherAssignmentsData.length?teacherAssignmentsData.map(a=>{const cls=teacherClassesData.find(c=>c.id===a.class_id);const sec=teacherSections.find(x=>x.id===cls?.section_id);const subject=teacherSubjectsData.find(x=>x.id===a.subject_id);return `<tr><td>${escapeHtml(cls?.class_name||"Unknown class")} (${escapeHtml(({nursery:"Nursery",primary:"Primary",secondary:"Secondary"})[sec?.section_type]||"Section")})</td><td>${escapeHtml(subject?.subject_name||"Unknown subject")}</td></tr>`}).join(""):'<tr><td colspan="2" class="muted">No class/subject assignments yet. Contact your school administrator.</td></tr>';$("teacherResultAssignment").innerHTML='<option value="">Select assignment</option>'+teacherAssignmentsData.map(a=>`<option value="${escapeHtml(a.id)}">${escapeHtml(teacherAssignmentLabel(a))}</option>`).join("");applyTeacherScoreSettings();await loadTeacherResults();hideNotice($("teacherDashboardMessage"))}catch(e){console.error(e);setNotice($("teacherDashboardMessage"),"Could not load teacher dashboard: "+e.message,"error")}}
 function applyTeacherScoreSettings(){const three=scoreSettings.ca_count===3;$("teacherCa3ScoreField").classList.toggle("hidden",!three);const components=[["teacherComponent1Label","teacherCaScore",scoreSettings.component1_label,scoreSettings.component1_max],["teacherComponent2Label","teacherCa2Score",scoreSettings.component2_label,scoreSettings.component2_max]];if(three)components.push(["teacherComponent3Label","teacherCa3Score",scoreSettings.component3_label,scoreSettings.component3_max]);components.push(["teacherComponent4Label","teacherExamScore",three?scoreSettings.component4_label:scoreSettings.component3_label,three?scoreSettings.component4_max:scoreSettings.component3_max]);components.forEach(([lid,iid,label,max])=>{$(lid).textContent=label+" (max "+max+")";$(iid).max=max});updateTeacherScorePreview()}
-async function loadTeacherResults(){const {data,error}=await supabaseClient.from("results").select("id,school_id,student_id,subject_id,academic_year,term,ca_score,ca2_score,ca3_score,exam_score").eq("school_id",currentSchoolId);if(error)throw error;teacherResultsData=data||[]}
+async function loadTeacherResults(){const subs=[...new Set((typeof teacherAssignmentsData!=="undefined"?teacherAssignmentsData:[]).map(x=>x.subject_id))];let all=[],from=0;const step=1000;for(;;){let q=supabaseClient.from("results").select("id,school_id,student_id,subject_id,academic_year,term,ca_score,ca2_score,ca3_score,exam_score").eq("school_id",currentSchoolId).order("id");if(subs.length)q=q.in("subject_id",subs);const {data,error}=await q.range(from,from+step-1);if(error)throw error;all=all.concat(data||[]);if(!data||data.length<step||from>100000)break;from+=step}teacherResultsData=all}
 $("teacherResultAssignment").addEventListener("change",async()=>{const a=teacherAssignmentsData.find(x=>x.id===$("teacherResultAssignment").value);const list=a?teacherStudentsData.filter(st=>st.class_id===a.class_id):[];$("teacherResultStudent").innerHTML='<option value="">Select student</option>'+list.map(st=>`<option value="${escapeHtml(st.id)}">${escapeHtml(st.full_name)} (${escapeHtml(st.admission_number)})</option>`).join("");if(a){const cls=teacherClassesData.find(c=>c.id===a.class_id);const {data,error}=await supabaseClient.from("section_score_settings").select("ca_count,component1_label,component1_max,component2_label,component2_max,component3_label,component3_max,component4_label,component4_max").eq("school_id",currentSchoolId).eq("section_id",cls?.section_id||"").maybeSingle();if(error)throw error;if(data)scoreSettings={ca_count:Number(data.ca_count||2),component1_label:data.component1_label,component1_max:Number(data.component1_max),component2_label:data.component2_label,component2_max:Number(data.component2_max),component3_label:data.component3_label,component3_max:Number(data.component3_max),component4_label:data.component4_label||"Examination",component4_max:Number(data.component4_max??40)};applyTeacherScoreSettings()}clearTeacherScoreInputs();updateTeacherSubmissionProgress()});
 function updateTeacherScorePreview(){const ids=scoreSettings.ca_count===3?["teacherCaScore","teacherCa2Score","teacherCa3Score","teacherExamScore"]:["teacherCaScore","teacherCa2Score","teacherExamScore"];const vals=ids.map(id=>$(id).value),total=vals.reduce((n,v)=>n+(v===""?0:Number(v)),0);$("teacherScoreTotalPreview").textContent=vals.every(v=>v!=="")?`Total: ${total} / 100`:`Total so far: ${total} / 100`}
 function clearTeacherScoreInputs(){["teacherCaScore","teacherCa2Score","teacherCa3Score","teacherExamScore"].forEach(id=>$(id).value="");updateTeacherScorePreview()}
@@ -5561,10 +5561,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--royal);box-shadow:0 0
         (sr.data || []).forEach(function (s) { submitted[s.class_id + "|" + s.subject_id] = 1; });
         (rr.data || []).forEach(function (r) { var k = r.class_id + "|" + r.subject_id; if (!reopening[k]) reopening[k] = r.status; });
       }
+      var three = Number((g("scoreSettings", {}) || {}).ca_count) === 3;
       var cards = A.map(function (a) {
         var cls = C.find(function (c) { return c.id === a.class_id; }) || {}, sub = S.find(function (s) { return s.id === a.subject_id; }) || {};
         var stu = ST.filter(function (s) { return s.class_id === a.class_id; }), ids = {}; stu.forEach(function (s) { ids[s.id] = 1; });
-        var scored = termSet ? R.filter(function (r) { return ids[r.student_id] && r.subject_id === a.subject_id && r.academic_year === year && r.term === term && r.ca_score != null && r.ca2_score != null && r.exam_score != null; }).length : 0;
+        var scored = termSet ? R.filter(function (r) { return ids[r.student_id] && r.subject_id === a.subject_id && r.academic_year === year && r.term === term && r.ca_score != null && r.ca2_score != null && (!three || r.ca3_score != null) && r.exam_score != null; }).length : 0;
         var key = a.class_id + "|" + a.subject_id, isGranted = !!submitted[key] && reopening[key] === "granted", isSub = !!submitted[key] && !isGranted, pct = stu.length ? scored / stu.length * 100 : 0;
         var status = !termSet ? chip("Set the term", "") : isGranted ? chip("Reopening approved", "info") : isSub ? chip(reopening[key] === "pending" ? "Request pending" : "Submitted", "ok") : scored === 0 ? chip("Not started", "bad") : scored >= stu.length ? chip("Ready to submit", "info") : chip("In progress", "warn");
         return { isSub: isSub, scored: scored, n: stu.length, html: '<article class="dh-ac dh-in"><div class="top"><div><h4>' + esc(cls.class_name || "Class") + '</h4><div class="sub">' + esc(sub.subject_name || "Subject") + "</div></div>" + status + "</div>" +
@@ -5812,7 +5813,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--royal);box-shadow:0 0
   var year=active?active.session_name:'',term=active?active.term_name:'';
   ['teacherAcademicYear','sgYear','dhYear'].forEach(function(id){var e=$(id);if(!e)return;e.value=year;e.readOnly=true;e.setAttribute('readonly','readonly');e.setAttribute('aria-readonly','true');e.disabled=false;e.title='Selected by your school administrator';});
   ['teacherResultTerm','sgTerm','dhTerm'].forEach(function(id){var e=$(id);if(!e)return;if(term&&e.tagName==='SELECT'&&![].some.call(e.options,function(o){return o.value===term||o.text===term})){var o=document.createElement('option');o.textContent=term;o.value=term;e.appendChild(o)}e.value=term;e.disabled=true;e.setAttribute('aria-label','Term selected by school administrator');});
-  var form=$('teacherResultForm');if(form){var y=$('teacherAcademicYear'),t=$('teacherResultTerm');if(y)y.value=year;if(t)t.value=term;}
+  if(active){try{var cur=JSON.parse(localStorage.getItem('edurecord_grid_last_v1')||'{}');if(cur.year!==year||cur.term!==term){localStorage.setItem('edurecord_grid_last_v1',JSON.stringify({year:year,term:term}));var dt=$('dhTerm');if(dt)dt.dispatchEvent(new Event('change',{bubbles:true}))}}catch(e){}}
+   var form=$('teacherResultForm');if(form){var y=$('teacherAcademicYear'),t=$('teacherResultTerm');if(y)y.value=year;if(t)t.value=term;}
   var grid=$('sgYear'),gt=$('sgTerm');if(grid)grid.value=year;if(gt)gt.value=term;
   var home=$('teacherHome');if(home){var old=$('erTeacherPeriod');if(!old){old=document.createElement('div');old.id='erTeacherPeriod';old.className='er-readonly-period';home.insertBefore(old,home.firstChild)}old.innerHTML='<span>ACTIVE ACADEMIC PERIOD</span><strong>'+esc(periodText())+'</strong>'+(active?'':'<span>Ask your administrator to select the current term.</span>');
    var cards=home.querySelectorAll('.dh-ac');if(cards.length){var total=cards.length,submitted=0,progress=0;cards.forEach(function(c){var st=(c.innerText||'').toLowerCase();if(/submitted|request pending/.test(st))submitted++;var m=(c.innerText||'').match(/(\d+) of (\d+) scored/);if(m)progress+=Number(m[1]);});var sum=home.querySelector('.er-teacher-summary');if(!sum){sum=document.createElement('div');sum.className='er-teacher-summary';old.after(sum)}sum.innerHTML='<div><b>'+total+'</b><span>Assigned subjects</span></div><div><b>'+submitted+'</b><span>Submitted</span></div><div><b>'+Math.max(0,total-submitted)+'</b><span>Pending</span></div>';}
@@ -6049,6 +6051,20 @@ html body .dh-tile:nth-child(even) .ico{background:#FFF1DE!important;color:#C241
 #erRemind label{font-size:12px;font-weight:700;color:var(--er-mut)}#erRemind input,#erRemind textarea{width:100%;margin:4px 0 12px;padding:10px;font:inherit}
 #erRemind textarea{min-height:130px;resize:vertical}#erRemind .row{display:flex;gap:8px;flex-wrap:wrap}
 </style>
+<style id="edurecord-brand-2027-collapse">
+#teacherHome .dh-assign{display:grid;gap:10px}
+#teacherHome .dh-assign .dh-ac{cursor:pointer;transition:box-shadow .15s}
+#teacherHome .dh-assign .dh-ac .top{align-items:center}
+#teacherHome .dh-assign .dh-ac .top>div:first-child{min-width:0}
+#teacherHome .dh-assign .dh-ac .top::after{content:"";flex:none;width:9px;height:9px;border-right:2px solid var(--er-mut);border-bottom:2px solid var(--er-mut);rotate:45deg;margin:0 6px 4px 8px;transition:rotate .2s}
+#teacherHome .dh-assign .dh-ac[data-er-c="0"] .top::after{rotate:-135deg;margin-bottom:-2px}
+#teacherHome .dh-assign .dh-ac[data-er-c="1"]{padding-top:12px;padding-bottom:12px;min-height:0}
+#teacherHome .dh-assign .dh-ac[data-er-c="1"] :is(.meter,.dh-bar,.btnrow){display:none!important}
+#teacherHome .dh-assign .dh-ac[data-er-c="1"] h4{font-size:15px;margin:0}
+#teacherHome .dh-assign .dh-ac[data-er-c="1"] .sub{font-size:13px}
+#erAssignBar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 0 10px;font-size:13px;color:var(--er-mut)}
+#erAssignBar button{border:1px solid #C7D5F5;background:#fff;color:var(--er-b);border-radius:999px;padding:6px 12px;font:600 12px inherit;font-family:inherit;cursor:pointer}
+</style>
 <script id="edurecord-brand-2027-shell">
 (function(){
 'use strict';
@@ -6098,7 +6114,7 @@ function sync(){
  if(sel&&sel.selectedIndex>0)txt=sel.options[sel.selectedIndex].text;else if(pt&&pt.querySelector('strong'))txt=pt.querySelector('strong').textContent;
  $('erTermTxt').textContent=txt||'Academic term';$('erTerm').style.display=page.id==='dashboardPage'?'none':'';
  var bn=$('adminBillingReminderBanner');$('erBadge').hidden=!(bn&&bn.offsetParent!==null&&getComputedStyle(bn).display!=='none');
- enhance();welcome();
+ enhance();welcome();assignCollapse();
 }
 function welcome(){
  var n=$('teacherWelcomeName');if(!n)return;var card=n.closest('.card');if(!card)return;
@@ -6115,6 +6131,24 @@ function welcome(){
  var m=card.querySelector('.er-wel-meta');if(!m){m=document.createElement('div');m.className='er-wel-meta';card.appendChild(m)}
  if(m.dataset.k!==html){m.dataset.k=html;m.innerHTML=html}
 }
+/* Collapsible subject cards */
+var erOpen={};
+function cardKey(c){var h=c.querySelector('h4'),u=c.querySelector('.sub');return (h?h.textContent:'')+'|'+(u?u.textContent:'')}
+function assignCollapse(){
+ var list=document.querySelector('#teacherHome .dh-assign');if(!list)return;
+ var cards=list.querySelectorAll('.dh-ac');
+ cards.forEach(function(c){if(c.dataset.erInit)return;c.dataset.erInit='1';var k=cardKey(c);
+  var attention=/In progress|Ready to submit|Reopening approved/.test(c.textContent);
+  c.dataset.erC=(erOpen[k]===undefined?!attention:!erOpen[k])?'1':'0'});
+ var bar=$('erAssignBar');
+ if(!bar){bar=document.createElement('div');bar.id='erAssignBar';list.parentNode.insertBefore(bar,list);
+  bar.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var open=b.dataset.act==='open';
+   document.querySelectorAll('#teacherHome .dh-assign .dh-ac').forEach(function(c){c.dataset.erC=open?'0':'1';erOpen[cardKey(c)]=open})})}
+ var html='<span><b>'+cards.length+'</b> class &amp; subject sheets</span><span><button type="button" data-act="open">Expand all</button> <button type="button" data-act="close">Collapse all</button></span>';
+ if(bar.dataset.k!==html){bar.dataset.k=html;bar.innerHTML=html}
+}
+document.addEventListener('click',function(e){var c=e.target.closest&&e.target.closest('#teacherHome .dh-assign .dh-ac');if(!c||e.target.closest('button'))return;
+ var o=c.dataset.erC==='1';c.dataset.erC=o?'0':'1';erOpen[cardKey(c)]=o});
 /* Admin reminder */
 function remindMsg(){
  var at=window.erActiveTerm,sc=($('adminSchoolName')&&$('adminSchoolName').textContent.trim())||'our school',dl=$('erRemDate')&&$('erRemDate').value;
